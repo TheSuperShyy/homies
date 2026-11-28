@@ -76,6 +76,9 @@ import {
   agrees, choosePayer, flatOf, homeFlats, itemsOf, looksWhole, OXS_BASE, OXS_GAP_MS, RUN_BUDGET_MS,
   type Flat, type Item,
 } from "./oxsdebts.ts";
+// What a ticket gains after it opens, into its OXS call as notes (28 Nov). Pure, so
+// Node can test it: scripts/check_oxs_notes.test.ts.
+import { detailNote, missingParts, OXS_ID, photosNote, photosNoted, ticketLink } from "./oxsnotes.ts";
 
 const db = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -1092,6 +1095,150 @@ async function oxsMirror(
   } catch (err) {
     console.error("oxs mirror failed", String(err).slice(0, 200));
   }
+}
+
+// ---------------------------------------------------------------------------
+// What a ticket gains after it opens, into its OXS call (28 Nov)
+// ---------------------------------------------------------------------------
+// The mirror above files a call once, with the first sentence. Yariv, 28 Nov,
+// on a call it filed: the tenant's photos and "more than half of her
+// complaints" were not in it; they were on our row only, and staff work in
+// OXS. So whenever a ticket that has an OXS call grows -- add_request_detail,
+// a second report folded into it, photos -- its call gets a treatment note
+// with what OXS does not hold yet (oxsnotes.ts says what that is). OXS
+// notifies no one of a note (API rev 1.9). The owner: "go ahead with the
+// notes fix".
+//
+// Best-effort, like the mirror: a refused note costs a line in OXS, never the
+// ticket, which stands in our table. It runs after the tool has answered.
+
+/** The dashboard, where a ticket's photos are seen until OXS takes photos itself. */
+const DASHBOARD_URL = Deno.env.get("DASHBOARD_URL") ?? "https://homies-dashboard.vercel.app";
+
+// A tenant writes in bursts: on 27 Nov three photos came as three messages in
+// 14 seconds, and five lines followed within four minutes. Each change waits
+// this long and then gives way to a later one, whose own run reads everything
+// still missing, so a burst lands as one or two notes rather than eight.
+const OXS_NOTE_WAIT_MS = 20_000;
+
+/**
+ * The fields the note sync reads, and compares across its wait. `photos` is
+ * counted from our own copies, never `image_count`: on a call imported from
+ * OXS that column holds OXS's own photos (oxs_requests_sync.py), which OXS
+ * already shows.
+ */
+async function noteRow(requestId: string): Promise<any | null> {
+  const [{ data }, { count }] = await Promise.all([
+    db.from("requests")
+      .select("id,reference,description,status,building,oxs_ref,opened_via,created_at,reported_by_phone")
+      .eq("id", requestId)
+      .maybeSingle(),
+    db.from("request_media").select("id", { count: "exact", head: true }).eq("request_id", requestId),
+  ]);
+  return data ? { ...data, photos: count ?? 0 } : null;
+}
+
+/**
+ * The OXS call behind one of our tickets, with what its notes endpoint takes:
+ * OXS's taskNumber and the call's own building.
+ *
+ * An imported call's taskNumber IS our reference (oxs_requests_sync.py). For
+ * one the mirror filed we hold only OXS's `_id`, which the one-call endpoints
+ * refuse (403, scripts/check_oxs_mirror.py). So the building's calls opened
+ * within a day of our row are listed and matched on `_id`, as the sync finds
+ * a mirrored call that closed. Open or in treatment only: a note on a closed
+ * call is a note nobody reads.
+ */
+async function oxsCallOf(row: any, key: string): Promise<{ call: any; task: string; building: string } | null> {
+  const list = async (params: Record<string, string>): Promise<any[]> => {
+    const r = await fetch(`${OXS_BASE}/service-calls?${new URLSearchParams(params)}`, {
+      headers: { "x-api-key": key, accept: "application/json" },
+      signal: AbortSignal.timeout(10_000),
+    });
+    const d = await r.json().catch(() => null);
+    if (!r.ok || !d) {
+      console.error("oxs notes: list refused", r.status, JSON.stringify(d).slice(0, 160));
+      return [];
+    }
+    const data = d.data ?? d;
+    return Array.isArray(data) ? data : Array.isArray(data?.finalList) ? data.finalList : [];
+  };
+
+  let call: any = null;
+  let fallback = "";
+  if (row.opened_via === "oxs") {
+    const task = String(row.reference ?? "");
+    if (!task) return null;
+    call = (await list({ taskNumber: task, status: "open,handling" }))
+      .find((c) => String(c?.taskNumber) === task) ?? null;
+  } else {
+    const id = String(row.oxs_ref ?? "");
+    const at = Date.parse(String(row.created_at ?? ""));
+    if (!OXS_ID.test(id) || !row.building || !Number.isFinite(at)) return null;
+    const m = await matchBuilding(row.building);
+    if (m.status !== "found") return null;
+    fallback = String(m.building.id);
+    const day = (shift: number) => new Date(at + shift * 86_400_000).toISOString().slice(0, 10);
+    call = (await list({ buildingId: fallback, status: "open,handling", dateStart: day(-1), dateEnd: day(1) }))
+      .find((c) => String(c?._id) === id) ?? null;
+  }
+  const b = call?.buildingId;
+  const building = (typeof b === "string" ? b : String(b?._id ?? "")) || fallback;
+  const task = String(call?.taskNumber ?? "");
+  return call && task && building ? { call, task, building } : null;
+}
+
+/** One treatment note on an OXS call. True when OXS took it. */
+async function oxsNote(key: string, task: string, building: string, text: string): Promise<boolean> {
+  const r = await fetch(`${OXS_BASE}/service-calls/${encodeURIComponent(task)}/notes`, {
+    method: "POST",
+    headers: { "x-api-key": key, "content-type": "application/json" },
+    body: JSON.stringify({ buildingId: building, text }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  const d = await r.json().catch(() => null);
+  if (r.ok && d?.status === 1) return true;
+  console.error("oxs note refused", task, r.status, JSON.stringify(d).slice(0, 200));
+  return false;
+}
+
+/**
+ * Bring a ticket's OXS call up to what our row holds: the parts of the
+ * description it lacks as one note, and the photo count, with where to see
+ * them, when it is higher than the call's last photos note. Never throws.
+ */
+async function oxsNotesSync(requestId: string, waitMs = OXS_NOTE_WAIT_MS): Promise<void> {
+  try {
+    const key = Deno.env.get("OXS_KEY_REQUESTS") ?? "";
+    if (!key) return; // the mirror is off, and so are its notes
+    const before = await noteRow(requestId);
+    if (!before) return;
+    // The jitter keeps two runs that woke together from writing the same note.
+    if (waitMs > 0) await new Promise((r) => setTimeout(r, waitMs + Math.random() * 3_000));
+    const row = await noteRow(requestId);
+    // Something changed during the wait: that change has its own run, which
+    // will read what this one would have written.
+    if (!row || row.description !== before.description || row.photos !== before.photos) return;
+    if (!["open", "in_progress", "needs_review"].includes(String(row.status))) return;
+    // A test number's ticket never reaches OXS, as with the mirror.
+    if (TEST_PREFIXES.some((p) => String(row.reported_by_phone ?? "").startsWith(p))) return;
+    const found = await oxsCallOf(row, key);
+    if (!found) return;
+    const parts = missingParts(row.description, found.call);
+    if (parts.length) await oxsNote(key, found.task, found.building, detailNote(parts));
+    if (row.photos > photosNoted(found.call)) {
+      await oxsNote(key, found.task, found.building,
+                    photosNote(row.photos, ticketLink(DASHBOARD_URL, String(row.reference))));
+    }
+  } catch (err) {
+    console.error("oxs notes failed", String(err).slice(0, 200));
+  }
+}
+
+/** After a tool has answered: what the ticket gained goes to its OXS call. Never for a probe. */
+function oxsNotesLater(requestId: unknown, ctx: CallContext): void {
+  if (!requestId || isProbeCall(ctx.callId)) return;
+  background(oxsNotesSync(String(requestId)));
 }
 
 /** The address as we write it, or "" when what was said resolves to nothing. */
@@ -3960,6 +4107,8 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
         await db.from("requests")
           .update({ description: held ? held + " | " + fresh : fresh })
           .eq("id", dupeRow.id);
+        // The new facts reach its OXS call too, when it has one (28 Nov).
+        oxsNotesLater(dupeRow.id, ctx);
       }
       // 5 Nov, live (execution 155838): with a fresh memory, the bot got
       // `duplicate: true` back and still wrote "פתחתי קריאה … 255-1391-26",
@@ -4051,7 +4200,8 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
                         reporterPhone(ctx), reporterFlat, building,
                         reporterName, reporterPhone(ctx) ?? givenPhone, type, channel(ctx));
       }
-      await adoptMedia(stub.id, barePhone(ctx));
+      // The mirror took the whole description; the photos go to OXS as a note (28 Nov).
+      if (await adoptMedia(stub.id, barePhone(ctx))) oxsNotesLater(stub.id, ctx);
       return withSpoken({ ok: true, reference: stub.reference, completed_emergency: true });
     }
 
@@ -4089,6 +4239,8 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     // The photos this phone sent in the last hour belong to this ticket. The
     // count goes back as a fact the model may use, not a line it must say.
     const adopted = await adoptMedia(data.id, barePhone(ctx));
+    // The mirror above took the words; the photos go to the OXS call as a note (28 Nov).
+    if (adopted) oxsNotesLater(data.id, ctx);
     return withSpoken({
       ok: true,
       reference: data.reference,
@@ -4164,7 +4316,8 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     // that asked the same question twice. Appending it again gives the office a
     // ticket that stutters.
     const existing = String(row.description ?? "");
-    if (!existing.includes(detail)) {
+    const added = !existing.includes(detail);
+    if (added) {
       const { error } = await db
         .from("requests")
         .update({ description: existing ? existing + " | " + detail : detail })
@@ -4176,6 +4329,9 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     // ticket yet go on this one, as open_request's do. The count goes back as a
     // fact, and it is the only thing that lets the bot say a photo is on it.
     const photos = wa ? await adoptMedia(row.id, barePhone(ctx)) : 0;
+    // Into its OXS call as well, when it has one (28 Nov): Homies' staff work
+    // there, and until now what was added after the opening never reached it.
+    if (added || photos) oxsNotesLater(row.id, ctx);
     return withSpoken({ ok: true, reference: row.reference, ...(photos ? { photos_attached: photos } : {}) });
   },
 
@@ -4852,7 +5008,11 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
       }
     }
 
-    if (target && stored) await recountImages(target.id);
+    if (target && stored) {
+      await recountImages(target.id);
+      // OXS's API takes no photo, so its call gets the count and where to see them (28 Nov).
+      oxsNotesLater(target.id, ctx);
+    }
     return { ok: true, stored, linked: target?.reference ?? null, skipped };
   },
 };

@@ -67,7 +67,7 @@ function InOxs({ seen, status, lastRun, t }:
 
 export default async function Tickets({
   searchParams,
-}: { searchParams: { status?: string; page?: string; per?: string } }) {
+}: { searchParams: { status?: string; page?: string; per?: string; ref?: string } }) {
   const status = searchParams.status;
   const locale = getLocale();
   const t = translator(locale);
@@ -82,6 +82,9 @@ export default async function Tickets({
     .select('reference,description,building,unit,reported_unit,type,category_he,urgency,status,opened_via,created_at,reported_by_phone,oxs_notes,oxs_last_update,oxs_last_seen_at,request_media(storage_path,mime)',
             { count: 'exact' });
   if (status) q = q.eq('status', status);
+  // One ticket, for a link from elsewhere (28 Nov): the note the bot writes
+  // into an OXS call points here for the photos, since OXS's API takes none.
+  if (searchParams.ref) q = q.eq('reference', searchParams.ref);
   // One extra query, and it is what makes the badge above mean anything: the
   // newest stamp across every imported ticket is the moment the importer last
   // looked at OXS. Read unfiltered on purpose — a status tab or a page of
