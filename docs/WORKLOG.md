@@ -11,6 +11,22 @@ conversation that produced it.
 
 ## 2026-11-28
 
+### LIVE 21:41:52 UTC (PR #34, main 3f4dc24): OXS calls get what a ticket gains after it opens, as treatment notes (the owner: "go ahead with the notes fix and i will request a oxs api call for the images")
+- **Asked first, "so can we attach a photo in oxs or no":** no. API rev 1.9 creates a call from buildingId, description, isPriority, executionDate, destinationDate and reportedBy, and ignores any other field. PUT takes status, description, executionDate and doneNote. A note is text only. Staff can add photos by hand in OXS's web app. The owner is asking OXS for an images endpoint.
+- **What runs now:** 20 s after a ticket with an OXS call grows, the call gets a treatment note (`POST /service-calls/:taskNumber/notes`, nobody notified) with the parts of our description it lacks. A ticket grows through `add_request_detail`, a second report folded in by the duplicate guard, photos (`store_media`, or adopted at the opening), or the completed emergency stub. A second note gives our photo count with a link: `[בוט] תמונות מהפונה בקריאה: N. לצפייה: https://homies-dashboard.vercel.app/tickets?ref=<reference>`.
+  - The wait lets a burst become one note: a run gives way when the row changed during it.
+  - What the call holds is read back from its description and treatment log, so nothing is written twice.
+  - Never for a test prefix or a probe; best-effort, after the tool has answered.
+- **Finding the call:** for a call the mirror filed we hold only OXS's `_id`, which the one-call endpoints refuse. So the building's open calls from a day either side of our row are listed and matched on `_id`. For an imported call, our reference is its taskNumber.
+- **Found on the way:** on an imported call, `image_count` is OXS's own photo count (54 open imported tickets have one). So our photos are counted from `request_media`.
+- **Where:** `oxsnotes.ts` (pure; `check_oxs_notes.test.ts` 10/10). In `index.ts`: noteRow, oxsCallOf, oxsNote, oxsNotesSync, oxsNotesLater, and five hooks. `supabase_functions.py` and `check_function_syntax.mjs` list the new module. The dashboard's `/tickets` takes `?ref=`. Built in a worktree off main; this branch carries the same function (equal to main) and the same `?ref=` on its own, newer tickets page.
+- **Checks:** CI `checks` passed and `deploy-function` succeeded; both Vercel productions read success. Locally, 3 tests in `check_route.test.ts` fail on both checkouts ("GENDER_FORMS not found", CRLF line endings). Those files are untouched, and CI on Linux passes them.
+- **Live (the owner's +63 tester, Bar Kochba 23):** `add_request_detail` on 255-1452-26 answered in 3.1 s. Its OXS call 255-30758-26 held "[בוט] נוסף לקריאה: בדיקת מערכת: הרעש חזר הלילה בסביבות 02:00" 28 s later.
+- **Backfill, `scripts/oxs_notes_backfill.py`:** the dry run found 9 open tickets whose OXS call lacks what came later.
+  - 8 are in the test building: 7 from the owner's +63, and 255-1438-26 from another number. Left alone; a run without `--ref` writes them.
+  - Liat's 255-1454-26 (OXS 255-30793-26) got both notes: the 5 missing parts, and the 3 photos with the link. Read back, nothing is missing.
+- **Corrected in chat:** 255-1435-26's smoke line is the owner's test, not a tenant's.
+
 ### Why sends fail on Homies' number, and why Liat's OXS call is thin (the owner: "wtf is this check why its not workign", with Yariv's three messages from the group), read only, 21:05 UTC
 - **Every send since 27 Nov 19:17:38 UTC fails with Meta's 131042, "Business eligibility payment issue"** (Chatwoot's `external_error` on all 5 failed sends). The 18 sends before it, from 26 Nov 14:12 to 27 Nov 19:16:37 UTC, were delivered or read.
   - Failed: Michael's last four replies to Liat (#112, 19:17-19:20 UTC, inside Liat's window) and the ticket-closed notice for 255-1453-26 to Dani (#111, 28 Nov 18:00:31 UTC).

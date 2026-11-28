@@ -87,7 +87,11 @@ The user is the builder. The client is Homies.
 - **A person can have more than one number.** Flat 1 has the number registered in OXS and the number its tenant writes from, under one name. Both went on, or the tickets that matter would not go.
 - **`scripts/oxs_mirror_list.py` reads and changes it:** by flat of the test building, never printing a number, `.env` and the live secret together, read back by digest. No code is deployed for it.
 - **The list is not "the owner's handset" any more.** A guard that means the owner's own phone reads `OWNER_TEST_PHONE`. Before widening a list, look for what else reads it.
-- **A copied ticket goes into OXS on the building it is for,** and the mirror still only creates: nothing of ours closes or updates a call there.
+- **A copied ticket goes into OXS on the building it is for,** and nothing of ours closes a call there or edits its description.
+- **What a ticket gains after it opens goes into its OXS call as treatment notes (28 Nov, the owner's go, PR #34).** Before, the mirror's single create left later details and photos on our row only (Yariv's report).
+  - A note (`POST /service-calls/:taskNumber/notes`) notifies nobody. The parts of our description the call lacks go as one note; the photos go as a count with `/tickets?ref=<reference>` on the dashboard, because OXS's API takes no photo. The owner is asking OXS for an images endpoint; until then, a photo in OXS itself is added by hand.
+  - Stateless: what the call holds is read back first, so a rerun writes nothing. `scripts/oxs_notes_backfill.py` uses the same words, and must keep them.
+  - Our photos come from `request_media`. `image_count` on an imported call is OXS's own count.
 - ~~**Everyone else's ticket still stays in our system.**~~ **Since 24 Nov 09:22 UTC every tenant's ticket goes into OXS** (Yariv's approval, through the owner: *"yes oxs ticket for every tenant approved"*).
   - The every-reporter switch (`OXS_MIRROR_TYPES`) holds all 13 types `open_request` takes, so any reporter's ticket goes in, as the listed numbers' always did. Set by `oxs_mirror_list.py --every-tenant --apply`: one secret, no deploy, read back by digest.
   - Test prefixes (+972599, +9725000000) still never qualify. **Any other test ticket now goes into OXS too**, in the test building or wherever it is filed, so a test that must stay out of OXS uses a test-prefix number.

@@ -27,7 +27,13 @@ appended to.
 >
 > **URGENT, since 27 Nov 19:17:38 UTC: every send from Homies' number fails with Meta's 131042, "Business eligibility payment issue"** (all 5 failed sends; WORKLOG 28 Nov). Replies inside the 24-hour window fail too. Meta's `health_status` still reads the WABA AVAILABLE, so it does not show this; only a send does (Chatwoot's `failed` and its `external_error`). The fix is Homies': the payment method of their WhatsApp account in Meta's billing. After it, Dani's ticket-closed notice (#111, message 3790) can be retried from Chatwoot. Liat (#112) never got Michael's last four replies, and that window is shut, so only a template reaches Liat now.
 >
-> **Open defect, 28 Nov (Yariv): the OXS mirror sends a call once, at the opening.** Details added later (`add_request_detail`) and photos (`request_media`) stay on our ticket only. Liat's OXS call 255-30793-26 has the first line only, not the other five or the 3 photos. OXS's API takes a treatment note (`POST /service-calls/:taskNumber/notes`, nobody notified) and a new description (PUT), but no photo. Proposed: a note per added detail, and one with the photo count and where to see them. It waits on the owner's go: a new kind of write into OXS. The light pole Liat reported is on no ticket.
+> **LIVE 28 Nov, 21:41:52 UTC (PR #34, main 3f4dc24): what a ticket gains after it opens goes into its OXS call as treatment notes** (Yariv's 28 Nov report; the owner: "go ahead with the notes fix").
+> - **What:** 20 s after a ticket with an OXS call grows (`add_request_detail`, a folded second report, photos), the call gets one note with the parts of our description it lacks. It also gets one with our photo count and the dashboard link (`/tickets?ref=<reference>`), since OXS's API takes no photo. The owner is asking OXS for an images endpoint.
+> - **Safety:** what the call holds is read back from it, so nothing goes twice. Photos are counted from `request_media`, because `image_count` on an imported call is OXS's own count. Never for a test prefix or a probe.
+> - **Proven:** live on 255-1452-26 (OXS 255-30758-26, note in 28 s).
+> - **Backfill:** Liat's 255-30793-26 is done (`scripts/oxs_notes_backfill.py --ref 255-1454-26 --apply`). 8 open test-building tickets are left without; a run without `--ref` writes them.
+> - **Rollback:** revert PR #34, and the pipeline redeploys.
+> - **Still open:** the light pole Liat reported is on no ticket.
 >
 > **Owed: the owner's Grok run of `grok-noise-test.md`** (danger v11's flow from the owner's number; the exact 211121 condition only on Yariv's chat, by hand). Its N1 opens a real ticket in Bar Kochba 23, which goes into OXS.
 >
