@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### The two billing tickets, ManyChat's answer, and the delete-and-add-back steps, about 16:00-16:40 UTC (the owner, on Yariv's PC: "what to put here", "to verify make it fast give me the step")
+- **ManyChat ticket** (help.manychat.com billing form): Billing topic "Wallet & Wallet funds", because ManyChat's help says charges on its WhatsApp credit line come out of the ManyChat Wallet. The description lists the business, the WABA, the "Allocated from: Manychat / Access removed" line and its id. It asks what is owed, a settled and removed allocation, a disconnect on their side, and the number left registered. Signed Yariv Levi (the WABA's one user).
+- **Meta Direct Support**, steps and text given (not known to be filed): business.facebook.com/direct-support, "Ask a Question", Topic "Dev: Billing, Credit & Pricing", Request Type "Credit Card Billing", from Meta's "Support for onboarded clients" page. developers.facebook.com/support, where the owner had landed, opens no billing ticket.
+- **ManyChat community**, two threads by the owner's screenshots: the same ManyChat business 711214052401794, "Access removed". The moderator: delete the WABA entirely and create it again, "it has worked all the times I've tried". In one thread the poster had no delete option after 60 hours, and nobody confirms the outcome.
+- **ManyChat's reply** (Support Assistant, 16:25 UTC): the usual fix is to remove the number from the WABA and reconnect it under a new one. Before that, "Settings → WhatsApp → Remove WhatsApp Account from Manychat" on desktop, then delete the number in Meta.
+- **Steps given:** ManyChat Remove (not Refresh Connection); a look at the Billing hub's Credit lines; then, before any delete, Yariv turns off 077's two-step PIN, and someone stands by 077 for Meta's voice code; then the trash icon in WhatsApp Manager. "Unsettled credit" again means stop and ask ManyChat for a human.
+- **Checked:** `.env` holds no PIN for 077. `WHATSAPP_REGISTER_PIN` is the retired test number's (`n8n_number_watch.py`).
+
 ### An email to OXS asking for photos on service calls through the API, drafted (the owner: "ok for the image in the oxs api key lets give them a message"; nothing sent)
 - **Checked first:** rev 1.11 of the API document (`local/omnitelecom/OXS_External_API_v1 (7).pdf`) has no way to add an image. The service-call endpoints are POST, GET, PUT, DELETE and POST notes, all text, and image paths are never returned (only counts).
 - **What it asks**, in Hebrew and English, in the shape of the standing-order emails: one question, whether photos can be added to a service call through the API, and if so, whether they can turn it on for our service-calls key. It says why: tenants send the bot photos, and today the call gets a note with their count and a link, so Homies' team has to leave OXS to see them.
