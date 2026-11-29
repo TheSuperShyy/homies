@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### The owner's first message to the Miyo assistant: answered, but twice, 12:30 UTC (the owner: "i sent a message check if it worked")
+- **Answered:** "📊 סיכום" at 12:30:46 UTC got today's summary (11 calls, what they were about, nothing urgent). Both replies have WhatsApp's id, and both were delivered and read.
+- **Why twice:** two runs (539456, 539457), 71 ms apart, with the same message id. Both are signed by our app (`885069647663983`); the bodies differ only in `entry[0].id`, ASTDX `2117787955519632` and "hadas 1" `1389698653006050`. Our app is subscribed to both. The second subscription is from 22 Nov (`wa_subscribe.py`), made for Chatwoot's statuses, which came only through `…050`.
+- **Why the dedup missed it:** Staff Inbound keeps message ids in workflow static data, saved only when a run ends, so two overlapping runs both answer. Chatwoot had dropped such copies by source_id.
+- **The fix, not run:** `wa_subscribe.py --waba 1389698653006050 --remove` was refused by the permission check as a destructive Meta write. It waits on the owner's go.
+- **A slip:** commit b4e2df1 staged all of HANDOVER and WORKLOG, so it also carried the balance session's uncommitted lines (its LIVE block and WORKLOG entry), which that session then built on in 277b3b1. Nothing was lost; this entry was missing from b4e2df1.
+
 ### LIVE 12:35:01 UTC: the balance counts this month while it is open (the owner: "push it live"), PR #35
 - **One more change first.** Before the PR, a phone-line probe in the sandbox (building and flat named) still read 0 for the reported flat: it has a resident row for each of two renters and the owner, the lookup takes the first, and that row is not the payer the flat's debt is on. When the caller names the flat, its open month is now the flat's own (`openThisMonth` with no phone; a fourth test, 19/19). Sandbox v23: the phone line reads November there; a debt call we placed reads none; the WhatsApp answers unchanged.
 - **Shipped:** one commit on `origin/main` with the three files (built with `git commit-tree`, so the shared working folder was not touched), PR #35, `checks` passed, squash-merged 12:34:26 UTC (0f24e000), `deploy-function` done 12:35:01.
