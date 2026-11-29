@@ -51,7 +51,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 // Who is calling and what a ticket still needs (feature 17, 22 Oct). Pure, so
 // Node can test it: scripts/check_identity.test.ts.
 import {
-  callNumberOf, flagOf, isProbeCall, phoneOf, reporterLine, reporterNameOf, requiredChannels,
+  callNumberOf, flagOf, isProbeCall, payerFor, phoneOf, reporterLine, reporterNameOf, requiredChannels,
   ticketGate,
 } from "./identity.ts";
 // How long the caller waits for the debt call's payment link (10 Nov). Pure, so
@@ -1005,20 +1005,24 @@ const OXS_CATEGORY: Record<string, string> = {
  */
 async function oxsReportedBy(
   reporterUnit: string | null, building: string | null, buildingOxsId: string,
+  reporterPhone: string | null = null,
 ) {
   const unit = String(reporterUnit ?? "").trim();
   if (!unit || !building) return null;
   const { data } = await db.from("residents")
-    .select("full_name,oxs_ref")
+    .select("full_name,oxs_ref,phone")
     .eq("building", building).eq("unit", unit).eq("source", "oxs")
-    .not("oxs_ref", "is", null).limit(2);
-  // Exactly one, or nobody. Two tenants on a flat is a fact we cannot resolve
-  // from here, and guessing which of them reported is the wrong kind of help.
-  if (!data || data.length !== 1) return null;
+    .not("oxs_ref", "is", null).limit(10);
+  // One payer on the flat, or the one whose own number reported it; never a
+  // guess (payerFor, identity.ts). Until 29 Nov a flat with two payers (an
+  // owner and a tenant) always went in as "management company / unknown",
+  // even when the bot knew the tenant by his number (Yariv, 255-1455-26).
+  const payer = payerFor(data ?? [], reporterPhone);
+  if (!payer) return null;
   const out: Record<string, string> = {
     entity: "payer",
-    entityId: String(data[0].oxs_ref),
-    name: String(data[0].full_name ?? "").trim(),
+    entityId: String(payer.oxs_ref),
+    name: String(payer.full_name ?? "").trim(),
     apartmentNumber: unit,
   };
   // apartments.id IS the OXS apartment id (016), the same identity
@@ -1047,7 +1051,7 @@ async function oxsMirror(
   // the call. The resident already holds the reference by the time we are here.
   let by: Record<string, string> | null = null;
   try {
-    by = await oxsReportedBy(reporterUnit, building, buildingOxsId);
+    by = await oxsReportedBy(reporterUnit, building, buildingOxsId, reporter);
   } catch (err) {
     console.error("oxs reporter lookup failed", String(err).slice(0, 120));
   }

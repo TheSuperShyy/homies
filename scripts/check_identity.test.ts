@@ -3,9 +3,35 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  callNumberOf, flagOf, isProbeCall, phoneOf, reporterLine, reporterNameOf, requiredChannels,
+  callNumberOf, flagOf, isProbeCall, payerFor, phoneOf, reporterLine, reporterNameOf, requiredChannels,
   sipUserOf, ticketGate,
 } from "../supabase/functions/debt-tools/identity.ts";
+
+// 29 Nov: a flat with an owner and a tenant in OXS. Made-up names and numbers.
+const OWNER = { full_name: "משפחת כהן", phone: "+972501111111", oxs_ref: "a1" };
+const TENANT = { full_name: "דני לוי", phone: "+972532222222", oxs_ref: "b2" };
+
+test("payerFor: one payer on the flat is the reporter, whatever number wrote", () => {
+  assert.equal(payerFor([OWNER], "+972599999999"), OWNER);
+  assert.equal(payerFor([OWNER], null), OWNER);
+});
+
+test("payerFor: with two payers, the reporter's own number picks one", () => {
+  assert.equal(payerFor([OWNER, TENANT], "+972532222222"), TENANT);
+  assert.equal(payerFor([OWNER, TENANT], "053-222-2222"), TENANT);
+  assert.equal(payerFor([OWNER, TENANT], "972501111111"), OWNER);
+});
+
+test("payerFor: with two payers and no match, or no number, nobody (never a guess)", () => {
+  assert.equal(payerFor([OWNER, TENANT], "+972599999999"), null);
+  assert.equal(payerFor([OWNER, TENANT], null), null);
+  assert.equal(payerFor([OWNER, TENANT], "123"), null);
+  assert.equal(payerFor([], "+972532222222"), null);
+});
+
+test("payerFor: two payers sharing the reporter's number is still nobody", () => {
+  assert.equal(payerFor([OWNER, { ...TENANT, phone: OWNER.phone }], OWNER.phone), null);
+});
 
 test("phoneOf keeps its old behaviour", () => {
   assert.equal(phoneOf("0501234567"), "+972501234567");

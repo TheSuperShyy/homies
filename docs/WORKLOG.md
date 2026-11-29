@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### LIVE 12:39:28 UTC (PR #36, main d7b02d3): an OXS call names the tenant who reported it when the flat has two payers (Yariv, via the owner: the call "was opened in the name of the management company, and not in the name of the tenant")
+- **The case:** 255-1455-26 (OXS 255-30828-26, הזוהר 38, flat 20) went into OXS as reporter "חברת ניהול / לא ידוע". The bot had matched the tenant by his number (`resident_id` = his OXS payer row). The flat has two OXS payers, the tenant and probably the owners, and `oxsReportedBy` gave up at two.
+- **The fix:** `payerFor` (identity.ts, pure). One payer is used as it was. With several, the payer whose own number is the reporter's, compared on the last nine digits, provided exactly one has it; otherwise blank, never a guess. `oxsReportedBy` now takes the reporter's number.
+- **Checks:** `check_identity.test.ts`, with 4 new cases on made-up data. Read only on the real flat: 2 payers, the new rule picks the tenant, the old one picked nobody. CI and deploy-function succeeded. This branch's function now equals main.
+- **Not changed:** the existing OXS call. Its reporter cannot be edited through the API (PUT takes status, description, executionDate and doneNote), so staff set it by hand. Our own WhatsApp closed-ticket notice goes to our ticket's number, whoever OXS names, but no WhatsApp sends go out until the billing block lifts.
+
 ### The owner's first message to the Miyo assistant: answered, but twice, 12:30 UTC (the owner: "i sent a message check if it worked")
 - **Answered:** "📊 סיכום" at 12:30:46 UTC got today's summary (11 calls, what they were about, nothing urgent). Both replies have WhatsApp's id, and both were delivered and read.
 - **Why twice:** two runs (539456, 539457), 71 ms apart, with the same message id. Both are signed by our app (`885069647663983`); the bodies differ only in `entry[0].id`, ASTDX `2117787955519632` and "hadas 1" `1389698653006050`. Our app is subscribed to both. The second subscription is from 22 Nov (`wa_subscribe.py`), made for Chatwoot's statuses, which came only through `…050`.
