@@ -11,6 +11,19 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### The ticket-questions fix, sandbox round 1 (the owner: "go run the scripted round"), about $0.76
+- **How:** three new sandbox conversations (117-119, memory round 58), Claude playing each tenant turn by turn from what Michael wrote; the transcripts are in `local/sandbox/runs/2026-11-29-intake-round1.md`. The key's usage went $2.8337 -> $3.5954 (an upper bound: live tenants spend on the same key).
+- **What works:**
+  - the place is confirmed in the question whether to open, every time: "לפתוח על זה קריאת שירות בבר כוכבא 23, ולרשום אותה על דירה 2?" for a recognised tenant; the building and flat asked in that question for an unknown number;
+  - a photo or recording is invited when it helps and is never a condition ("אין בעיה, נסתדר גם בלי", then the ticket);
+  - the first reply asks what exactly and where (the noise: which area and what kind; the intercom: no response, bad sound or the door);
+  - a plain fault (a dead lobby light) got no "when" question;
+  - all three opened only on the yes, an unknown number gave its name once, and the tickets were fake (999-988034-26, 999-931128-26, 999-931550-26).
+- **What does not:** "since when, how often" was asked in neither case where it applies: the pump-room noise ("כל הלילה" was taken as enough) and the intercom that works only sometimes. The intercom was also never checked for "only your handset, or the neighbours' too".
+- **Old slips, not this change's:** "נסתדר", "נשלח לך", "כשנסגור" (a "we", against "only I") and "בינתיים" at the end of two replies.
+- **Isolation:** `sandbox_fingerprint.py --compare` showed 2 new live `messages` rows for the אסף persona, and they are the owner's own "היי" to the live bot from his +63 at 09:17:13 UTC and its greeting (account 2, Chatwoot message 3816), not the sandbox: its conversations are in account 3, and its first line as אסף was the noise.
+- **Next, on the owner's word:** one cause at a time. Make "since when and how often" a question of its own for a fault that comes back or comes and goes, even when the tenant has said something about the time; then a second round of the two chats where it failed (about $0.50).
+
 ### The sandbox rebuilt from today's live bot, and the ticket-questions fix in it, not live (the owner: "i want to create a sandbox first so we dont touch the prod with something that is not proven")
 - **The ask:** Yariv, forwarded by the owner, on ticket 255-1452-26 (26 Nov 15:38 UTC, Bar Kochba 23): Michael asked one question ("where does the noise come from, what kind?"), then "should I open a ticket?", and opened it on "כן" with "רעש חזק כל הלילה מחדר המשאבות במרתף" and nothing else. Yariv wants the picture first (where, what, when, a photo, the address and flat checked). The owner: *"fix it so he asks those before opening the when or how often only when applicable"*, then the sandbox first, and the live bot only after his approval.
 - **The sandbox (feature 19) was 34 epochs behind** (its bot copy from 20 Nov, the rest from 29 Oct), and two things in it would have broken or leaked:
