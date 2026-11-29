@@ -44,7 +44,7 @@ The user is the builder. The client is Homies.
 
 **The debt figures are OXS's own, never our estimate (25 Nov; the owner: *"i need it to be accurate"*).** Feature 24, PR #26.
 - On the Dialer, in the debt agent's figures and in every balance answer, the amount is OXS's `totalDebt`: overdue without this month, every year, with special payments.
-- **A tenant's balance answer also counts this month while it is open** (29 Nov, Yariv: a tenant was told "no debt" with November open on OXS's payments screen; sandbox only until the owner approves). get_balance on WhatsApp and the phone line adds `with_month - overdue` from `oxs_debt_flats`'s latest list, marked `this_month: true`. The Dialer and the debt agent stay on `totalDebt`.
+- **A tenant's balance answer also counts this month while it is open** (live 29 Nov, PR #35; Yariv: a tenant was told "no debt" with November open on OXS's payments screen). get_balance on WhatsApp and the phone line adds `with_month - overdue` from `oxs_debt_flats`'s latest list, marked `this_month: true`. The Dialer and the debt agent stay on `totalDebt`.
 - debt-tools copies it every 10 minutes (`oxs-debts-sync`) and reads a tenant again just before the dialer rings them.
 - The estimate from payment records (`oxs_arrears.py`) matched 57 of 201 flats. It is off in the GitHub sync and refuses `--apply`. Do not bring it back.
 - A number typed on the Dialer is called only if OXS shows it owes something overdue.

@@ -46,7 +46,7 @@ ring someone who owes nothing, and the debt agent would quote the wrong amount.
    ("..., וגם תשלומים מיוחדים: קרן חירום ושיפוץ לובי"). The amount and breakdown include them.
 6. **Balance answers** (`get_balance`, WhatsApp and the phone line): `owed_months` has months only;
    special payments are in `owed_special` (label, amount, flat), absent when there are none.
-   Since 29 Nov (sandbox; live on the owner's go) a month still open now is in `owed_months` too, marked `this_month: true` and counted in `owed_total`: OXS's payments screen shows it open, and a tenant with only this month open was told she owed nothing (Yariv). It is `with_month - overdue` from the latest GET /debts list, on the flats whose debt is on the resident's phone; never on a dialled call.
+   Since 29 Nov (PR #35) a month still open now is in `owed_months` too, marked `this_month: true` and counted in `owed_total`: OXS's payments screen shows it open, and a tenant with only this month open was told she owed nothing (Yariv). It is `with_month - overdue` from the latest GET /debts list, on the flats whose debt is on the resident's phone, or on the flat the caller named by building and number; never on a dialled call.
 7. **The Dialer page:**
    - the amount cell: the total, then "N months · range" (earlier years included), then
      "N special payments · ₪X" with their names in the tooltip;
