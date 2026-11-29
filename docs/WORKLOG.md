@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### Why the block began on 27 Nov evening: the month's free replies ran out (read only, 08:55 UTC)
+- **Still 131042 at 08:52 UTC:** the owner's "היי" after the billing pages were checked on Yariv's PC. Real tenants got no reply either: #113 (a dangerous barrier on the roof stairs, הזוהר 38; ticket 255-1455-26 opened) and #114 (an accounting request).
+- **Billing on Yariv's PC:** WABA 250191858180527 holds a Mastercard ending 8563 (payment account 1396554237637197). Payment activity for 23-29 Nov shows no transaction at all, failed or not. The ads account pays with an American Express ending 6895.
+- **`pricing_analytics` for November:** 943 free service messages by 25 Nov, mostly ManyChat's, and 7 marketing. Meta gives a number 1,000 free replies a month (the Miyo README, 1 Oct 2026), so ours crossed that on about 27 Nov 19:17 UTC, when every send began to fail. One of 131042's listed causes is "free tier threshold exceeded without a valid payment method". So Meta must now charge each reply and cannot charge the Mastercard.
+- **The fix is Homies':** the American Express as primary on that WhatsApp account, or the Mastercard made chargeable (the bank, or its details). Otherwise replies return on 1 Dec, when the free 1,000 restart.
+
 ### "hadas 1" goes to the Miyo Sushi admin assistant, staying in our account (the owner: "no i want it to use on the miyo sushi project for its admin personal assistant"), read only, 08:40 UTC
 - **The migration plan above is dropped:** the owner stopped it. The number is for the Miyo staff assistant (`D:\work\MIYO-SUSHI`, README "Staff assistant"), which waits for a staff number and can send from one in our account.
 - **Read:** `is_pin_enabled` false (two-step already off); name_status AVAILABLE_WITHOUT_REVIEW; TIER_250; CONNECTED.
