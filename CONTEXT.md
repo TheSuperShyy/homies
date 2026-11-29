@@ -3513,6 +3513,7 @@ feature-19 copy with `scripts/n8n_sandbox.py --apply --with <carrier> --fresh-me
   read URLs only. Every Send Email node in a copy now mails the sandbox's address alone, and the check fails on any
   other.
 - Sandbox replies still spend the live AI wallet, so a test round gets its price first.
+- **A case no persona can reach is tested by replaying the live turn** (29 Nov: no sandbox flat owes only this month). Take the n8n execution of the reported message (`includeData`): the reply call's prompt is one string, System, Human, then each AI tool call and Tool result. Send it to the same model at the live settings with the live agent's tools, swap only the result the fix changes, and run the reply through the live Send code (`check_whatsapp_rules.extract`). Check that harness first on the original reply: it must give the message that was posted.
 - **A recognised sender reads to the model as "everything is known" (29 Nov, sandbox round 2).** The intake's
   "since when, how often" was asked of an unknown number and skipped for a recognised one, who went from "what and
   where" straight to the ticket question. The recognised-sender passage now says what recognition saves (only who

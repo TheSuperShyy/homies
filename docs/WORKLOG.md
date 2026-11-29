@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### The balance fix tested before live (the owner: "test first"), about $0.29
+- **No persona can reach the reported case:** every flat in Bar Kochba 23 owes January to October as well, so nobody in the sandbox has only this month open.
+- **So the reported turn was replayed:** the live run of her message (the n8n execution's prompt, her words, the model at its live settings, the two tool calls made before the answer and the note's result), the live agent's ten tools, and only get_balance's result swapped for the fix's. The reply then went through the live Send code; that harness, fed the original reply, gave exactly the message she was sent. Two runs (her amount masked here): "במערכת רשום כרגע חיוב פתוח של [הסכום] ש״ח על החודש (נובמבר)" and "אני רואה במערכת שיש כרגע יתרה של [הסכום] ש"ח על החודש הנוכחי (נובמבר)", each then asking when her standing order goes out. Live had told her "אין לך חוב כרגע והכול מאופס".
+- **End to end in the sandbox as יריב** (January to October overdue, November open): "פתוח כרגע חוב של 2,750 ש"ח על החודשים ינואר עד נובמבר" (it was 2,500, January to October), then proof of the standing order asked. Pushed back on ("נובמבר עוד לא נגמר"), it answered from the prompt's own due date ("תשלום ועד הבית הוא עד ה-10 בכל חודש, ולכן הוא כבר מופיע כחודש פתוח") and asked for the bank's confirmation; nothing handed to the team.
+- **Old slips, not this change's:** "we" forms ("בוא נבדוק", "שנבדוק", "שנסדר").
+- Transcripts: `local/sandbox/runs/2026-11-29-balance.md`. Live waits on the owner's approval.
+
 ### "hadas 1" is live on the Miyo Sushi staff assistant, about 12:20 UTC (the owner: "client approved, i am the owner of that number btw")
 - **MIYO-SUSHI `.env`:** `TICKET_ACCESS_TOKEN` (copied from our `WHATSAPP_ACCESS_TOKEN` by script, never printed), `TICKET_WABA_ID` ASTDX `2117787955519632`, `TICKET_PHONE_NUMBER_ID` `1460284440496077`, and `ASSISTANT_WA_NUMBERS`: the owner's own +63 WhatsApp, since no admin number was given yet.
 - **Pushed:** the live Miyo workflows were last written 25 Nov 13:16 UTC, right after Miyo's last commit, so the push changed only the WhatsApp values. `test-staff.mjs` 70/70 first. `push-to-n8n.mjs`: credential "Miyo Sushi - Ticket number" `J7rsdr6YdpumuFzw`, read-back 21/21, the customer bot left unpublished. `push-staff.mjs --publish`: 15/15, the WhatsApp workflow `VblOhrOO5v5zjsDf` published.
