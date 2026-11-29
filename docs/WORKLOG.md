@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### Only ManyChat can release its credit line (the owner: "gemini says its locked by meta nor support can help"), read only, 10:25 UTC
+- **Searched:** ManyChat's community has several threads on this exact case: an orphaned ManyChat WhatsApp credit line, "access removed", blocking WhatsApp; one escalated as ticket 548832, and another says ManyChat support could not be reached. One user reports Meta confirming in writing that only ManyChat can remove the allocation.
+- **Similar providers:** SendPulse's guide releases a credit line only once the provider is gone as a partner and the last bill is paid. Chatfuel warns that removing one yourself blocks messaging until billing is set again.
+- **Given to the owner:** a ManyChat support message, escalation in their community, Direct Support at business.facebook.com/direct-support, and trying the Visa as primary on 5 Dec.
+- CONTEXT now carries the lesson: ask a partner to release its credit line before it is removed.
+
 ### The ticket-questions fix, sandbox round 2: "since when, how often" now asked (the owner: "go fix the when question and rerun"), about $0.46
 - **Fix 1, its own question** (memory round 59): "since when and how often" became a sentence of its own for a fault that comes back or comes and goes, even when the tenant said something about the time ("כל הלילה" does not say since when). The unknown number's intercom then got it ("ממתי התקלה הזו קורית וכמה פעמים בערך זה קרה לאחרונה?", with the neighbours and a photo too, conversation 121); the recognised אסף still went from "what and where" straight to the ticket question, without a recording this time (120, stopped there).
 - **Fix 2, what recognition saves** (memory round 60): the recognised-sender passage now says recognition saves only the questions about who he is and where he lives; the fault gets the same questions as from anyone, and only then the question whether to open. אסף's noise then went: where and what kind; "ממתי הרעש הזה התחיל, וכמה לילות זה כבר קורה?"; a recording invited and the place confirmed ("לפתוח על זה קריאת שירות בבר כוכבא 23, ולרשום אותה על דירה 2?"); the ticket on "כן" (999-974571-26; conversation 122).
