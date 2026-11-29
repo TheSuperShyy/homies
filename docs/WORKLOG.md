@@ -93,6 +93,10 @@ conversation that produced it.
 - **`pricing_analytics` for November:** 943 free service messages by 25 Nov, mostly ManyChat's, and 7 marketing. Meta gives a number 1,000 free replies a month (the Miyo README, 1 Oct 2026), so ours crossed that on about 27 Nov 19:17 UTC, when every send began to fail. One of 131042's listed causes is "free tier threshold exceeded without a valid payment method". So Meta must now charge each reply and cannot charge the Mastercard.
 - **The fix is Homies':** the American Express as primary on that WhatsApp account, or the Mastercard made chargeable (the bank, or its details). Otherwise replies return on 1 Dec, when the free 1,000 restart.
 
+### "hadas 1" re-checked for the Miyo Sushi admin assistant (the owner: "so rightn now the old whatsapp number is unused right i want it to use on the miyo sushi admin whatsapp"), read only, 10:06 UTC
+- **Still unused:** the number (`…3029`, id `…6077`) is CONNECTED on the Cloud API, GREEN, two-step off. Its webhook override still points at our Chatwoot, where no inbox takes it. The UChat copy `mKheBsTxtcMhPxu7` is off and has no runs.
+- **Still waits on** what the 08:40 entry lists: the admin's number(s) for `ASSISTANT_WA_NUMBERS`, and the client's OK (Miyo README, "Who sees the data"). Nothing was written.
+
 ### "hadas 1" goes to the Miyo Sushi admin assistant, staying in our account (the owner: "no i want it to use on the miyo sushi project for its admin personal assistant"), read only, 08:40 UTC
 - **The migration plan above is dropped:** the owner stopped it. The number is for the Miyo staff assistant (`D:\work\MIYO-SUSHI`, README "Staff assistant"), which waits for a staff number and can send from one in our account.
 - **Read:** `is_pin_enabled` false (two-step already off); name_status AVAILABLE_WITHOUT_REVIEW; TIER_250; CONNECTED.
