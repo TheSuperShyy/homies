@@ -3510,6 +3510,10 @@ feature-19 copy with `scripts/n8n_sandbox.py --apply --with <carrier> --fresh-me
   read URLs only. Every Send Email node in a copy now mails the sandbox's address alone, and the check fails on any
   other.
 - Sandbox replies still spend the live AI wallet, so a test round gets its price first.
+- **A recognised sender reads to the model as "everything is known" (29 Nov, sandbox round 2).** The intake's
+  "since when, how often" was asked of an unknown number and skipped for a recognised one, who went from "what and
+  where" straight to the ticket question. The recognised-sender passage now says what recognition saves (only who
+  he is and where he lives); a rule meant for everyone has to say it holds for the recognised too.
 
 
 27 Sep, after the second regression in a day. Owner: *"we need to make sure
