@@ -24,6 +24,14 @@ What changes in a copy, and why:
   (27 Oct, Ido) until the round changes. Live does the same with its -84 epoch.
 - Meta and the chat log: Show typing, Show typing again, Log inbound and Log
   reply become NoOps (a NoOp passes its input on, so the flow is unchanged).
+- Email (29 Nov): every Send Email node goes to the sandbox's own address only
+  (SANDBOX_EMAIL_TO, else our own address in QUOTE_EMAILS), its subject marked
+  as the sandbox's; with no such address it becomes a NoOp. "Hand to a person"
+  emails a WhatsApp quote to Yariv, Eden and Assaf Clix since 26 Nov, and a copy
+  left as it was would have emailed them from every sandbox test.
+- A candidate change (29 Nov, the owner: "it goes to sandbox for major testing
+  then once approved it goes merge into the main chatbot"): --with MODULE applies
+  MODULE.sandbox(bot) to the bot copy, the same edit its --apply makes on live.
   `Anything newer?` read the live `messages` table; the sandbox reads its own
   Chatwoot conversation instead and hands the seven readers the same row shape.
 """
@@ -161,6 +169,23 @@ def chat_log_from_chatwoot(wf, cfg):
     conns["Anything newer?"] = out
 
 
+def sandbox_mail(n, cfg):
+    """A Send Email node mails the sandbox's own address only, or nothing at all."""
+    if n["type"] != "n8n-nodes-base.emailSend":
+        return
+    to = cfg.get("email_to", "")
+    if not to:
+        n.update({"type": "n8n-nodes-base.noOp", "typeVersion": 1, "parameters": {}})
+        n.pop("credentials", None)
+        n.pop("retryOnFail", None), n.pop("maxTries", None), n.pop("waitBetweenTries", None)
+        return
+    p = n["parameters"]
+    p["toEmail"] = to
+    subj = str(p.get("subject", ""))
+    p["subject"] = ("={{ '[סביבת ניסוי] ' + " + subj[3:].strip()[:-2].strip() + " }}"
+                    if subj.startswith("={{") and subj.endswith("}}") else "[סביבת ניסוי] " + subj)
+
+
 def base_copy(wf, name):
     w = copy.deepcopy(wf)
     return {"name": name, "nodes": w["nodes"], "connections": w["connections"],
@@ -178,6 +203,7 @@ def sandboxify_router(wf, cfg):
     out = base_copy(wf, "SANDBOX — debt tools router")
     for n in out["nodes"]:
         rewrite_node(n, cfg)
+        sandbox_mail(n, cfg)
     webhook(out, "homies-debt-tools-sandbox")
     note(out, NOTE % (wf["name"], cfg["account_id"]))
     return out
@@ -187,6 +213,7 @@ def sandboxify_handover(wf, cfg):
     out = base_copy(wf, "SANDBOX — Hand to a person")
     for n in out["nodes"]:
         rewrite_node(n, cfg)
+        sandbox_mail(n, cfg)
         if n["name"] == "Decide the routing":
             t = cfg["teams"]
             n["parameters"]["jsCode"] = replace_once(
@@ -201,6 +228,7 @@ def sandboxify_bot(wf, cfg):
     out = base_copy(wf, "SANDBOX — WhatsApp bot")
     for n in out["nodes"]:
         rewrite_node(n, cfg)
+        sandbox_mail(n, cfg)
         if n["type"] == "n8n-nodes-base.executeWorkflow":
             n["parameters"]["workflowId"] = {"__rl": True, "value": cfg["handover_id"], "mode": "id"}
         if n["name"] == "Sort":
@@ -248,7 +276,10 @@ def config(apply):
     cfg = {"account_id": int(e["SANDBOX_CW_ACCOUNT_ID"]), "chatwoot_url": e["CHATWOOT_URL"].rstrip("/"),
            "supabase_url": e["SUPABASE_URL"].rstrip("/"), "sandbox_secret": e["SANDBOX_WEBHOOK_SECRET"],
            "teams": json.loads(e["SANDBOX_CW_TEAMS"]), "handover_id": e.get("SANDBOX_N8N_HANDOVER_ID", "") or "PENDING",
-           "memory_round": e.get("SANDBOX_MEMORY_ROUND", "")}
+           "memory_round": e.get("SANDBOX_MEMORY_ROUND", ""),
+           "email_to": (e.get("SANDBOX_EMAIL_TO", "").strip()
+                        or next((a.strip() for a in e.get("QUOTE_EMAILS", "").split(",")
+                                 if "@" in a and not a.strip().endswith("@homies-management.co.il")), ""))}
     assert cfg["account_id"] != 2, "the sandbox account must not be account 2"
     if apply and "--fresh-memory" in sys.argv:
         cfg["memory_round"] = str(int(cfg["memory_round"] or 1) + 1)
@@ -277,7 +308,13 @@ def main():
         from n8n_sandbox_section6 import section6
         supa = next(n for n in live_bot["nodes"] if n["name"] == "Anything newer?")["credentials"]["httpHeaderAuth"]
         bot = section6(bot, supa)
-    print("bot copy: %d nodes%s" % (len(bot["nodes"]), " (with section 6)" if "--section6" in sys.argv else ""))
+    candidate = ""
+    if "--with" in sys.argv:
+        import importlib
+        candidate = sys.argv[sys.argv.index("--with") + 1]
+        bot = importlib.import_module(candidate).sandbox(bot)
+    print("bot copy: %d nodes%s%s" % (len(bot["nodes"]), " (with section 6)" if "--section6" in sys.argv else "",
+                                     " (with %s)" % candidate if candidate else ""))
     if apply:
         print("router %s | handover %s | bot %s | all active"
               % (cfg["router_id"], cfg["handover_id"], write(bot, "SANDBOX_N8N_BOT_ID")))

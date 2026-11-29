@@ -136,7 +136,7 @@ A check script snapshots the live system before the build and compares it after 
 Every id and token is in `.env` under `SANDBOX_*`. The personas are `SANDBOX_PERSONAS` (Ido, Yariv, the owner's +63 as אסף, and an unknown test number).
 
 - **To chat:** `python scripts/sandbox_chat.py`, then open http://127.0.0.1:8765. Since 27 Oct it runs as its own process, logging to `local/sandbox/chat.log` and `chat.err.log`. After a change to the page, restart it and reload the tab. `python scripts/check_sandbox_chat.py` checks the page offline.
-- **To regenerate after a live change:** `python scripts/n8n_sandbox.py --apply --section6` and `python scripts/sandbox_function.py --apply`. They re-read live and PUT the same sandbox ids. The copies are never edited by hand.
+- **To regenerate after a live change:** `python scripts/n8n_sandbox.py --apply` and `python scripts/sandbox_function.py --apply`. They re-read live and PUT the same sandbox ids. The copies are never edited by hand. Since 29 Oct section 6 is live, so `--section6` no longer applies; since 29 Nov `--with <carrier>` lays one candidate change on the bot copy (the owner's sandbox-first process, CONTEXT "How a WhatsApp change ships"), every Send Email node mails the sandbox's own address only, and the function deploy uploads every module beside the live `index.ts`.
 - **To check production:** `python scripts/sandbox_fingerprint.py --compare local/sandbox/before.json`.
 - **Acceptance run 1 (27 Oct, $0.52): 4/6 by the checks.**
   - Section 6 behaved: two buttons; Ido was not asked where he lives; a stranger was.

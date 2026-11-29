@@ -18,7 +18,8 @@ if hasattr(sys.stdout, "reconfigure"):
 CFG = {"account_id": 99, "chatwoot_url": "https://chat.srv1879140.hstgr.cloud",
        "supabase_url": "https://nmxlhlmcnnggnnuxyelt.supabase.co", "sandbox_secret": "SANDBOX-SECRET",
        "cred_admin": {"id": "A", "name": "SANDBOX Chatwoot admin"}, "cred_bot": {"id": "B", "name": "SANDBOX Chatwoot bot"},
-       "handover_id": "HANDOVER-SBX", "teams": {"collections": 11, "operations": 12, "management": 13, "service": 14}}
+       "handover_id": "HANDOVER-SBX", "teams": {"collections": 11, "operations": 12, "management": 13, "service": 14},
+       "email_to": "sandbox-only@example.com"}
 
 live_bot, live_h, live_r = load("u2JjrbcNPYyyh3yl"), load("oB66atFlWwtkSGgN"), load("lXofknAbE5wu5nwQ")
 keep_bot, keep_h, keep_r = copy.deepcopy(live_bot), copy.deepcopy(live_h), copy.deepcopy(live_r)
@@ -68,6 +69,11 @@ for label, wf, live in (("bot", bot, keep_bot), ("handover", h, keep_h), ("route
         assert wid not in text, "%s: a live workflow id is still referenced: %s" % (label, wid)
     assert live_secret not in text, "%s: the live webhook secret is still in the copy" % label
     assert reach(wf) == [], "%s: calls that leave the sandbox: %s" % (label, reach(wf))
+    # 29 Nov: "Hand to a person" emails a WhatsApp quote to Management; a copy mails the sandbox's address only.
+    for n in wf["nodes"]:
+        if n["type"] == "n8n-nodes-base.emailSend":
+            assert n["parameters"].get("toEmail") == CFG["email_to"], "%s: %s mails outside the sandbox" % (label, n["name"])
+            assert "סביבת ניסוי" in str(n["parameters"].get("subject", "")), "%s: %s is not marked" % (label, n["name"])
     assert new_overlaps(wf, live) == [], "%s: new overlapping nodes: %s" % (label, new_overlaps(wf, live))
     assert wf["name"].startswith("SANDBOX — "), label
     assert any(n["type"] == "n8n-nodes-base.stickyNote" and "SANDBOX" in n["parameters"]["content"]
@@ -95,6 +101,11 @@ assert rb["Vapi tool call"]["webhookId"] == "homies-debt-tools-sandbox-v1"
 print("check_n8n_sandbox: copy ok")
 
 # --- Yariv's section 6, in the sandbox copy only ---------------------------------
+# 29 Nov: section 6 went live on 29 Oct (the representative button left the live menu), so its transform no longer
+# applies to a copy of live, and the copies are made without it. Its checks run only while live still has the button.
+if "לדבר עם נציג" not in next(n for n in keep_bot["nodes"] if n["name"] == "Sort")["parameters"]["jsCode"]:
+    print("check_n8n_sandbox: section 6 is live since 29 Oct; its sandbox-only checks are skipped")
+    sys.exit(0)
 from n8n_sandbox_section6 import WHO_RULE, section6
 supa = next(n for n in keep_bot["nodes"] if n["name"] == "Anything newer?")["credentials"]["httpHeaderAuth"]
 bot_before_s6 = copy.deepcopy(bot)

@@ -3491,6 +3491,22 @@ high, medium, low and none. Vapi's enum also offers `minimal`, which this model 
 
 ## How a WhatsApp change ships
 
+**Sandbox first, since 29 Nov (the owner: "i want to create a sandbox first so we dont touch the prod with something
+that is not proven so it goes to sandbox for major testing then once approved it goes merge into the main chatbot").**
+A behaviour change is one pure transform in its carrier (`sandbox(bot)` beside the live `--apply`), applied to the
+feature-19 copy with `scripts/n8n_sandbox.py --apply --with <carrier> --fresh-memory`, and tried on the chat page
+(`scripts/sandbox_chat.py`, 127.0.0.1:8765). The live `--apply` waits for the owner's approval of that run
+(`n8n_whatsapp_intake.py` refuses without `--owner-approved`), then goes through everything below.
+- **The copy must be faithful before the change is laid on it.** Regenerate it from live each round (never edit it),
+  redeploy `debt-tools-sandbox` (`sandbox_function.py --apply`, which uploads every module beside the live
+  `index.ts`), and compare the fingerprint. On 29 Nov it was 34 epochs behind, and its function deploy would not
+  have started (four modules missing).
+- **A copy can leak through what is not a URL.** "Hand to a person" sends email since 26 Nov, and the isolation check
+  read URLs only. Every Send Email node in a copy now mails the sandbox's address alone, and the check fails on any
+  other.
+- Sandbox replies still spend the live AI wallet, so a test round gets its price first.
+
+
 27 Sep, after the second regression in a day. Owner: *"we need to make sure
 this wont open another bug we always experiencing this issue we fix a bug it
 cause another one and loop repeats"*. The loop had three causes. Every fix was

@@ -63,16 +63,20 @@ def app_source():
 
 
 def files():
-    """(uploaded name, bytes). app.ts is the live index.ts plus APP_EDITS."""
+    """(uploaded name, bytes). app.ts is the live index.ts plus APP_EDITS.
+
+    29 Nov: every module beside the live index.ts goes up, read from the folder. The list was fixed at
+    names, identity and route, and the live index.ts has since imported paylink, dialer, oxsdebts and
+    oxsnotes, so a deploy from the old list would not have started.
+    """
     def read(*p):
         return open(os.path.join(*p), "rb").read()
-    return [("index.ts", read(SBX, "index.ts")),
-            ("guard_install.ts", read(SBX, "guard_install.ts")),
-            ("guard.ts", read(SBX, "guard.ts")),
-            ("names.ts", read(LIVE, "names.ts")),
-            ("app.ts", app_source()),
-            ("identity.ts", read(LIVE, "identity.ts")),
-            ("route.ts", read(LIVE, "route.ts"))]
+    modules = sorted(f for f in os.listdir(LIVE) if f.endswith(".ts") and f != "index.ts")
+    return ([("index.ts", read(SBX, "index.ts")),
+             ("guard_install.ts", read(SBX, "guard_install.ts")),
+             ("guard.ts", read(SBX, "guard.ts")),
+             ("app.ts", app_source())]
+            + [(m, read(LIVE, m)) for m in modules])
 
 
 def deploy(e):
