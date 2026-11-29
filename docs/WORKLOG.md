@@ -11,6 +11,10 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### Briefing for the Miyo session's 79a57cc (the guard: CONTEXT was left out), about 12:50 UTC
+- **8edd6b8 changed CONTEXT only,** though its message also names HANDOVER and WORKLOG. CONTEXT gained the rule from 79a57cc: our app is on ASTDX `…632` only, and `wa_subscribe.py --remove` drops a number's phone override. CONTEXT already said "hadas 1" is the Miyo staff assistant's number.
+- **HANDOVER needed nothing:** the Miyo session's "LIVE 29 Nov, about 12:20 UTC" paragraph already replaced the 08:40 plan and carries the 12:39 fix.
+
 ### The Miyo assistant's double answer: the second subscription removed, 12:39 UTC (the owner: "go ahead remove it")
 - **Removed:** `wa_subscribe.py --waba 1389698653006050 --remove`, `success: true`. "hadas 1" `…050` has no app subscribed.
 - **Side effect:** the number's phone override went with it. `webhook_configuration` read back only the app's own webhook (Homies' n8n).
