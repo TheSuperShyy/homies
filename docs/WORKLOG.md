@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### LIVE 12:35:01 UTC: the balance counts this month while it is open (the owner: "push it live"), PR #35
+- **One more change first.** Before the PR, a phone-line probe in the sandbox (building and flat named) still read 0 for the reported flat: it has a resident row for each of two renters and the owner, the lookup takes the first, and that row is not the payer the flat's debt is on. When the caller names the flat, its open month is now the flat's own (`openThisMonth` with no phone; a fourth test, 19/19). Sandbox v23: the phone line reads November there; a debt call we placed reads none; the WhatsApp answers unchanged.
+- **Shipped:** one commit on `origin/main` with the three files (built with `git commit-tree`, so the shared working folder was not touched), PR #35, `checks` passed, squash-merged 12:34:26 UTC (0f24e000), `deploy-function` done 12:35:01.
+- **Checked live (reads only):** the reported tenant on WhatsApp and her flat on the phone line read November open, where both read 0; the payer owing earlier months reads them plus November; a flat that paid this month, the personas and a debt call we placed are unchanged. Neither probe wrote a row (get_balance writes nothing, and the handler logs nothing).
+- **Left as it was:** a co-payer of a flat whose debt is on someone else still reads nothing on WhatsApp (in HANDOVER).
+
 ### The balance fix tested before live (the owner: "test first"), about $0.29
 - **No persona can reach the reported case:** every flat in Bar Kochba 23 owes January to October as well, so nobody in the sandbox has only this month open.
 - **So the reported turn was replayed:** the live run of her message (the n8n execution's prompt, her words, the model at its live settings, the two tool calls made before the answer and the note's result), the live agent's ten tools, and only get_balance's result swapped for the fix's. The reply then went through the live Send code; that harness, fed the original reply, gave exactly the message she was sent. Two runs (her amount masked here): "במערכת רשום כרגע חיוב פתוח של [הסכום] ש״ח על החודש (נובמבר)" and "אני רואה במערכת שיש כרגע יתרה של [הסכום] ש"ח על החודש הנוכחי (נובמבר)", each then asking when her standing order goes out. Live had told her "אין לך חוב כרגע והכול מאופס".
