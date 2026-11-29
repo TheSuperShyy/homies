@@ -23,6 +23,7 @@ conversation that produced it.
 - **Shipped:** one commit on `origin/main` with the three files (built with `git commit-tree`, so the shared working folder was not touched), PR #35, `checks` passed, squash-merged 12:34:26 UTC (0f24e000), `deploy-function` done 12:35:01.
 - **Checked live (reads only):** the reported tenant on WhatsApp and her flat on the phone line read November open, where both read 0; the payer owing earlier months reads them plus November; a flat that paid this month, the personas and a debt call we placed are unchanged. Neither probe wrote a row (get_balance writes nothing, and the handler logs nothing).
 - **Left as it was:** a co-payer of a flat whose debt is on someone else still reads nothing on WhatsApp (in HANDOVER).
+- The HANDOVER block and this entry went into the other session's commit `b4e2df1`, made while they were staged; CONTEXT and feature 24 are in `277b3b1`.
 
 ### The balance fix tested before live (the owner: "test first"), about $0.29
 - **No persona can reach the reported case:** every flat in Bar Kochba 23 owes January to October as well, so nobody in the sandbox has only this month open.

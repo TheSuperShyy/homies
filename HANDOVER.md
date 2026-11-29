@@ -15,6 +15,7 @@ appended to.
 > - **Checked live after the deploy (reads only):** the reported tenant on WhatsApp and her flat on the phone line read November open; a debt call we placed reads none; a flat that paid this month and the personas are unchanged. `debt-tools-sandbox` (v23) runs the same code.
 > - **Not changed:** a co-payer who is not the one a flat's debt is on (an owner whose renter pays, a second renter) still reads nothing for that flat on WhatsApp, for the overdue months as before and now for this month too. Only if it is raised: reading charges by the flat (`apartment_ref`) instead of the resident.
 > - Tests and transcripts: `local/sandbox/runs/2026-11-29-balance.md` (about $0.29).
+> - Where its docs landed: this block and the WORKLOG entry in the other session's commit `b4e2df1` (taken from the shared index while staged), CONTEXT and feature 24 in `277b3b1`.
 >
 > **29 Nov: THE TICKET-QUESTIONS FIX IS IN THE SANDBOX, NOT LIVE; IT WAITS ON THE OWNER'S TEST AND APPROVAL** (Yariv on ticket 255-1452-26, via the owner; the owner: sandbox first, live only once approved; WORKLOG 29 Nov).
 > - **The process from now on (the owner, 29 Nov):** a WhatsApp change is built as one transform, applied to the sandbox copy, tested there, and reaches live only on the owner's approval of that test. `scripts/n8n_whatsapp_intake.py` is the first: `sandbox()` for the copy, `--apply --owner-approved` for live (it refuses without the flag).

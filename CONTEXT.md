@@ -3619,6 +3619,7 @@ copy is shared.
   `df78ad4`). So HEAD is not evidence of a consistent repo while `git status`
   shows a sibling's files modified: read live, and read the worklog for whose
   work is in flight.
+- **A pull request to `main` from the shared checkout, without touching it** (29 Nov, PR #35): build its commit on a temporary index. `GIT_INDEX_FILE=<tmp> git read-tree origin/main`, then `git update-index --cacheinfo 100644,$(git rev-parse HEAD:<path>),<path>` for each file, `git write-tree`, `git commit-tree <tree> -p origin/main -F <msg>`, and `git push origin <commit>:refs/heads/<branch>`. No checkout, no worktree, no `.env` copy; CI runs the checks. It works when `main`'s copies equal your change's base (`git diff --quiet origin/main <base> -- <path>`).
 - **Say so to the other session** (`ListAgents` / `SendMessage`): what went
   live, which hunks are yours, and that any dump it made before your write
   carries the old node.
