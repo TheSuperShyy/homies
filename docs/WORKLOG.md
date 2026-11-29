@@ -11,6 +11,15 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### "hadas 1" is live on the Miyo Sushi staff assistant, about 12:20 UTC (the owner: "client approved, i am the owner of that number btw")
+- **MIYO-SUSHI `.env`:** `TICKET_ACCESS_TOKEN` (copied from our `WHATSAPP_ACCESS_TOKEN` by script, never printed), `TICKET_WABA_ID` ASTDX `2117787955519632`, `TICKET_PHONE_NUMBER_ID` `1460284440496077`, and `ASSISTANT_WA_NUMBERS`: the owner's own +63 WhatsApp, since no admin number was given yet.
+- **Pushed:** the live Miyo workflows were last written 25 Nov 13:16 UTC, right after Miyo's last commit, so the push changed only the WhatsApp values. `test-staff.mjs` 70/70 first. `push-to-n8n.mjs`: credential "Miyo Sushi - Ticket number" `J7rsdr6YdpumuFzw`, read-back 21/21, the customer bot left unpublished. `push-staff.mjs --publish`: 15/15, the WhatsApp workflow `VblOhrOO5v5zjsDf` published.
+- **Checked before the Meta write:** the published address answers Meta's check (the right code 200 with the challenge, a wrong one 403); its three sending nodes carry the new credential; Config has the number id and one admin.
+- **The Meta write:** `POST /1460284440496077` with `webhook_configuration` (override to Miyo's staff address): `success: true`. Read back, the number's override is Miyo's n8n, the app's own webhook still Homies' n8n. The Chatwoot target before is in `local/meta/hadas1-webhook-before-miyo-29nov.json`.
+- **Read on Meta:** CONNECTED, GREEN, two-step off, TIER_250; `health_status` LIMITED (138024 on the number, 141010 on the business). The token is never-expiring, on all of the system user's assets. `GET /2117787955519632/subscribed_apps` still answers HTTP 500.
+- **MIYO-SUSHI README:** a note under "On WhatsApp" that this number's webhook is set on the number by API, never on the app's Webhook page.
+- **Open:** the owner's first message to the number (the proof), and the Miyo admins' numbers.
+
 ### Yariv: the bot told a tenant "no debt" while OXS shows her November open; the balance now counts this month, in the sandbox only (the owner: "check this out")
 - **What happened** (Yariv in the training group, 29 Nov): a tenant with a standing order asked at 11:51 UTC why she still gets payment reminders, and Michael answered "בדקתי עכשיו במערכת, ואני רואה שבאמת אין לך חוב כרגע והכול מאופס". OXS's payments screen shows her November open, and GET /apartments/:id/debts gives November and nothing else.
 - **Why:** since feature 24, `charges` hold OXS's `totalDebt`, the months before this one (what the Dialer calls about), and get_balance read charges only. A flat with only this month open has no rows, so the record read as zero. At 12:10 UTC GET /debts listed 779 flats: 457 had this month open, 292 of them nothing else (each would be told "no debt"), and 165 owed earlier months as well (this month left out of their answer).
