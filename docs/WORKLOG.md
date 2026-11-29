@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### "hadas 1" goes to the Miyo Sushi admin assistant, staying in our account (the owner: "no i want it to use on the miyo sushi project for its admin personal assistant"), read only, 08:40 UTC
+- **The migration plan above is dropped:** the owner stopped it. The number is for the Miyo staff assistant (`D:\work\MIYO-SUSHI`, README "Staff assistant"), which waits for a staff number and can send from one in our account.
+- **Read:** `is_pin_enabled` false (two-step already off); name_status AVAILABLE_WITHOUT_REVIEW; TIER_250; CONNECTED.
+- **The token:** `WHATSAPP_ACCESS_TOKEN` is a SYSTEM_USER token of our HOMIES app, never expiring, with whatsapp_business_messaging and management.
+- **Its webhook now:** the phone override is chat.srv1879140 (our Chatwoot; no inbox takes it), and the app's is n8n-zqvb.srv1879140.
+- **Miyo's own token** (`META_WHATSAPP_TEST_KEY`) belongs to a deleted app, so Miyo has no WhatsApp account of its own yet.
+- **Waits on:** the admin's number(s) for `ASSISTANT_WA_NUMBERS`, and the client's OK (Miyo README). Nothing written to Meta or to Miyo yet.
+
 ### "hadas 1" released for the Miyo Sushi project (the owner: "can we unlink that one so i can use it in the miyo sushi project"), read only, 08:20 UTC
 - **Our side holds nothing:** of 15 n8n workflows only the UChat copy `mKheBsTxtcMhPxu7` names the number's id, and it is off. Chatwoot, Vapi and the function don't use it.
 - **Meta holds it:** WABA "hadas 1" `…6050` lists `…6077` CONNECTED, with HOMIES subscribed; ASTDX `…9632` lists it too.
