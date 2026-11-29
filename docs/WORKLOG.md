@@ -11,6 +11,17 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### The fallback for the block, and the portfolio's accounts (the owner: "what can i do i need to activate this", "so different portfolio?"), read only, 10:00 UTC
+- **Homies' portfolio (522185972572992) owns three WhatsApp accounts:** 250191858180527 (the number, two-step on), 1316047142159263, and 144718765399377 "Homies Management" (both empty, no currency).
+- **Told the owner, in order:**
+  - look for an alert with a fix button in WhatsApp Manager;
+  - Meta support, for a person (the ManyChat credit-line text);
+  - ManyChat support, to delete the allocation;
+  - staff calling the tenants left unanswered.
+- **The last resort:** move the number to "Homies Management" in the same portfolio, with the Visa there. It is not certain to help if the credit line is portfolio-wide. A different portfolio would avoid that but is a far bigger change.
+- Nothing was written to Meta or anywhere else.
+- The uncommitted `scripts/n8n_whatsapp_intake.py` is another session's sandbox work, left out of this commit.
+
 ### The ticket-questions fix, sandbox round 1 (the owner: "go run the scripted round"), about $0.76
 - **How:** three new sandbox conversations (117-119, memory round 58), Claude playing each tenant turn by turn from what Michael wrote; the transcripts are in `local/sandbox/runs/2026-11-29-intake-round1.md`. The key's usage went $2.8337 -> $3.5954 (an upper bound: live tenants spend on the same key).
 - **What works:**
