@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### The Miyo assistant's double answer: the second subscription removed, 12:39 UTC (the owner: "go ahead remove it")
+- **Removed:** `wa_subscribe.py --waba 1389698653006050 --remove`, `success: true`. "hadas 1" `…050` has no app subscribed.
+- **Side effect:** the number's phone override went with it. `webhook_configuration` read back only the app's own webhook (Homies' n8n).
+- **Set again at 12:39:38 UTC,** with the same checks first (the right code 200, a wrong one 403, the senders bound). The override is Miyo's again. No message came in the gap; the last was the owner's at 12:30.
+- **Open:** the owner's next message, which should show one run and one answer, through ASTDX.
+
 ### LIVE 12:39:28 UTC (PR #36, main d7b02d3): an OXS call names the tenant who reported it when the flat has two payers (Yariv, via the owner: the call "was opened in the name of the management company, and not in the name of the tenant")
 - **The case:** 255-1455-26 (OXS 255-30828-26, הזוהר 38, flat 20) went into OXS as reporter "חברת ניהול / לא ידוע". The bot had matched the tenant by his number (`resident_id` = his OXS payer row). The flat has two OXS payers, the tenant and probably the owners, and `oxsReportedBy` gave up at two.
 - **The fix:** `payerFor` (identity.ts, pure). One payer is used as it was. With several, the payer whose own number is the reporter's, compared on the last nine digits, provided exactly one has it; otherwise blank, never a guess. `oxsReportedBy` now takes the reporter's number.

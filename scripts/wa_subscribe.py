@@ -19,6 +19,10 @@ URL is refused by Sort (no shared secret), so nothing can be answered twice.
 
 A write to Meta: only on the owner's go (22 Nov: "ok fix it"). At the move to Homies' own account the same
 subscription is needed on their WABA. No token or phone number is printed.
+
+--remove ALSO DROPS THE NUMBER'S PHONE-LEVEL OVERRIDE (29 Nov, on "hadas 1", when the double subscription made
+the Miyo assistant answer every message twice). Read the printed webhook_configuration after it, and set the
+override again if it is gone.
 """
 import json
 import os
