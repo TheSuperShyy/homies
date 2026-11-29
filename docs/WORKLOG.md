@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### 077 gone from WhatsApp Manager too; adding it back on 1316047142159263, steps given, 16:48 UTC (the owner: "ok now its gone what to do next")
+- **The target, read first (read only):** "הומי׳ז ניהול ואחזקת מבנים", USD, review APPROVED. The portfolio's `business_verification_status` is `not_verified`. Its one number is 054 (DISCONNECTED, NOT_VERIFIED, ON_PREMISE). Subscribed app: Homies' own HOMIES app `1973448953336232`. **No templates**, so the 6 are copied from `250191858180527`, which still has them.
+- **Given:** someone on 077 for the voice code; WhatsApp Manager on that account, Add phone number, the old display name (else the account's), Israel +972, by phone call; a screenshot when it lists.
+- **Ours after it:** `register` with our own PIN; the templates; inbox 1, `.env`, the function's secrets and the n8n typing nodes (`n8n_whatsapp_tohomies.py`) moved to the new phone id; then a "היי" test.
+
 ### 077 deleted from its WABA, read 16:45 UTC (the owner: "ok number is in processs of deletion what does that mean")
 - **Read from Meta (Homies' token, read only):** the phone id answers "(#33) The requested phone number has been deleted", and WABA `250191858180527` lists no numbers. The delete went through, though WhatsApp Manager still shows it in process.
 - **Told the owner:** 077 is off WhatsApp, incoming too, until it is added back on `1316047142159263`. Asked: was the two-step PIN turned off first, who can take Meta's voice code on 077 now, and the go to add it through the API from here.
