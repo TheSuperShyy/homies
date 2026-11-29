@@ -205,6 +205,14 @@ test("this month open: only on the phone the flat's debt is on, and only the fla
   assert.deepEqual(openThisMonth([flat({})], ME, "", null), []);
 });
 
+test("this month open: a flat named by building and number is the flat's, whichever of its rows was found", () => {
+  // The phone line finds a flat's first resident row; the debt may be on another of its payers.
+  assert.deepEqual(openThisMonth([flat({ phone: "+972502222222" })], null, LIST, "7"),
+    [{ unit: "7", period: "2026-11", amount: 310 }]);
+  assert.deepEqual(openThisMonth([flat({ seen_at: "2026-11-29T11:40:00.414+00:00" })], null, LIST, "7"), []);
+  assert.deepEqual(openThisMonth([flat({ overdue: 310 })], null, LIST, "7"), []);
+});
+
 test("this month is the list's month in Israel: a list from 30 Nov 22:10 UTC is December's", () => {
   const late = "2026-11-30T22:10:00+00:00";
   assert.deepEqual(openThisMonth([flat({ seen_at: late })], ME, late, null),

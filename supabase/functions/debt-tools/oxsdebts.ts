@@ -221,22 +221,25 @@ export function flatOf(row: any, addressOf: (buildingRef: string) => string | un
  * (`with_month`), so this month's part is with_month - overdue.
  *
  * Only flats the latest list named (`seen_at` = `latest`): a flat that paid up drops out of the list
- * and keeps its old row. Only flats whose debt is on this phone, the way charges are: the flat's
- * `phone`, else its first payer (payersOf's order). `period` is the month of that list, in Israel,
- * which is "this month" as OXS last read it. `unit`, when the tenant named one, keeps that flat only.
+ * and keeps its old row. Found by a phone, only flats whose debt is on that phone, the way charges
+ * are: the flat's `phone`, else its first payer (payersOf's order). `phone` null means the caller
+ * named the flat by building and number (the phone line), and `flats` are that flat's rows: its open
+ * month is the flat's, whichever of its residents was found (a flat has a row per renter and owner,
+ * and the lookup takes the first). `period` is the month of that list, in Israel, which is "this
+ * month" as OXS last read it. `unit`, when the tenant named one, keeps that flat only.
  */
 export function openThisMonth(
-  flats: Array<Record<string, unknown>>, phone: string, latest: string, unit: string | null,
+  flats: Array<Record<string, unknown>>, phone: string | null, latest: string, unit: string | null,
 ): Array<{ unit: string; period: string; amount: number }> {
   const at = new Date(latest).getTime();
-  if (!phone || !Number.isFinite(at)) return [];
+  if (phone === "" || !Number.isFinite(at)) return [];
   const { y, m } = israelMonth(new Date(at));
   const period = `${y}-${String(m).padStart(2, "0")}`;
   const out: Array<{ unit: string; period: string; amount: number }> = [];
   for (const f of flats) {
     if (new Date(String(f?.seen_at ?? "")).getTime() !== at) continue;
     const first = Array.isArray(f?.payers) ? String((f.payers as any[])[0]?.phone ?? "") : "";
-    if ((String(f?.phone ?? "") || first) !== phone) continue;
+    if (phone !== null && (String(f?.phone ?? "") || first) !== phone) continue;
     const number = String(f?.number ?? "").trim();
     if (unit !== null && number !== unit) continue;
     const amount = round2(num(f?.with_month) - num(f?.overdue));
