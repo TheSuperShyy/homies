@@ -11,6 +11,10 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### Miyo: the single answer proven, and the repo's HANDOVER.md written, about 13:15 UTC (the owner: "give me handover notes in miyo sushi")
+- **Proven 12:48 UTC:** "📊 סיכום" and the "📅 סיכום שבועי" button got one run and one answer each, both through ASTDX (`entry[0].id` `2117787955519632`), with WhatsApp's id. No status events arrive now.
+- **MIYO-SUSHI `HANDOVER.md`** (commit 3e388ec there) covers what is live, the staff number, who may ask, what is open, and what never to do. The README's status row for the staff workflow now reads published.
+
 ### Live test: a ticket with several concerns reaches OXS whole (the owner: "lets test the bot where i include multiple concern in the ticket and to check if the ticket in oxs include all those"), about $0.13
 - **How, while WhatsApp cannot reply** (131042): three tenant lines to the LIVE bot as the owner's test tenant (Assaf Clix, Bar Kochba 23 flat 2), sent the way Chatwoot hands a message over (`message_created` with the webhook secret) on an invented conversation id, so nothing showed in the live inbox; each run ends in error at Send (404 on that id), after the tools have run. Michael's words read from the n8n runs.
 - **1, three cleaning concerns in one message** (urine smell in the lobby, stairwell not washed all week, bags of rubbish by the lift on floor 3): Michael asked once whether to open a ticket "so all these things get handled".
