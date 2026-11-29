@@ -11,6 +11,10 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### 077 deleted from its WABA, read 16:45 UTC (the owner: "ok number is in processs of deletion what does that mean")
+- **Read from Meta (Homies' token, read only):** the phone id answers "(#33) The requested phone number has been deleted", and WABA `250191858180527` lists no numbers. The delete went through, though WhatsApp Manager still shows it in process.
+- **Told the owner:** 077 is off WhatsApp, incoming too, until it is added back on `1316047142159263`. Asked: was the two-step PIN turned off first, who can take Meta's voice code on 077 now, and the go to add it through the API from here.
+
 ### The two billing tickets, ManyChat's answer, and the delete-and-add-back steps, about 16:00-16:40 UTC (the owner, on Yariv's PC: "what to put here", "to verify make it fast give me the step")
 - **ManyChat ticket** (help.manychat.com billing form): Billing topic "Wallet & Wallet funds", because ManyChat's help says charges on its WhatsApp credit line come out of the ManyChat Wallet. The description lists the business, the WABA, the "Allocated from: Manychat / Access removed" line and its id. It asks what is owed, a settled and removed allocation, a disconnect on their side, and the number left registered. Signed Yariv Levi (the WABA's one user).
 - **Meta Direct Support**, steps and text given (not known to be filed): business.facebook.com/direct-support, "Ask a Question", Topic "Dev: Billing, Credit & Pricing", Request Type "Credit Card Billing", from Meta's "Support for onboarded clients" page. developers.facebook.com/support, where the owner had landed, opens no billing ticket.
