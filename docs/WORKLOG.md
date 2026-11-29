@@ -11,6 +11,10 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### Meta says the other account is not linked to the number (the owner: "wait cant we use the 3rd one"), 11:06 UTC
+- **Test:** one free-text send to the owner's own number (window open since 09:17 UTC), from 077's phone id with `messaging_account_id: 1316047142159263`. Both v21.0 and v24.0 answered 400: "(#10) Messaging account 1316047142159263 is not linked to phone number 257656577428637". Nothing was sent.
+- **So:** Meta takes `messaging_account_id` today, but only for a Messaging account linked to the number, and Homies' screens cannot link one (11:03 UTC). The partner route would give the number a second, linked account on Clix's billing.
+
 ### Confirmed: Homies cannot switch the number's Messaging account (Yariv's PC, 11:03 UTC)
 - **The ··· menu** on 077-668-7949's only Messaging account (Messaging accounts tab) offers just "View Messaging account" and "View in WhatsApp Manager". There is no change, replace, unlink or add, so the move to 1316047142159263 is not possible from Homies' screens.
 - **Left:** ManyChat or Meta support clearing the old account. Or the documented partner route: Clix as a partner on the number, so its own Messaging account bills to Clix. That needs the owner's go.
