@@ -11,6 +11,15 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### The move cannot be done as offered: Meta's new account model (the owner: "whats the risk of doing this"), read only, 10:10 UTC
+- **Meta's migration pages** (both URLs) now open with: "Phone number migration isn't supported for accounts on the new WhatsApp account model."
+- **The account-model page:** GA 23 Sep 2026, every business by mid-October.
+  - Within a portfolio, the number is linked to or unlinked from a WhatsApp account in Business Settings. "The number stays connected and keeps its conversations." This is "rolling out gradually".
+  - No move to another portfolio. Templates stay in the Messaging account that made them, and each Messaging account keeps its own billing.
+  - It names a Direct Support ticket type, "New Account Model on WhatsApp Business Platform".
+- **Homies is on the new model:** the "Messaging accounts" and "Linked WhatsApp accounts" tabs on Yariv's screen, and WAAC `2065068580763039`.
+- **The fallback is withdrawn** in HANDOVER, and CONTEXT records the model. Told to the owner as the main risk; Meta support stays the route.
+
 ### The fallback for the block, and the portfolio's accounts (the owner: "what can i do i need to activate this", "so different portfolio?"), read only, 10:00 UTC
 - **Homies' portfolio (522185972572992) owns three WhatsApp accounts:** 250191858180527 (the number, two-step on), 1316047142159263, and 144718765399377 "Homies Management" (both empty, no currency).
 - **Told the owner, in order:**
