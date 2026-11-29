@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### An email to OXS asking for photos on service calls through the API, drafted (the owner: "ok for the image in the oxs api key lets give them a message"; nothing sent)
+- **Checked first:** rev 1.11 of the API document (`local/omnitelecom/OXS_External_API_v1 (7).pdf`) has no way to add an image. The service-call endpoints are POST, GET, PUT, DELETE and POST notes, all text, and image paths are never returned (only counts).
+- **What it asks**, in Hebrew and English, in the shape of the standing-order emails: one question, whether photos can be added to a service call through the API, and if so, whether they can turn it on for our service-calls key. It says why: tenants send the bot photos, and today the call gets a note with their count and a link, so Homies' team has to leave OXS to see them.
+- **The follow-ups wait for OXS's yes**, in the same file: at opening, on an existing call by its number, or both; the file itself or a link OXS downloads; file types, size and count; whether it notifies anyone. If OXS says no: whether it is planned.
+- **Where:** `local/oxs/2026-11-29-service-call-images-email.txt` (gitignored), to support@oxs.co.il as a new email, signed "Clix Solution, for Homies". No key values. The owner sends it.
+
 ### Miyo: the single answer proven, and the repo's HANDOVER.md written, about 13:15 UTC (the owner: "give me handover notes in miyo sushi")
 - **Proven 12:48 UTC:** "📊 סיכום" and the "📅 סיכום שבועי" button got one run and one answer each, both through ASTDX (`entry[0].id` `2117787955519632`), with WhatsApp's id. No status events arrive now.
 - **MIYO-SUSHI `HANDOVER.md`** (commit 3e388ec there) covers what is live, the staff number, who may ask, what is open, and what never to do. The README's status row for the staff workflow now reads published.

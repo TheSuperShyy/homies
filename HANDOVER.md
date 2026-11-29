@@ -8,6 +8,8 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **29 Nov: an email to OXS asking for photos on service calls through the API is drafted, for the owner to send** (`local/oxs/2026-11-29-service-call-images-email.txt`, to support@oxs.co.il; one question, follow-ups after their yes). Rev 1.11 has no image endpoint, so photos keep going to the call as a count and a link (PR #34) until OXS answers.
+>
 > **29 Nov 13:00-13:05 UTC, live test (the owner's ask): a ticket with several concerns reaches OXS whole.** Three cleaning concerns in one message went into ticket 255-1456-26 and its OXS call 255-30843-26 together; a fourth, added after opening, reached the call as a treatment note within a minute. Sent to the live bot as the owner's test tenant on an invented conversation id, since WhatsApp cannot reply (131042); WORKLOG 29 Nov.
 >
 > **LIVE 29 Nov, 12:35:01 UTC (PR #35, main 0f24e000): THE BALANCE COUNTS THIS MONTH WHEN IT IS OPEN** (Yariv: a tenant was told "אין לך חוב כרגע והכול מאופס" with November open in OXS; the owner: "test first", then "push it live"; WORKLOG 29 Nov).
