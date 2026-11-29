@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   agrees, choosePayer, cleanName, e164, fingerprint, flatOf, homeFlats, isMobile, israelMonth, itemsOf,
-  looksWhole, payersOf,
+  looksWhole, openThisMonth, payersOf,
 } from "../supabase/functions/debt-tools/oxsdebts.ts";
 
 // 25 Nov 2026, 12:00 in Israel: November is this month, so it is not overdue yet.
@@ -176,4 +176,45 @@ test("a list far shorter than the last one is not read as everyone having paid",
   assert.equal(looksWhole(300, 874), false);
   assert.equal(looksWhole(0, 874), false);
   assert.equal(looksWhole(874, null), true);
+});
+
+// 29 Nov (Yariv): a tenant with only this month open was told she owed nothing.
+const LIST = "2026-11-29T12:10:00.334+00:00";
+const ME = "+972501111111";
+const flat = (o: Record<string, unknown>) => ({ number: "7", phone: null, seen_at: LIST, overdue: 0, with_month: 310,
+  payers: [{ phone: ME, role: "renter" }, { phone: "+972502222222", role: "owner" }], ...o });
+
+test("this month open: with_month less overdue, on the flats the latest list named", () => {
+  assert.deepEqual(openThisMonth([flat({})], ME, LIST, null), [{ unit: "7", period: "2026-11", amount: 310 }]);
+  assert.deepEqual(openThisMonth([flat({ overdue: 420, with_month: 840, number: "3" })], ME, LIST, null),
+    [{ unit: "3", period: "2026-11", amount: 420 }]);
+  // Paid this month, or a flat that paid up and kept its old row from an earlier list.
+  assert.deepEqual(openThisMonth([flat({ overdue: 420, with_month: 420 })], ME, LIST, null), []);
+  assert.deepEqual(openThisMonth([flat({ seen_at: "2026-11-29T11:40:00.414+00:00" })], ME, LIST, null), []);
+  // The same instant written another way is the same list.
+  assert.equal(openThisMonth([flat({ seen_at: "2026-11-29T12:10:00.334Z" })], ME, LIST, null).length, 1);
+});
+
+test("this month open: only on the phone the flat's debt is on, and only the flat named", () => {
+  assert.deepEqual(openThisMonth([flat({})], "+972502222222", LIST, null), []);
+  assert.equal(openThisMonth([flat({ phone: "+972502222222" })], ME, LIST, null).length, 0);
+  assert.equal(openThisMonth([flat({ phone: ME, payers: [] })], ME, LIST, null).length, 1);
+  assert.equal(openThisMonth([flat({})], ME, LIST, "7").length, 1);
+  assert.equal(openThisMonth([flat({})], ME, LIST, "4").length, 0);
+  assert.deepEqual(openThisMonth([flat({})], "", LIST, null), []);
+  assert.deepEqual(openThisMonth([flat({})], ME, "", null), []);
+});
+
+test("this month open: a flat named by building and number is the flat's, whichever of its rows was found", () => {
+  // The phone line finds a flat's first resident row; the debt may be on another of its payers.
+  assert.deepEqual(openThisMonth([flat({ phone: "+972502222222" })], null, LIST, "7"),
+    [{ unit: "7", period: "2026-11", amount: 310 }]);
+  assert.deepEqual(openThisMonth([flat({ seen_at: "2026-11-29T11:40:00.414+00:00" })], null, LIST, "7"), []);
+  assert.deepEqual(openThisMonth([flat({ overdue: 310 })], null, LIST, "7"), []);
+});
+
+test("this month is the list's month in Israel: a list from 30 Nov 22:10 UTC is December's", () => {
+  const late = "2026-11-30T22:10:00+00:00";
+  assert.deepEqual(openThisMonth([flat({ seen_at: late })], ME, late, null),
+    [{ unit: "7", period: "2026-12", amount: 310 }]);
 });

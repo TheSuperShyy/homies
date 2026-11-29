@@ -212,6 +212,43 @@ export function flatOf(row: any, addressOf: (buildingRef: string) => string | un
 }
 
 /**
+ * What a phone's flats still owe for THIS month, for the balance answer (29 Nov 2026). charges hold
+ * OXS's `totalDebt`, the months before this one (itemsOf), which is what the Dialer calls about. A
+ * tenant asking what they owe is answered from OXS's payments screen, where this month is open until
+ * it is paid: a tenant with November open there was told "אין לך חוב כרגע והכול מאופס" (Yariv,
+ * 29 Nov), and 457 of the 779 flats GET /debts listed that day had this month open, 292 of them
+ * nothing else. GET /debts gives every flat that owes anything its total with this month
+ * (`with_month`), so this month's part is with_month - overdue.
+ *
+ * Only flats the latest list named (`seen_at` = `latest`): a flat that paid up drops out of the list
+ * and keeps its old row. Found by a phone, only flats whose debt is on that phone, the way charges
+ * are: the flat's `phone`, else its first payer (payersOf's order). `phone` null means the caller
+ * named the flat by building and number (the phone line), and `flats` are that flat's rows: its open
+ * month is the flat's, whichever of its residents was found (a flat has a row per renter and owner,
+ * and the lookup takes the first). `period` is the month of that list, in Israel, which is "this
+ * month" as OXS last read it. `unit`, when the tenant named one, keeps that flat only.
+ */
+export function openThisMonth(
+  flats: Array<Record<string, unknown>>, phone: string | null, latest: string, unit: string | null,
+): Array<{ unit: string; period: string; amount: number }> {
+  const at = new Date(latest).getTime();
+  if (phone === "" || !Number.isFinite(at)) return [];
+  const { y, m } = israelMonth(new Date(at));
+  const period = `${y}-${String(m).padStart(2, "0")}`;
+  const out: Array<{ unit: string; period: string; amount: number }> = [];
+  for (const f of flats) {
+    if (new Date(String(f?.seen_at ?? "")).getTime() !== at) continue;
+    const first = Array.isArray(f?.payers) ? String((f.payers as any[])[0]?.phone ?? "") : "";
+    if (phone !== null && (String(f?.phone ?? "") || first) !== phone) continue;
+    const number = String(f?.number ?? "").trim();
+    if (unit !== null && number !== unit) continue;
+    const amount = round2(num(f?.with_month) - num(f?.overdue));
+    if (amount > 0) out.push({ unit: number, period, amount });
+  }
+  return out;
+}
+
+/**
  * Each phone's own flat: the one it owes most on. Its building and number become the resident's,
  * where the payment link and the balance lookup look. `phoneOf` is the phone each flat is on.
  */

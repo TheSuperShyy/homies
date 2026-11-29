@@ -73,8 +73,8 @@ import { sameNameAnyScript } from "./names.ts";
 // OXS's own debt, into our charges (feature 24, 25 Nov). Pure, so Node can test it:
 // scripts/check_oxs_debts.test.ts.
 import {
-  agrees, choosePayer, flatOf, homeFlats, itemsOf, looksWhole, OXS_BASE, OXS_GAP_MS, RUN_BUDGET_MS,
-  type Flat, type Item,
+  agrees, choosePayer, flatOf, homeFlats, itemsOf, looksWhole, openThisMonth, OXS_BASE, OXS_GAP_MS,
+  RUN_BUDGET_MS, type Flat, type Item,
 } from "./oxsdebts.ts";
 // What a ticket gains after it opens, into its OXS call as notes (28 Nov). Pure, so
 // Node can test it: scripts/check_oxs_notes.test.ts.
@@ -3652,6 +3652,9 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     // answer is about that apartment and no other — an owner of three flats
     // asking about 601 must not be read the total for all three.
     let askedUnit: string | null = null;
+    // The flat, when the caller named it by building and number (the phone line): its open month is
+    // the flat's, whichever of its rows was found (29 Nov, openThisMonth).
+    let namedFlat: { address: string; unit: string } | null = null;
 
     if (channel(ctx) === "whatsapp") {
       // 29 Oct (the owner: "i thought we have auto recognition", then "go"; live with section 6):
@@ -3721,7 +3724,10 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
           }
         }
         resident = await owingFirst(rows, unit);
-        if (resident) askedUnit = unit;
+        if (resident) {
+          askedUnit = unit;
+          namedFlat = { address: where, unit };
+        }
 
         // `residents.unit` names only ONE of an owner's flats — since
         // migration 012 the apartment that owes lives on the charge. So a
@@ -3736,6 +3742,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
           if (hit) {
             resident = hit;
             askedUnit = unit;
+            namedFlat = { address: where, unit };
           }
         }
       }
@@ -3759,7 +3766,21 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     const { data: charges, error } = await q.order("period", { ascending: true, nullsFirst: false });
     if (error) return { ok: false, error: error.message };
 
-    const owed = (charges ?? []).filter((c) => c.status === "unpaid");
+    // THIS MONTH, WHEN IT IS STILL OPEN (29 Nov; Yariv: a tenant was told "אין לך חוב כרגע והכול
+    // מאופס" while OXS showed her November open). charges hold the months before this
+    // one; the tenant is answered from OXS's payments screen, where this month is open until paid.
+    // See openThisMonth. Not on a call we placed: the debt agent's figures are the Dialer's.
+    const unpaid = (charges ?? []).filter((c) => c.status === "unpaid");
+    const thisMonth = dialled(ctx) ? [] : await openNow(resident.id, askedUnit, namedFlat);
+    const listed = new Set(unpaid.filter((c) => c.kind !== "special")
+      .map((c) => `${c.unit}|${String(c.period).slice(0, 7)}`));
+    const owed = [
+      ...unpaid,
+      ...thisMonth.filter((o) => !listed.has(`${o.unit}|${o.period}`)).map((o) => ({
+        period: `${o.period}-01`, amount: o.amount, status: "unpaid", unit: o.unit, kind: "monthly", label: null,
+      })),
+    ];
+    const nowPeriod = thisMonth[0]?.period ?? null;
     // Feature 24 (25 Nov): charges are OXS's own debt, and a special payment (תשלום מיוחד: a
     // renovation, a reserve fund) has no month. It is listed by its name, never read as a month.
     const monthly = owed.filter((c) => c.kind !== "special");
@@ -3798,7 +3819,10 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
       // naming a flat the caller did not mention.
       unit: askedUnit ?? (units.length === 1 ? units[0] : null),
       owed_total: owed.reduce((s, c) => s + Number(c.amount), 0),
-      owed_months: [...byMonth].map(([period, amount]) => ({ period, amount })),
+      // `this_month`: the month OXS's payments screen shows open now, which is not late yet.
+      owed_months: [...byMonth].map(([period, amount]) => ({
+        period, amount, ...(period === nowPeriod ? { this_month: true } : {}),
+      })),
       // Absent when there is none, so a balance with no special payment reads exactly as before.
       owed_special: special.length
         ? special.map((c) => ({ label: String(c.label ?? "").trim() || "תשלום מיוחד", amount: Number(c.amount),
@@ -5518,6 +5542,38 @@ async function owedOn(phone: string): Promise<number> {
     .eq("residents.phone", phone).eq("status", "unpaid").gt("amount", 0);
   if (error) throw new Error(`owed: ${error.message}`);
   return Math.round((data ?? []).reduce((s: number, c: any) => s + Number(c.amount || 0), 0) * 100) / 100;
+}
+
+/**
+ * What a resident's flats still owe for this month, from the sync's latest GET /debts list
+ * (openThisMonth, 29 Nov): the flat named by building and number when there is one, else the flats
+ * whose debt is on the resident's phone. Reads only. A read that fails adds nothing, and is logged.
+ */
+async function openNow(residentId: string, unit: string | null, named: { address: string; unit: string } | null):
+  Promise<Array<{ unit: string; period: string; amount: number }>> {
+  try {
+    const { data: last, error: e1 } = await db.from("oxs_debt_flats").select("seen_at")
+      .order("seen_at", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
+    if (e1) throw new Error(e1.message);
+    if (!last?.seen_at) return [];
+    const cols = "number,phone,payers,overdue,with_month,seen_at";
+    if (named) {
+      const { data: flats, error } = await db.from("oxs_debt_flats").select(cols)
+        .eq("address", named.address).eq("number", named.unit).limit(5);
+      if (error) throw new Error(error.message);
+      return openThisMonth(flats ?? [], null, String(last.seen_at), named.unit);
+    }
+    const { data: who } = await db.from("residents").select("phone").eq("id", residentId).maybeSingle();
+    const phone = String(who?.phone ?? "");
+    if (!phone) return [];
+    const { data: flats, error: e2 } = await db.from("oxs_debt_flats").select(cols)
+      .contains("phones", [phone]).limit(20);
+    if (e2) throw new Error(e2.message);
+    return openThisMonth(flats ?? [], phone, String(last.seen_at), unit);
+  } catch (e) {
+    console.error("balance: this month not read", String((e as Error)?.message ?? e).slice(0, 160));
+    return [];
+  }
 }
 
 /** One sync run. Never throws: how it went is written to oxs_debt_state for the page. */
