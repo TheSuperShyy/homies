@@ -9,6 +9,11 @@ conversation that produced it.
 
 ---
 
+## 2026-11-29
+
+### The payment block still stands (the owner: "i sent a message check it out"), read only, 07:52 UTC
+- The owner's "היי" (#108, 07:51:02 UTC) reached Chatwoot, and Michael answered at 07:51:07 ("היי, בוקר טוב 👋 כאן מיכאל מהומי'ז. במה אוכל לעזור לך היום?"). Meta refused it with 131042, "Business eligibility payment issue", as every send since 27 Nov 19:17:38 UTC. Nothing else went out since 28 Nov 18:00 UTC. The bot side works; the fix is still Homies' billing on their WhatsApp account.
+
 ## 2026-11-28
 
 ### LIVE 21:41:52 UTC (PR #34, main 3f4dc24): OXS calls get what a ticket gains after it opens, as treatment notes (the owner: "go ahead with the notes fix and i will request a oxs api call for the images")
