@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### Live test: a ticket with several concerns reaches OXS whole (the owner: "lets test the bot where i include multiple concern in the ticket and to check if the ticket in oxs include all those"), about $0.13
+- **How, while WhatsApp cannot reply** (131042): three tenant lines to the LIVE bot as the owner's test tenant (Assaf Clix, Bar Kochba 23 flat 2), sent the way Chatwoot hands a message over (`message_created` with the webhook secret) on an invented conversation id, so nothing showed in the live inbox; each run ends in error at Send (404 on that id), after the tools have run. Michael's words read from the n8n runs.
+- **1, three cleaning concerns in one message** (urine smell in the lobby, stairwell not washed all week, bags of rubbish by the lift on floor 3): Michael asked once whether to open a ticket "so all these things get handled".
+- **2, "כן בבקשה":** ticket 255-1456-26 (cleaning, reported by אסף קליקס). Our description holds all three; its OXS call 255-30843-26 holds the same three in its description, with "[בוט, סימוכין 255-1456-26]" and the reporter line.
+- **3, a fourth concern after opening** (the big bin overflowing): `add_request_detail` on 255-1456-26; our description gained it after " | ", and OXS 255-30843-26 gained it as a treatment note, "[בוט] נוסף לקריאה: ...", within the minute.
+- **Seen, not this test's:** "לקריאה שפתחנו" (a "we" form). OXS shows no category on the call (cleaning). The test ticket stays, as test tickets do.
+
 ### Briefing for the Miyo session's 79a57cc (the guard: CONTEXT was left out), about 12:50 UTC
 - **8edd6b8 changed CONTEXT only,** though its message also names HANDOVER and WORKLOG. CONTEXT gained the rule from 79a57cc: our app is on ASTDX `…632` only, and `wa_subscribe.py --remove` drops a number's phone override. CONTEXT already said "hadas 1" is the Miyo staff assistant's number.
 - **HANDOVER needed nothing:** the Miyo session's "LIVE 29 Nov, about 12:20 UTC" paragraph already replaced the 08:40 plan and carries the 12:39 fix.

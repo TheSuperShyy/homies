@@ -8,6 +8,8 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **29 Nov 13:00-13:05 UTC, live test (the owner's ask): a ticket with several concerns reaches OXS whole.** Three cleaning concerns in one message went into ticket 255-1456-26 and its OXS call 255-30843-26 together; a fourth, added after opening, reached the call as a treatment note within a minute. Sent to the live bot as the owner's test tenant on an invented conversation id, since WhatsApp cannot reply (131042); WORKLOG 29 Nov.
+>
 > **LIVE 29 Nov, 12:35:01 UTC (PR #35, main 0f24e000): THE BALANCE COUNTS THIS MONTH WHEN IT IS OPEN** (Yariv: a tenant was told "אין לך חוב כרגע והכול מאופס" with November open in OXS; the owner: "test first", then "push it live"; WORKLOG 29 Nov).
 > - **Cause:** `charges` hold OXS's `totalDebt` (months before this one) and get_balance read nothing else. 457 of 779 listed flats had this month open, 292 only that.
 > - **What get_balance does now:** adds `with_month - overdue` from `oxs_debt_flats`' latest list, in `owed_total` and as `this_month: true` in `owed_months`. On WhatsApp (and any lookup by phone or name): the flats whose debt is on the resident's phone, as charges are. On the phone line (building and flat named): that flat's, whichever of its resident rows the lookup found. Never on a call we placed: the Dialer and the debt agent stay on `totalDebt`.
