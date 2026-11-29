@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### WhatsApp Manager names it: "No valid payment method specified" (Yariv's PC, 11:29-11:31 UTC)
+- **WhatsApp Manager, overview of 250191858180527:** a banner reads "No valid payment method specified … You won't be able to send messages to customers until you add a payment method or update your existing payment method." Its usage this month: 943 free service messages and 950 messages in all, so the free tier was not used up.
+- **Billing:** both the Visa 2649 and the Mastercard 8563 are linked to it, and the billing page's URL carries `credit_line_id=7257230557723477`.
+- **The owner added a payment method through the banner, twice.** A test to the owner's own number (11:31:15 UTC, free text, window open) was taken by Meta and failed by status with 131042 within seconds.
+- **Next:** the second Messaging account's box in the same overview has "WhatsApp account link +"; linking 077 there is the move.
+
 ### Meta says the other account is not linked to the number (the owner: "wait cant we use the 3rd one"), 11:06 UTC
 - **Test:** one free-text send to the owner's own number (window open since 09:17 UTC), from 077's phone id with `messaging_account_id: 1316047142159263`. Both v21.0 and v24.0 answered 400: "(#10) Messaging account 1316047142159263 is not linked to phone number 257656577428637". Nothing was sent.
 - **So:** Meta takes `messaging_account_id` today, but only for a Messaging account linked to the number, and Homies' screens cannot link one (11:03 UTC). The partner route would give the number a second, linked account on Clix's billing.
