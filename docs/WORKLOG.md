@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### Adding 077 back: refused on 1316047142159263, the form open on Homies Management; the voice agents and the dialer checked, 17:35 UTC
+- **1316047142159263 takes no number:** its Add phone number is greyed out, and our API add (the owner: "just request sms") was refused: "Cannot add phone number to WhatsApp Business Account" (200000/3095008, not in Meta's error pages). On **Homies Management** `144718765399377` the button works, and the owner opened the form there: display name הומי׳ז ניהול ואחזקת מבנים (the old account's name, and the ManyChat export's), the old category if the phone shows it. That account has no card yet.
+- **The code:** 077 is an Omnitelecom switchboard number (Tokomni); the owner chose a voice call. Meta's docs: a number behind a phone menu can't take the call, so forward 077 to a mobile, or read the code from Omni's Call Records. Omni's call-log API (`local/omnitelecom/calllog-login-api.pdf`, POST app.tokomni.com/api/calllogprocesses/calllog_login) logs in with the portal's username and password, which we don't hold (`TOKOMNI_TOKEN` is the dialer's).
+- **Vapi, Yariv's live account (the API gives about 6 days):** the debt agent had 3 calls, a 14 s web test on 25 Nov and two by phone on 26 Nov (09:39, 10:59 UTC). The incoming agent had one call on 26 Nov 15:01 UTC, forwarded from 077. Nothing today, so Meta's call did not reach Vapi.
+- **The dialer log (`dialer_calls`, 2 rows ever):** both on 26 Nov from Homies' office login, both in Bar Kochba 23, the test building: flat 1 Ido (2,000) and flat 3 Yariv (2,500), answered, "authorized". No real debtor has been called.
+
 ### 077 gone from WhatsApp Manager too; adding it back on 1316047142159263, steps given, 16:48 UTC (the owner: "ok now its gone what to do next")
 - **The target, read first (read only):** "הומי׳ז ניהול ואחזקת מבנים", USD, review APPROVED. The portfolio's `business_verification_status` is `not_verified`. Its one number is 054 (DISCONNECTED, NOT_VERIFIED, ON_PREMISE). Subscribed app: Homies' own HOMIES app `1973448953336232`. **No templates**, so the 6 are copied from `250191858180527`, which still has them.
 - **Given:** someone on 077 for the voice code; WhatsApp Manager on that account, Add phone number, the old display name (else the account's), Israel +972, by phone call; a screenshot when it lists.
