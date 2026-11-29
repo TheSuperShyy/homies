@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### Is the old Twilio number in use? (the owner: "we are not using the old phone number from twilio right?"), read only, 08:05 UTC
+- **No.** The Twilio number is "hadas 1" (`…6077`, our old WhatsApp account). Chatwoot has two inboxes, 1 on Homies' number `…8637` and 2 the Voice API, none on it. The live bot `u2JjrbcNPYyyh3yl` names no old id and ran on the owner's 07:51 message. The UChat copy `mKheBsTxtcMhPxu7` still points at it and is off, with no runs. Vapi holds only the Omni 208 SIP line. `.env`'s `TWILIO_*` are empty; the number itself is the owner's Apify project's.
+- **Still there:** the number is CONNECTED on WhatsApp (GREEN, Cloud API, read with `WHATSAPP_ACCESS_TOKEN`; `WHATSAPP_TOKEN` is dead, "the user logged out"). The move's rollback is the one thing that would use it again.
+- **Corrected:** HANDOVER said the number watch watches "hadas 1"; its nodes ask about and register `…6455`, the retired Meta test number.
+
 ### The payment block still stands (the owner: "i sent a message check it out"), read only, 07:52 UTC
 - The owner's "היי" (#108, 07:51:02 UTC) reached Chatwoot, and Michael answered at 07:51:07 ("היי, בוקר טוב 👋 כאן מיכאל מהומי'ז. במה אוכל לעזור לך היום?"). Meta refused it with 131042, "Business eligibility payment issue", as every send since 27 Nov 19:17:38 UTC. Nothing else went out since 28 Nov 18:00 UTC. The bot side works; the fix is still Homies' billing on their WhatsApp account.
 

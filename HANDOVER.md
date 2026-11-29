@@ -55,7 +55,7 @@ appended to.
 > **(Undone at 13:57) 26 Nov, 13:19 UTC: the switch that ran** (the owner's go, with ManyChat's auto-replies off).
 > - **Where it runs:** Chatwoot inbox 1 on their number (id …8637, WABA …0527, their CLIX token, never expires), with six templates. Their HOMIES app's own webhook (messages) and the number's override both point at Chatwoot. Typing goes from their number (n8n credential 6JX0FzF9cGPbEYj6). Gate on live 740/740.
 > - **ManyChat is still connected** (subscribed apps: HOMIES and ManyChat), with its replies off. It comes off in a few days, in the order in the runbook: who pays for WhatsApp, then remove it in ManyChat and check Meta's partners, then cancel (Yariv asked the owner to help).
-> - **Every test now writes to the real number.** "hadas 1" no longer feeds inbox 1. The number watch still watches "hadas 1" and must never register their number: there is no PIN for it.
+> - **Every test now writes to the real number.** "hadas 1" no longer feeds inbox 1. The number watch (`OzdMMziMU4T4GOrb`, every 5 min) watches the retired Meta test number `…6455`, not "hadas 1" (read 29 Nov), and must never register their number: there is no PIN for it. "hadas 1" is the owner's Twilio number `…6077`: still CONNECTED on WhatsApp, used by nothing of ours (29 Nov); only the move's rollback (`switch_to_homies.py --restore`) would put the bot back on it.
 > - **Rollback:** `n8n_whatsapp_tohomies.py --restore`, then `switch_to_homies.py --restore`. ManyChat is cancelled (26 Nov), so nothing answers the number after a rollback.
 > - **Still open:** Homies' two decisions (quote leads to Monday, the lift-call email), the AI wallet ($29.96), business verification (250 people a day for messages we start).
 >
