@@ -145,3 +145,24 @@ export function reporterLine(name: string | null, phone: string | null): string 
   const parts = [name, phone].filter(Boolean);
   return parts.length ? ` [דיווח: ${parts.join(", ")}]` : "";
 }
+
+/**
+ * Which of a flat's OXS payers reported it, for the OXS call's `reportedBy`
+ * (29 Nov). One payer on the flat: that one, as since 24 Sep. Two or more (an
+ * owner and a tenant, say): the one whose own number is the reporter's, when
+ * exactly one of them has it. Otherwise nobody, still: a wrong name in a
+ * client's system is not recoverable, and a blank one is.
+ *
+ * Yariv, 29 Nov: a tenant's call went into OXS under "management company /
+ * unknown" although the bot had matched him by his number; his flat has two
+ * payers, and the old rule gave up at two. Numbers are compared on their last
+ * nine digits, so "+972 53-...", "053..." and "97253..." are one number.
+ */
+export function payerFor<T extends { phone?: string | null }>(rows: T[], reporterPhone: string | null): T | null {
+  if (rows.length === 1) return rows[0];
+  const tail = (p: unknown) => String(p ?? "").replace(/\D+/g, "").slice(-9);
+  const mine = tail(reporterPhone);
+  if (mine.length < 9) return null;
+  const hits = rows.filter((r) => tail(r.phone) === mine);
+  return hits.length === 1 ? hits[0] : null;
+}
