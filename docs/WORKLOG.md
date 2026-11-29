@@ -37,6 +37,12 @@ conversation that produced it.
 - **In the sandbox only** (`n8n_sandbox.py --apply --with n8n_whatsapp_intake --fresh-memory`, memory round 58): the bot copy carries the fix; live does not; the fingerprint compare is clean again. The chat page runs on http://127.0.0.1:8765 (its own process, `local/sandbox/chat.log`).
 - **Owed:** the owner's test in the sandbox (each reply costs the live AI wallet, about 4 cents, 11 with a tool); on his approval, the live step: `--doc`, the epoch and fingerprints in `n8n_whatsapp.py`, the gate (`--dump`, `--candidate --replay`, the pins), `--apply --owner-approved`; then the phone line's twin, on his word.
 
+### Found: ManyChat's credit line is still on Homies' billing, "access removed" (Yariv's PC, 09:39 UTC)
+- **Billing hub, קווי אשראי:** one line, "Allocated from: Manychat" (business 711214052401794), badge "הגישה הוסרה" (access removed), no limit, payment "תשלום ידני", covering WhatsApp.
+- **The likely cause of 131042:** Meta still bills Homies' WhatsApp through that revoked line, and its listed causes include "credit line not set or not active". The Visa 2649 added at about 09:12 UTC is on the account and unused. After it, sends are taken (wamid) and fail by status webhook with 131042 (09:14:33, 09:16:23, 09:17:17 UTC), where before they were refused at once.
+- **Checked from here:** the WABA's subscribed apps are HOMIES only, and its one user is Yariv Levi. No ManyChat app or user remains.
+- **Fix:** detach that credit line (Meta support, or ManyChat) so the account bills the Visa. The text for support was given in chat.
+
 ### Meta refuses a card change until 5 Dec (Yariv's PC, 09:06 UTC)
 - Changing the WhatsApp account's payment method answered "נסה שוב אחרי ה-5 בחודש. כדי להימנע מחיובים כפולים אפשר לשנות את אמצעי התשלום בין ה-5 ל-25 בחודש."
 - So the American Express cannot go on before 5 Dec. Until then the levers are the bank (make the Mastercard 8563 chargeable abroad) and a Meta support case. The free replies restart on 1 Dec. The billing pages show no business address anywhere (the owner).
