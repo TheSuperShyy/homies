@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### ManyChat's AI support answered (the owner's screenshot), about 11:45 UTC
+- **ManyChat's AI answer:** a credit line "can't be removed directly while the number is connected to Manychat". The usual process it gives is to remove the number in ManyChat (Settings, Channels, WhatsApp), delete it from WhatsApp Manager's Phone Numbers, wait a few hours, and reconnect it to a new WABA.
+- **Our advice:** do the first step only. ManyChat has no app, user or partner access left on the WABA (read today), so removing the number inside ManyChat cannot touch the number at Meta. It may let ManyChat's side release the allocation.
+- **Not the delete in WhatsApp Manager.** It takes 077 offline, needs the PIN, and is likely held until about 7 Dec by the paid sends of 7 Nov. ManyChat suggests it only for reconnecting to ManyChat.
+- **Ask ManyChat's chat for a person.** Then test with "היי".
+
 ### WhatsApp Manager names it: "No valid payment method specified" (Yariv's PC, 11:29-11:31 UTC)
 - **WhatsApp Manager, overview of 250191858180527:** a banner reads "No valid payment method specified … You won't be able to send messages to customers until you add a payment method or update your existing payment method." Its usage this month: 943 free service messages and 950 messages in all, so the free tier was not used up.
 - **Billing:** both the Visa 2649 and the Mastercard 8563 are linked to it, and the billing page's URL carries `credit_line_id=7257230557723477`.
