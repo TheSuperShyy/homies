@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### Yariv: the bot told a tenant "no debt" while OXS shows her November open; the balance now counts this month, in the sandbox only (the owner: "check this out")
+- **What happened** (Yariv in the training group, 29 Nov): a tenant with a standing order asked at 11:51 UTC why she still gets payment reminders, and Michael answered "בדקתי עכשיו במערכת, ואני רואה שבאמת אין לך חוב כרגע והכול מאופס". OXS's payments screen shows her November open, and GET /apartments/:id/debts gives November and nothing else.
+- **Why:** since feature 24, `charges` hold OXS's `totalDebt`, the months before this one (what the Dialer calls about), and get_balance read charges only. A flat with only this month open has no rows, so the record read as zero. At 12:10 UTC GET /debts listed 779 flats: 457 had this month open, 292 of them nothing else (each would be told "no debt"), and 165 owed earlier months as well (this month left out of their answer).
+- **The fix:** get_balance adds this month's open part, `with_month - overdue` from the sync's latest list (`oxs_debt_flats`, at most one run old), on the flats whose debt is on the resident's phone (as charges are), counted in `owed_total` and marked `this_month: true` in `owed_months`. Not on a call we placed: the debt agent's figures stay the Dialer's. No new OXS call. `openThisMonth` in oxsdebts.ts (three tests in `check_oxs_debts.test.ts`, 18/18), `openNow` in index.ts.
+- **Sandbox only** (`debt-tools-sandbox` v22, reads compared against live): the tenant from the report: live 0, sandbox her November (this month); a payer owing earlier months: this month added after them; a flat that has paid this month: unchanged; the personas עידו and אסף unchanged; יריב has this month open in OXS's list, so the sandbox bot can be asked as him.
+- **The second conversation** in Yariv's message is cut off in the screenshot. No other bot reply about money in the last four days, so it is about something else.
+- **Live, on the owner's approval:** a branch from `main` with the three files, a PR, CI; the function deploys itself. WhatsApp and the phone line get it together (one tool).
+
 ### Deleting 077 is refused for an unsettled credit line (the owner tried, about 11:50 UTC)
 - **The owner:** "I TRIED DELETING IT AND ITS NOT GOING THROUGH IT SAYS UNSETTLED CREDIT".
 - **What that means:** Meta keeps ManyChat's credit line on WABA 250191858180527 until its charges are settled. It blocks deleting the number, and Homies' own cards cannot take over meanwhile. This matches SendPulse's documented practice, where a credit line is released only once its last bill is paid.

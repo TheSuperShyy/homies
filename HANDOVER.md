@@ -8,6 +8,12 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **29 Nov: THE BALANCE COUNTS THIS MONTH WHEN IT IS OPEN, IN THE SANDBOX ONLY; LIVE WAITS ON THE OWNER'S GO** (Yariv: a tenant was told "אין לך חוב כרגע והכול מאופס" with November open in OXS; WORKLOG 29 Nov).
+> - **Cause:** `charges` hold OXS's `totalDebt` (months before this one) and get_balance read nothing else. 457 of 779 listed flats had this month open, 292 only that.
+> - **Fix:** `openThisMonth` (oxsdebts.ts) and `openNow` (index.ts): `with_month - overdue` from `oxs_debt_flats`'s latest list, on the flats whose debt is on the resident's phone, in `owed_total` and as `this_month: true` in `owed_months`; never on a dialled call. Committed on feature/chatbot; deployed to `debt-tools-sandbox` (v22) only. Live `debt-tools` is unchanged.
+> - **The live step, after approval:** a branch from `origin/main` with `supabase/functions/debt-tools/oxsdebts.ts`, `supabase/functions/debt-tools/index.ts` and `scripts/check_oxs_debts.test.ts` (main's copies equalled feature/chatbot's before this change, so the files copy over whole), a PR, CI, merge; `deploy-function` puts it live. Then ask the live function for the reported tenant's balance: 0 before, her November after.
+> - In the sandbox chat, יריב has this month open in OXS's list: ask the bot his balance as יריב to see how it words it.
+>
 > **29 Nov: THE TICKET-QUESTIONS FIX IS IN THE SANDBOX, NOT LIVE; IT WAITS ON THE OWNER'S TEST AND APPROVAL** (Yariv on ticket 255-1452-26, via the owner; the owner: sandbox first, live only once approved; WORKLOG 29 Nov).
 > - **The process from now on (the owner, 29 Nov):** a WhatsApp change is built as one transform, applied to the sandbox copy, tested there, and reaches live only on the owner's approval of that test. `scripts/n8n_whatsapp_intake.py` is the first: `sandbox()` for the copy, `--apply --owner-approved` for live (it refuses without the flag).
 > - **The fix:** before a ticket, short questions one at a time (what and where, the flat or the common parts; when or how often only when it matters; a photo if they have one), then the question whether to open confirms the building and flat. A recognised sender's place is confirmed the same way.
