@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### Deleting 077 is refused for an unsettled credit line (the owner tried, about 11:50 UTC)
+- **The owner:** "I TRIED DELETING IT AND ITS NOT GOING THROUGH IT SAYS UNSETTLED CREDIT".
+- **What that means:** Meta keeps ManyChat's credit line on WABA 250191858180527 until its charges are settled. It blocks deleting the number, and Homies' own cards cannot take over meanwhile. This matches SendPulse's documented practice, where a credit line is released only once its last bill is paid.
+- **The way out runs through ManyChat:** they settle and delete the allocation. Homies pays ManyChat any open WhatsApp usage bill so they can. A new ManyChat message naming the unsettled credit was given in chat. Until then, nothing sends from Homies' account; the partner route is the owner's "no".
+
 ### ManyChat's AI support answered (the owner's screenshot), about 11:45 UTC
 - **ManyChat's AI answer:** a credit line "can't be removed directly while the number is connected to Manychat". The usual process it gives is to remove the number in ManyChat (Settings, Channels, WhatsApp), delete it from WhatsApp Manager's Phone Numbers, wait a few hours, and reconnect it to a new WABA.
 - **Our advice:** do the first step only. ManyChat has no app, user or partner access left on the WABA (read today), so removing the number inside ManyChat cannot touch the number at Meta. It may let ManyChat's side release the allocation.
