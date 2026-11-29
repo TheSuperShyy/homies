@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### "hadas 1" released for the Miyo Sushi project (the owner: "can we unlink that one so i can use it in the miyo sushi project"), read only, 08:20 UTC
+- **Our side holds nothing:** of 15 n8n workflows only the UChat copy `mKheBsTxtcMhPxu7` names the number's id, and it is off. Chatwoot, Vapi and the function don't use it.
+- **Meta holds it:** WABA "hadas 1" `…6050` lists `…6077` CONNECTED, with HOMIES subscribed; ASTDX `…9632` lists it too.
+- **Paid sends from "hadas 1"** (`pricing_analytics`, 28 Oct-29 Nov): 21 Nov 1 UTILITY and 1 MARKETING, and 25 Nov 2 UTILITY; the rest free service. Meta blocks deleting a number for 30 days after a paid message, so deletion opens about 25 Dec.
+- **Two-step verification:** off in WhatsApp Manager only, confirmed by Meta's email link; the API cannot.
+- **The way:** the owner turns two-step off, then Miyo Sushi's WABA migrates the number in. Not deregistered: neither path needs it.
+- HANDOVER's rollback line is struck (no rollback number now), and CONTEXT says so. Nothing was written to Meta.
+
 ### Is the old Twilio number in use? (the owner: "we are not using the old phone number from twilio right?"), read only, 08:05 UTC
 - **No.** The Twilio number is "hadas 1" (`…6077`, our old WhatsApp account). Chatwoot has two inboxes, 1 on Homies' number `…8637` and 2 the Voice API, none on it. The live bot `u2JjrbcNPYyyh3yl` names no old id and ran on the owner's 07:51 message. The UChat copy `mKheBsTxtcMhPxu7` still points at it and is off, with no runs. Vapi holds only the Omni 208 SIP line. `.env`'s `TWILIO_*` are empty; the number itself is the owner's Apify project's.
 - **Still there:** the number is CONNECTED on WhatsApp (GREEN, Cloud API, read with `WHATSAPP_ACCESS_TOKEN`; `WHATSAPP_TOKEN` is dead, "the user logged out"). The move's rollback is the one thing that would use it again.
