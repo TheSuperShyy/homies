@@ -11,6 +11,10 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### Confirmed: Homies cannot switch the number's Messaging account (Yariv's PC, 11:03 UTC)
+- **The ··· menu** on 077-668-7949's only Messaging account (Messaging accounts tab) offers just "View Messaging account" and "View in WhatsApp Manager". There is no change, replace, unlink or add, so the move to 1316047142159263 is not possible from Homies' screens.
+- **Left:** ManyChat or Meta support clearing the old account. Or the documented partner route: Clix as a partner on the number, so its own Messaging account bills to Clix. That needs the owner's go.
+
 ### The link route is a dead end in Homies' screens (Yariv's PC, about 10:52 UTC)
 - **What the screens show:** Business Settings, WhatsApp accounts lists two numbers only: 077-668-7949 and Meta's test number +1 555-656-5928 (not verified). 054-992-8022, the number under Messaging account 1316047142159263, is not a WhatsApp account there; it was never connected, and a search for 8022 finds nothing. So there is no hierarchy to link 077 into.
 - **Messaging accounts:** 077's Messaging accounts tab shows exactly one, 250191858180527, and no add button. 1316047142159263's WhatsApp accounts tab shows 8022 only, also with no add button.
