@@ -11,6 +11,17 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### The move to 1316047142159263 begun (the owner: "lets transfer to this one", "the card is added migrate now"), 10:35 UTC
+- **Meta's new-model pages:** a Messaging account (the old WABA id) holds templates, billing and webhook subscriptions, and Meta bills a send to the Messaging account the token reaches on that number. The UI route within a portfolio is Linked WhatsApp accounts, then Unlink number or Link. There is no API for it yet.
+- **Read:**
+  - 1316047142159263 holds another Homies number, `…9201` (display …8022), DISCONNECTED, with no apps. 144718765399377 is empty.
+  - `primary_funding_id` is refused for a non-provider, so no account's funding source can be read.
+  - Its billing form held a junk address ("<<not-applicable>>", postal "N\\"). The owner filled it, added the Mastercard 8563 there (its default), and set USD.
+  - The 077 account now lists the Visa 2649 as its card.
+- **Still 131042** at 10:24:19, 10:25:15 and 10:32:05 UTC.
+- **Written (owner's go):** HOMIES app subscribed to 1316047142159263 (`success: true`, read back), so its webhooks are in place before the number is linked there.
+- **Next:** the owner's screenshot of the Linked WhatsApp accounts tab before any click. After the link: the 6 templates into 1316047142159263, inbox 1's `business_account_id` and `.env`'s `HOMIES_WHATSAPP_WABA_ID` repointed, and a "היי" test.
+
 ### Only ManyChat can release its credit line (the owner: "gemini says its locked by meta nor support can help"), read only, 10:25 UTC
 - **Searched:** ManyChat's community has several threads on this exact case: an orphaned ManyChat WhatsApp credit line, "access removed", blocking WhatsApp; one escalated as ticket 548832, and another says ManyChat support could not be reached. One user reports Meta confirming in writing that only ManyChat can remove the allocation.
 - **Similar providers:** SendPulse's guide releases a credit line only once the provider is gone as a partner and the last bill is paid. Chatfuel warns that removing one yourself blocks messaging until billing is set again.
