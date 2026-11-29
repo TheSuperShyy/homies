@@ -32,7 +32,7 @@ The user is the builder. The client is Homies.
 **Meta's new WhatsApp account model** (GA 23 Sep 2026, every business by mid-Oct; developers.facebook.com/documentation/business-messaging/whatsapp/account-model-evolution):
   - A number lives in a WhatsApp account (WAAC) and is sent from by Messaging accounts, the old WABA ids. Each has its own billing, payment method and spend limits, and its own templates.
   - **A number can no longer be migrated between accounts.** Within one portfolio it is linked and unlinked in Business Settings ("rolling out gradually"); to another portfolio, not at all.
-  - Homies is on this model: the number's WAAC is `2065068580763039`.
+  - Homies is on this model: the number's WAAC is `2065068580763039`. A Messaging account's own summary can say "No payment method found" while Billing lists a card on it; the summary is what Meta acts on (29 Nov).
 
 **Homies' portfolio (522185972572992) owns three WhatsApp accounts** (read 29 Nov; 1316047142159263 also holds a second Homies number, `…9201`, disconnected). `250191858180527` holds 077-668-7949, with its two-step PIN on. `1316047142159263` ("הומי׳ז ניהול ואחזקת מבנים") and `144718765399377` ("Homies Management") are empty, with no currency or card. Its billing also lists a credit line "Allocated from: Manychat" (business 711214052401794), access removed, covering WhatsApp. Their Make has four ManyChat scenarios; two have replacements (OXS), and two are Homies' to decide, now receiving nothing: quote leads to Monday (887490) and the lift-call email (881814).
 

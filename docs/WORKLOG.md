@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### The link route is a dead end in Homies' screens (Yariv's PC, about 10:52 UTC)
+- **What the screens show:** Business Settings, WhatsApp accounts lists two numbers only: 077-668-7949 and Meta's test number +1 555-656-5928 (not verified). 054-992-8022, the number under Messaging account 1316047142159263, is not a WhatsApp account there; it was never connected, and a search for 8022 finds nothing. So there is no hierarchy to link 077 into.
+- **Messaging accounts:** 077's Messaging accounts tab shows exactly one, 250191858180527, and no add button. 1316047142159263's WhatsApp accounts tab shows 8022 only, also with no add button.
+- **That account's own summary:** "Payment method: No payment method found", address "Without address", although Billing lists the Visa on it. Setting the Visa as its default failed: "we couldn't set your Visa 2649 as default"; the Edit save gave "something went wrong".
+- **Next:** the Mastercard as its default (accepted as default on 1316047142159263), then ManyChat and Meta support with this evidence.
+
 ### The move to 1316047142159263 begun (the owner: "lets transfer to this one", "the card is added migrate now"), 10:35 UTC
 - **Meta's new-model pages:** a Messaging account (the old WABA id) holds templates, billing and webhook subscriptions, and Meta bills a send to the Messaging account the token reaches on that number. The UI route within a portfolio is Linked WhatsApp accounts, then Unlink number or Link. There is no API for it yet.
 - **Read:**
