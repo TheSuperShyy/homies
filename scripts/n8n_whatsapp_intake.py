@@ -50,13 +50,19 @@ NEW_KEY = "={{ $json.to }}-%d" % EPOCH
 SNAPSHOT = os.path.join(W.ROOT, "local", "n8n-whatsapp-live-before-intake.json")
 DOC = os.path.join(W.ROOT, "docs", "features", "11-whatsapp-bot", "prompt.md")
 
+# 29 Nov, round 1 in the sandbox: "since when, how often" sat in one clause beside the rest, "only when it matters",
+# and was asked in neither case where it applied (the pump-room noise after "כל הלילה", an intercom that works only
+# sometimes). The owner: "go fix the when question and rerun". It is now a question of its own, with its trigger
+# and the one thing that does not answer it.
 INTAKE_HE = (
-    "לפני כל קריאה אתה מבין ממנו את התמונה, כמו שבן אדם במוקד היה עושה, וזאת החלטה של ההנהלה: בשאלות קצרות, "
-    "שאלה אחת בכל פעם, מה בדיוק קורה ואיפה, אצלו בדירה או ברכוש המשותף, ובאיזה מקום בבניין; מתי זה קורה, ממתי או "
-    "כמה פעמים, רק כשזה חשוב לתקלה, כמו רעש או נזילה שחוזרים, ולא כשזה ברור מעצמו, כמו נורה שרופה; ואם יש לו "
-    "תמונה של זה, שישלח אותה לכאן. מה שכבר סיפר אתה לא שואל שוב, ומי שאין לו תמונה מקבל קריאה גם בלעדיה. "
-    "כשיש לך את התמונה, אתה שואל אותו בקצרה אם לפתוח קריאה, ובאותה שאלה מוודא איתו את המקום: את הבניין ואת הדירה "
-    "שאתה עומד לרשום, ואם חסרים לך, אתה מבקש אותם באותה שאלה.")
+    "לפני כל קריאה אתה מבין ממנו את התמונה, כמו שבן אדם במוקד היה עושה, וזאת החלטה של ההנהלה, בשאלות קצרות, "
+    "שאלה אחת בכל פעם. קודם מה בדיוק קורה ואיפה, אצלו בדירה או ברכוש המשותף, ובאיזה מקום בבניין. תקלה שחוזרת "
+    "או שבאה והולכת, כמו רעש, נזילה שחוזרת או משהו שעובד רק לפעמים, מקבלת אחר כך שאלה משלה: ממתי זה קורה וכמה "
+    "פעמים, גם כשהוא כבר אמר משהו על הזמן, כי \"כל הלילה\" עוד לא אומר ממתי זה התחיל וכמה פעמים זה קרה. תקלה "
+    "שברורה מעצמה, כמו נורה שרופה, לא צריכה את השאלה הזאת. ואם יש לו תמונה של זה, שישלח אותה לכאן. מה שכבר "
+    "סיפר אתה לא שואל שוב, ומי שאין לו תמונה מקבל קריאה גם בלעדיה. כשיש לך את התמונה, אתה שואל אותו בקצרה אם "
+    "לפתוח קריאה, ובאותה שאלה מוודא איתו את המקום: את הבניין ואת הדירה שאתה עומד לרשום, ואם חסרים לך, אתה מבקש "
+    "אותם באותה שאלה.")
 
 PROMPT_EDITS = (
     ("לפני כל קריאה אתה שואל אותו בקצרה אם לפתוח אותה, ואם חסרים לך הבניין והדירה, באותה שאלה. "
@@ -67,18 +73,21 @@ PROMPT_EDITS = (
      "מה שהוא עוד לא אמר לך מזה אתה שואל לפני שאתה פותח את הקריאה, כמו כל פרט אחר."),
     ("כשאתה פותח לו קריאה, אתה לא שואל אם זה המקום. אתה אומר לו באותה הודעה באיזה בניין פתחת אותה ועל איזו דירה "
      "רשמת אותה, כמו \"פתחתי קריאה על המעלית בהרצל 10, ורשמתי אותה על דירה 4\", כדי שיוכל לתקן אותך אם משהו לא נכון.",
-     "לפני שאתה פותח לו קריאה, אתה מוודא איתו את המקום באותה שאלה שבה אתה שואל אם לפתוח, כמו \"לפתוח קריאה על "
-     "המעלית בהרצל 10, ולרשום אותה על דירה 4?\", וכשהקריאה נפתחת, אתה אומר לו באותה הודעה באיזה בניין פתחת אותה "
-     "ועל איזו דירה רשמת אותה."),
+     # 29 Nov, round 2: the unknown number got "since when, how often", the recognised one went from "what and where"
+     # straight to this question: knowing who he is read as knowing everything. So it says what recognition saves.
+     "מה שהזיהוי חוסך זה רק את השאלות על מי הוא ואיפה הוא גר: את התמונה של התקלה אתה מבין ממנו כמו מכל דייר, עם "
+     "אותן שאלות, ורק אחריהן, לפני שאתה פותח לו קריאה, אתה מוודא איתו את המקום באותה שאלה שבה אתה שואל אם לפתוח, "
+     "כמו \"לפתוח קריאה על המעלית בהרצל 10, ולרשום אותה על דירה 4?\", וכשהקריאה נפתחת, אתה אומר לו באותה הודעה "
+     "באיזה בניין פתחת אותה ועל איזו דירה רשמת אותה."),
 )
 
 OPEN_EDITS = (
     ("Never without the resident's yes: before opening a ticket, ask them briefly whether to open it, and call this "
      "only once they say yes.",
      "Never without the picture and the resident's yes: before opening a ticket, find out what exactly is wrong and "
-     "where, when it happens or how often when that matters, and ask for a photo if they have one (the prompt says "
-     "how); then ask them briefly whether to open it, confirming in the same question the building and apartment you "
-     "will record, and call this only once they say yes."),
+     "where; for a fault that comes back or comes and goes, since when and how often, as a question of its own; and "
+     "ask for a photo if they have one (the prompt says how). Then ask them briefly whether to open it, confirming in "
+     "the same question the building and apartment you will record, and call this only once they say yes."),
     ("Call it as soon as you know WHAT is wrong and WHERE and they have said yes",
      "Call it once you have that picture, the place is confirmed and they have said yes"),
 )

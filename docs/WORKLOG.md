@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### The ticket-questions fix, sandbox round 2: "since when, how often" now asked (the owner: "go fix the when question and rerun"), about $0.46
+- **Fix 1, its own question** (memory round 59): "since when and how often" became a sentence of its own for a fault that comes back or comes and goes, even when the tenant said something about the time ("כל הלילה" does not say since when). The unknown number's intercom then got it ("ממתי התקלה הזו קורית וכמה פעמים בערך זה קרה לאחרונה?", with the neighbours and a photo too, conversation 121); the recognised אסף still went from "what and where" straight to the ticket question, without a recording this time (120, stopped there).
+- **Fix 2, what recognition saves** (memory round 60): the recognised-sender passage now says recognition saves only the questions about who he is and where he lives; the fault gets the same questions as from anyone, and only then the question whether to open. אסף's noise then went: where and what kind; "ממתי הרעש הזה התחיל, וכמה לילות זה כבר קורה?"; a recording invited and the place confirmed ("לפתוח על זה קריאת שירות בבר כוכבא 23, ולרשום אותה על דירה 2?"); the ticket on "כן" (999-974571-26; conversation 122).
+- **Not rerun:** the plain fault (the lobby light), which fix 2 could make over-ask; it is the first thing to try in the owner's own sandbox test. The old "בינתיים" ending is still there.
+- Transcripts: `local/sandbox/runs/2026-11-29-intake-round2.md`. Live dry run now: prompt 5736a83e9646 -> 0c10c8536828 (28,058 -> 28,857).
+- **Isolation:** the fingerprint flags live `messages` rows for עידו and אסף, and both are real phones writing to the live bot (Ido's "??" and "???" at 09:35-09:36 UTC, account 2; the owner's "היי" at 09:17), not the sandbox (account 3).
+
 ### The move cannot be done as offered: Meta's new account model (the owner: "whats the risk of doing this"), read only, 10:10 UTC
 - **Meta's migration pages** (both URLs) now open with: "Phone number migration isn't supported for accounts on the new WhatsApp account model."
 - **The account-model page:** GA 23 Sep 2026, every business by mid-October.
