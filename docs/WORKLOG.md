@@ -24,6 +24,10 @@ conversation that produced it.
 - **In the sandbox only** (`n8n_sandbox.py --apply --with n8n_whatsapp_intake --fresh-memory`, memory round 58): the bot copy carries the fix; live does not; the fingerprint compare is clean again. The chat page runs on http://127.0.0.1:8765 (its own process, `local/sandbox/chat.log`).
 - **Owed:** the owner's test in the sandbox (each reply costs the live AI wallet, about 4 cents, 11 with a tool); on his approval, the live step: `--doc`, the epoch and fingerprints in `n8n_whatsapp.py`, the gate (`--dump`, `--candidate --replay`, the pins), `--apply --owner-approved`; then the phone line's twin, on his word.
 
+### Meta refuses a card change until 5 Dec (Yariv's PC, 09:06 UTC)
+- Changing the WhatsApp account's payment method answered "נסה שוב אחרי ה-5 בחודש. כדי להימנע מחיובים כפולים אפשר לשנות את אמצעי התשלום בין ה-5 ל-25 בחודש."
+- So the American Express cannot go on before 5 Dec. Until then the levers are the bank (make the Mastercard 8563 chargeable abroad) and a Meta support case. The free replies restart on 1 Dec. The billing pages show no business address anywhere (the owner).
+
 ### Why the block began on 27 Nov evening: the month's free replies ran out (read only, 08:55 UTC)
 - **Still 131042 at 08:52 UTC:** the owner's "היי" after the billing pages were checked on Yariv's PC. Real tenants got no reply either: #113 (a dangerous barrier on the roof stairs, הזוהר 38; ticket 255-1455-26 opened) and #114 (an accounting request).
 - **Billing on Yariv's PC:** WABA 250191858180527 holds a Mastercard ending 8563 (payment account 1396554237637197). Payment activity for 23-29 Nov shows no transaction at all, failed or not. The ads account pays with an American Express ending 6895.
