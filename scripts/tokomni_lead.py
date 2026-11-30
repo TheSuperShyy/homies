@@ -39,8 +39,9 @@ WHAT OMNI SAID ABOUT LIST 2
 - Never upload a sheet into it through the list's edit: that replaces every
   contact in it. Hand uploads go in a list of their own.
 - No calling hours on Omni's side: a lead sent at 2 AM is rung at 2 AM. So this
-  refuses outside 09:00-19:00 Israel time, on Friday afternoon and on Saturday
-  (19:00 since 30 Nov 2026: no new call to a tenant after 7 pm; it was 20:00).
+  refuses outside 09:00-19:00 Israel time, and all of Friday and Saturday
+  (since 30 Nov 2026: no new call to a tenant after 7 pm, it was 20:00; and none on
+  Friday, which was open until 13:00).
 
 בר כוכבא 23 ONLY, hard-coded, like bk_reset_attempts.py: a lead is a real phone
 ringing. TOKOMNI_TOKEN and TOKOMNI_CAMPAIGN_ID live in .env only.
@@ -90,7 +91,7 @@ def local_form(phone):
 
 
 def calling_hours(now):
-    if now.weekday() == 5 or (now.weekday() == 4 and now.hour >= 13):
+    if now.weekday() in (4, 5):  # Friday and Saturday
         return False
     return 9 <= now.hour < 19
 

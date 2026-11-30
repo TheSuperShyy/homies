@@ -30,8 +30,8 @@ where we just insert the number there or like call ido button"*.
 3. **A press** (`lib/dialer.ts`, `dial()`), refused before anything is sent when:
    - `TOKOMNI_TOKEN` or `TOKOMNI_CAMPAIGN_ID` is not set (the buttons are off);
    - the number is not Israeli;
-   - it is outside calling hours: Sunday to Thursday 09:00-19:00 (20:00 until 30 Nov 2026), Friday until
-     13:00, never Saturday, Israel time (the buttons are off, and the page says
+   - it is outside calling hours: Sunday to Thursday 09:00-19:00, never Friday or Saturday, Israel time
+     (until 30 Nov 2026: 20:00, and Friday until 13:00) (the buttons are off, and the page says
      the time in Israel);
    - the number is on file for a tenant outside the test building.
 4. **Otherwise one lead goes to Omni:**

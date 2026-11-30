@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-11-30
 
+### No debt calls on Friday or Saturday, PR #38 (the owner: "so friday and saturday the debt collection should be turn off it cant make a call")
+- **Changed, on `fix/no-friday-calls` cut from main `12ff405` (its own worktree):** in both copies of `inCallingHours`, Friday is closed like Saturday (`day === 5 || day === 6`; Friday had been open until 13:00). The two "outside calling hours" texts say "never on Friday or Saturday" (he: "ולא בשישי ובשבת"), and so does the Call button's refusal.
+- **Tests:** Friday 09:00 and 12:59 closed, Thursday 18:59 open; 25/25 locally, `check_function_syntax.mjs` ok. PR #38.
+- **On this branch:** `tokomni_lead.py` (`weekday() in (4, 5)`), features 20 and 23, CONTEXT and HANDOVER. Calling hours are now Sunday to Thursday, 09:00-19:00 Israel time, and nothing else.
+
 ### Debt calls only until 19:00 Israel time, PR #37 (the owner: "so the voice agent for debt collection we have until 7pm then after that we cant initiate a new call to tenants")
 - **Found:** calling hours already existed, Sun-Thu 09:00-20:00, Fri until 13:00, never Saturday, in two copies: the page's `dialer-rules.ts` and the tick's `debt-tools/dialer.ts`, which the queue test holds equal minute by minute. Also in the pages' "outside calling hours" texts and in `tokomni_lead.py`. The database (`dialer_claim_next`) has no clock; the tick cancels the waiting rows outside hours. The per-tenant Call button (`call.ts`) had no clock at all.
 - **Changed, on `fix/calling-hours-19` cut from main (its own worktree, so the shared checkout was not touched):** 20 -> 19 in both copies and both texts (he/en). The Call button refuses outside the same hours. The tests now say 18:59 open, 19:00 and 19:59 closed: 25/25 locally, and `check_function_syntax.mjs` is ok. PR #37. On this branch: `tokomni_lead.py`, features 20 and 23, CONTEXT and HANDOVER.
