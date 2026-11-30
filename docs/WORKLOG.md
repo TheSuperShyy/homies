@@ -19,19 +19,31 @@ conversation that produced it.
 - **The outage, worded "over the weekend":** every send failed from 27 Nov 19:17:38 UTC (Friday night in Israel) to the add-back on 30 Nov at about 09:16 UTC (Monday), about 62 hours.
 - **Left out:** the alert emails' Gmail label (10:13 UTC entry), which only sorts the owner's own inbox.
 
-### IN PROGRESS: the teams video, Hebrew with Ayala's voice (the owner: "create a video tutorial for it specifically", for the how-to to Yariv), started 15:35 UTC
-- **What it shows,** on the live dashboard with demo people, in the how-to's order:
+### DONE: the teams video, 2:20, Hebrew with Ayala's voice (the owner: "create a video tutorial for it specifically", for the how-to to Yariv), 17:01 UTC
+- **Out:**
+  - `local/chatwoot-video/chatwoot-teams-guide-he.mp4`: 2:20, 1920x1080 at 30 fps, 8.2 MB;
+  - `sheet-teams-guide-he.png`: 14 key frames.
+  - Built by `build_teams.py` and `voice_teams.py`, which import the onboarding videos' scripts and leave them untouched.
+- **14 lines, in the how-to's order:**
   - which team is which department;
   - adding an employee and both inboxes;
-  - seating someone in a department: the gear, "עדכן צוות", tick, "עדכן סוכנים בצוות";
-  - taking someone out, and moving them;
-  - a new department, with auto-assignment left off, and moving a conversation to it with a note;
+  - putting someone in a department, taking them out, and moving them;
+  - a new department (the demo "פרויקטים"), with auto-assignment unticked and a conversation moved to it with a note;
   - someone who left;
   - deleting a team, which asks for its name (cancelled on screen).
-- **How:** a background agent reuses `local/chatwoot-video/build_onboarding.py` (new `build_teams.py` and `voice_teams.py`). No sign-in. Every write is answered in the browser or aborted. Demo people only.
-- **The voice:** Ayala, sonic-3.6, 14 lines, 1,664 characters. The Ronit guides' key goes first, then Clix's, never Homies'. A 402 stops the build with the credits needed, and there is no stand-in voice.
-- **Memory:** `tutorial-videos-use-ayala.md` now names the Ronit key first. It still said Clix's main key, which the dialer guide stopped using on 26 Nov.
-- Out: `local/chatwoot-video/chatwoot-teams-guide-he.mp4`.
+- **Nothing written to Chatwoot:**
+  - the pages made 21 write requests, and 0 reached the server: 10 were answered in the browser and 11 aborted;
+  - no sign-in;
+  - demo people only, and the number in the WhatsApp inbox's title is blurred.
+- **The voice:** Ayala, sonic-3.6, on the Ronit guides' key, 2,487 characters in all, re-voices included.
+  - Misread words were fixed with niqqud (לַגְּבִיָּה, הַפַּח).
+  - "הוֹסֵף נציגים" kept coming out as "הוסיף", so that line says "כפתור ההוספה" and the caption shows the button's label.
+  - Every clip transcribes locally as written.
+- **Two mistakes the recording showed up,** fixed in both the video and the reply to Yariv:
+  - **A NEW team's form starts with auto-assignment ticked** (Chatwoot's `TeamForm.vue`: `allowAutoAssign = true`), so the step is to untick it. The reply had said "don't tick it", which would have left it on.
+  - **The edit button on a team or inbox row is a settings icon** (two lines; tooltips "ערוך צוות" and "הגדרות"), not a gear. Both narration lines were voiced again, and the inbox step now shows the inbox list and the click.
+- **Video and sound:** 139.867 s each.
+- **A build note:** the host's big dashboard files reach the recorder slowly. `build_teams.py --asset-cache DIR` can serve `/vite/assets/*` from a local copy; it is off by default.
 
 ### The reply to Yariv rewritten as a how-to (the owner: "no i want something like if they want to add and assign someone to some departments and stuff or how to add departments and stuff"), 15:20 UTC
 - **Now a how-to,** in the same file (`local/yariv/2026-11-30-teams-reply.txt`, Hebrew with the English). It covers:
