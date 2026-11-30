@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-11-30
 
+### Every localhost server stopped (the owner: "remove all localhost"), about 17:20 UTC
+- **Only one was running:** the Miyo call analyzer's dev server (Vite, `--mode mock`, port 5199, from `D:\work\MIYO_SUSHI-CallAnalyzer-classic`).
+  - It was started on 30 Nov at 10:06 UTC from a shell whose session had ended.
+  - Stopped with its whole process tree; port 5199 is free.
+  - It restarts with `npx vite --mode mock --port 5199 --strictPort` in that folder.
+- **Nothing of Homies' was running.** The old checklist site (`local/checklist/serve.py`, localhost:8787) was already stopped; its files are kept.
+- **Left alone:** the local ports of VS Code, Discord and OneDrive, which belong to those apps.
+
 ### The 11/30 report again (in chat, `/reporter`, 00:05 Philippine time on 1 Dec), 16:05 UTC
 - **The day is still 30 Nov.** The sitting runs past midnight with no break (the teams video below is still being built), so this is the 21:45 report brought up to the end of the day.
 - **Given:** 6 done bullets and 4 Will lines.
