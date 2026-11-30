@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-11-30
 
+### The 11/30 report again (in chat, `/reporter`, 00:05 Philippine time on 1 Dec), 16:05 UTC
+- **The day is still 30 Nov.** The sitting runs past midnight with no break (the teams video below is still being built), so this is the 21:45 report brought up to the end of the day.
+- **Given:** 6 done bullets and 4 Will lines.
+  - **Done:** the same five (the number on a new account, the email alerts, debt calls Sunday to Thursday 09:00-19:00, the migration guide, the health check), plus the how-to for Yariv on the staff inbox's departments.
+  - **Will:** the teams video (new); a card confirmed on the new account; the 10 tenants left unanswered in the outage; the ticket questions tested in the test copy, then live.
+- **The outage, worded "over the weekend":** every send failed from 27 Nov 19:17:38 UTC (Friday night in Israel) to the add-back on 30 Nov at about 09:16 UTC (Monday), about 62 hours.
+- **Left out:** the alert emails' Gmail label (10:13 UTC entry), which only sorts the owner's own inbox.
+
 ### IN PROGRESS: the teams video, Hebrew with Ayala's voice (the owner: "create a video tutorial for it specifically", for the how-to to Yariv), started 15:35 UTC
 - **What it shows,** on the live dashboard with demo people, in the how-to's order:
   - which team is which department;
@@ -79,6 +87,13 @@ conversation that produced it.
 - **Built:** `scripts/build_guide_pdf.py` now makes the cover, the contents (page numbers from a first print, found through an invisible marker per chapter with pypdf), chapter pages, coloured callouts and a footer with page numbers, in the 23 Nov guide's palette and fonts. Every page was rendered to an image (`pypdfium2`, installed for this PC's Python) and looked at; fixed on the way: the contents' numbers, a clipped "10.", two callouts that merged, flat sub-bullets.
 - **Where:** source `docs/reference/WhatsApp-Bot-Migration-Guide.md`, PDF `local/guides/WhatsApp-Bot-Migration-Guide.pdf` (gitignored), opened in File Explorer for the owner.
 - **The design hook's "overused font" (Inter) is a chosen exception:** the guide keeps the 23 Nov guide's Inter and Heebo on purpose, so `.impeccable/config.json` ignores `overused-font=inter` (set with the impeccable skill's `hooks ignore-value`).
+
+### The alert emails get their own Gmail label (the owner: "so for the error it should be auto labeled as the Error_Handling and all homies email will go to this label"), steps given in chat, 10:13 UTC
+- **The filter, made by the owner in Gmail's search options:**
+  - From the alert sender, Subject "Homies", and "Has the words" left empty (the owner's first try repeated the sender there);
+  - then Create filter, not Search, with "Apply the label: HOMIES/Error_Handling", "Never send it to Spam" and "Also apply filter to matching conversations".
+- **Not checked:** whether the filter was saved and the alerts land under the label. The Gmail connector needs signing in again.
+- Nothing changed in the alerts themselves.
 
 ### A guide to moving a client's WhatsApp line off an old bot onto ours, as a PDF: started (the owner: "lets create a documentation following what we experience in the tranferring old bot with new bot ... like what problem we have in the credit line", then "yes create it as pdf")
 - **What it will be:** a step-by-step guide for the next move, from what the Homies move taught: what to settle before the switch, the steps in order, every blocker with its symptom, cause and fix (ManyChat's credit line and 131042 first), and the checks after. Source `docs/reference/WhatsApp-Bot-Migration-Guide.md`; the PDF is built from it.
