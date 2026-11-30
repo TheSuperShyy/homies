@@ -45,7 +45,8 @@ docs/
 │   └── gen_*.py, check_*.py              regenerate and validate the two flows
 └── reference/
     ├── Homies-Build-Stack-Checklist.md
-    └── Homies-Vapi-Account-Notes.md   cost, retention, account state
+    ├── Homies-Vapi-Account-Notes.md   cost, retention, account state
+    └── WhatsApp-Bot-Migration-Guide.md   moving a number off an old bot; PDF by scripts/build_guide_pdf.py
 ```
 
 Schema and seed data are not here — they are executable and live in

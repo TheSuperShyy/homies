@@ -3506,6 +3506,7 @@ A guide the owner hands to people (the WhatsApp migration guide first) is markdo
 is built from it with `scripts/build_guide_pdf.py` into `local/guides/` (gitignored). Change the markdown and build
 again; never edit the PDF. The public repo rule holds in a guide too: no ids, phone numbers, card digits, emails or
 keys, only what they are.
+Check a build by eye before handing it over: `pypdfium2` renders each page to an image (the Read tool cannot open a PDF here). The guides so far: `WhatsApp-Bot-Migration-Guide.md` (30 Nov), and the 23 Nov Meta setup guide, which predates this and lives with its own builder in `local/meta-guide/`.
 
 ## How a WhatsApp change ships
 
