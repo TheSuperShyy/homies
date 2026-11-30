@@ -23,6 +23,8 @@ conversation that produced it.
 - **Error alert tested:** a throwaway workflow throwing every minute, with the alert as its error workflow. Alert run 220908 succeeded and its email node ran. The throwaway was deactivated and deleted.
 - **The live bot hooked:** `--hook-bot --dump`, then `check_whatsapp_rules.py --candidate --replay` (all green, 0 changed), then `--hook-bot`. The bot is active, 62 nodes, and its error workflow is the alert.
 - **The old number watch is off.** It watched the retired test number.
+- **The next run, after the 141010 fix (09:40:50 UTC, run 220935):** green, no email, no open problems. The first run's entry went quietly.
+- **077 on the new account, read in Chatwoot:** the owner's "היי" was answered at 09:17 UTC, and the reply was read; a second test chat's three replies were delivered (09:37-09:39). A staff reply to a tenant was read. Replies go through with no card on Homies Management. 7 of the 8 copied templates were APPROVED at 09:39 UTC; one marketing template was still PENDING.
 - **Not checked:** whether the emails reached the inbox. The Gmail connector needs signing in again; the owner checks the inbox and spam.
 
 ## 2026-11-29
