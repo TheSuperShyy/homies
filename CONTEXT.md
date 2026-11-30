@@ -3507,6 +3507,7 @@ is built from it with `scripts/build_guide_pdf.py` into `local/guides/` (gitigno
 again; never edit the PDF. The public repo rule holds in a guide too: no ids, phone numbers, card digits, emails or
 keys, only what they are.
 Check a build by eye before handing it over: `pypdfium2` renders each page to an image (the Read tool cannot open a PDF here). The guides so far: `WhatsApp-Bot-Migration-Guide.md` (30 Nov), and the 23 Nov Meta setup guide, which predates this and lives with its own builder in `local/meta-guide/`.
+The guides use Inter and Heebo, like the first one; the design hook's "overused font" finding on Inter is ignored by choice in `.impeccable/config.json`.
 
 ## How a WhatsApp change ships
 

@@ -8,7 +8,7 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
-> **30 Nov: the guide to moving a WhatsApp number off an old bot is done** (14 pages; the owner asked for it as a PDF). Source `docs/reference/WhatsApp-Bot-Migration-Guide.md`; PDF `local/guides/WhatsApp-Bot-Migration-Guide.pdf`, rebuilt with `python scripts/build_guide_pdf.py` after any change (needs `pip install markdown` and Edge or Chrome). When the ManyChat credit line or the new account's card is settled, add the outcome to its chapters 1 and 8 and rebuild.
+> **30 Nov: the guide to moving a WhatsApp number off an old bot is done** (14 pages; the owner asked for it as a PDF). Source `docs/reference/WhatsApp-Bot-Migration-Guide.md`; PDF `local/guides/WhatsApp-Bot-Migration-Guide.pdf`, rebuilt with `python scripts/build_guide_pdf.py` after any change (needs `pip install markdown` and Edge or Chrome). When the ManyChat credit line or the new account's card is settled, add the outcome to its chapters 1 and 8 and rebuild. The design hook's Inter warning is ignored on purpose (`.impeccable/config.json`).
 >
 > **29 Nov: an email to OXS asking for photos on service calls through the API is drafted, for the owner to send** (`local/oxs/2026-11-29-service-call-images-email.txt`, to support@oxs.co.il; one question, follow-ups after their yes). Rev 1.11 has no image endpoint, so photos keep going to the call as a count and a link (PR #34) until OXS answers.
 >
