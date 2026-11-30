@@ -11,6 +11,21 @@ conversation that produced it.
 
 ## 2026-11-30
 
+### The reply to Yariv rewritten as a how-to (the owner: "no i want something like if they want to add and assign someone to some departments and stuff or how to add departments and stuff"), 15:20 UTC
+- **Now a how-to,** in the same file (`local/yariv/2026-11-30-teams-reply.txt`, Hebrew with the English). It covers:
+  - which team is which department (Collections and Service is collections plus service);
+  - adding an employee: Agents, "הוסף סוכן", the role, then "משתפי פעולה" in both inboxes;
+  - putting someone in a department, taking them out or moving them: the gear, "עדכן צוות" with nothing changed, tick or untick, "עדכן סוכנים בצוות";
+  - adding a department: "צור צוות חדש", auto-assignment left off, "הוסף נציגים", "סיים";
+  - someone who left, and that deleting a team asks for its name typed.
+- **Checked against Chatwoot 4.16.2 itself:** its Hebrew locale files and the team pages' source, fetched from GitHub. Nothing was written to our Chatwoot.
+  - The team row's gear edits the team and its bin deletes it. The delete asks for the team's name typed.
+  - The gear opens the team's details first (name, description, the auto-assignment box), and "עדכן צוות" leads on to the people.
+  - "עדכן סוכנים בצוות" saves exactly the ticked list, so unticking takes a person out.
+  - A team with auto-assignment on hands each conversation moved to it to an available member (`AssignmentHandler#find_assignee_from_team`). A person assignee stops Michael. Our four have it off.
+  - Michael routes only to the four teams, by number, so a new team gets nothing from him until we change the routing.
+- Nothing changed in Chatwoot or the bot.
+
 ### Yariv's question on Chatwoot's teams, answered in a reply for the owner to send (the owner: "check this out"), read only, 15:00 UTC
 - **The question** (WhatsApp to the owner, 14:18 UTC, after the admin video): "ראיתי את הסרטון, איך אני בעצם עושה סדר של הצוותים? מחלקת גבייה ושירות/ מחלקת תפעול וספקים/ הנהלה", with a photo of the Teams page: "לא רוצה לגעת ולמחוק משהו בטעות".
 - **Read live:** the four teams are the ones the bot routes by (collections 1, operations 2, management 3, service 4, with English descriptions). They already follow his three departments, as seated on 25 Nov from his staff list:
