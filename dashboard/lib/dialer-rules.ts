@@ -37,14 +37,15 @@ export function israelClock(at: Date): { day: number; hour: number; minute: numb
 
 /**
  * Omni's dialer rings a lead the moment it lands, at any hour (25 Oct), so this
- * is the only clock: Sunday to Thursday 09:00-20:00, Friday until 13:00, never
- * Saturday. The same hours as scripts/tokomni_lead.py.
+ * is the only clock: Sunday to Thursday 09:00-19:00, Friday until 13:00, never
+ * Saturday. The same hours as scripts/tokomni_lead.py. 19:00 since 30 Nov 2026,
+ * the owner: "after that we cant initiate a new call to tenants" (it was 20:00).
  */
 export function inCallingHours(at: Date): boolean {
   const { day, hour } = israelClock(at);
   if (day === 6) return false;
   if (day === 5 && hour >= 13) return false;
-  return hour >= 9 && hour < 20;
+  return hour >= 9 && hour < 19;
 }
 
 export type Answerer =

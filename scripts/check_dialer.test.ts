@@ -28,14 +28,15 @@ test("e164: the form residents.phone holds", () => {
   assert.equal(e164("031234567"), "+97231234567");
 });
 
-test("calling hours: Sunday to Thursday 09-20, Friday until 13, never Saturday (Israel time)", () => {
+test("calling hours: Sunday to Thursday 09-19, Friday until 13, never Saturday (Israel time)", () => {
   const at = (iso: string) => inCallingHours(new Date(iso));
   // Winter, UTC+2 since 25 Oct 2026. 28 Oct is a Wednesday.
   assert.deepEqual(israelClock(new Date("2026-10-28T08:00:00Z")), { day: 3, hour: 10, minute: 0 });
   assert.equal(at("2026-10-28T06:59:00Z"), false); // 08:59
   assert.equal(at("2026-10-28T07:00:00Z"), true);  // 09:00
-  assert.equal(at("2026-10-28T17:59:00Z"), true);  // 19:59
-  assert.equal(at("2026-10-28T18:00:00Z"), false); // 20:00
+  assert.equal(at("2026-10-28T16:59:00Z"), true);  // 18:59
+  assert.equal(at("2026-10-28T17:00:00Z"), false); // 19:00, no new call after 7 pm (30 Nov 2026)
+  assert.equal(at("2026-10-28T17:59:00Z"), false); // 19:59, inside the old 20:00 limit
   assert.equal(at("2026-10-30T10:59:00Z"), true);  // Friday 12:59
   assert.equal(at("2026-10-30T11:00:00Z"), false); // Friday 13:00
   assert.equal(at("2026-10-31T10:00:00Z"), false); // Saturday noon

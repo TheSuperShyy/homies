@@ -86,7 +86,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
   const q = searchParams ?? {};
 
   // Both are facts read once per render. The action checks them again on the
-  // press, because a page left open past 20:00 still shows live buttons.
+  // press, because a page left open past 19:00 still shows live buttons.
   const connected = dialerConnected();
   const now = new Date();
   const open = inCallingHours(now);
