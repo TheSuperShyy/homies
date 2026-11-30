@@ -49,7 +49,7 @@ section there not just the dialer test"*.
       line went quiet, is **no answer** (one try counted, and a `no_answer` row in
       `call_outcomes`, so the Calls page's "ללא מענה" tab shows it); a send that never finished
       after 2 minutes is failed (no try); a call on the line for 20 minutes with no report is done;
-   3. outside calling hours (Sun-Thu 09:00-20:00, Fri until 13:00, never Saturday, Israel time):
+   3. outside calling hours (Sun-Thu 09:00-19:00 since 30 Nov 2026, was 20:00; Fri until 13:00, never Saturday, Israel time):
       cancels everyone waiting, and stops;
    4. without `TOKOMNI_TOKEN` / `TOKOMNI_CAMPAIGN_ID` in the function: cancels everyone waiting;
    5. with the line busy or unreadable: waits for the next tick;

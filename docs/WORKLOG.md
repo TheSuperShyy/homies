@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-11-30
 
+### Debt calls only until 19:00 Israel time, PR #37 (the owner: "so the voice agent for debt collection we have until 7pm then after that we cant initiate a new call to tenants")
+- **Found:** calling hours already existed, Sun-Thu 09:00-20:00, Fri until 13:00, never Saturday, in two copies: the page's `dialer-rules.ts` and the tick's `debt-tools/dialer.ts`, which the queue test holds equal minute by minute. Also in the pages' "outside calling hours" texts and in `tokomni_lead.py`. The database (`dialer_claim_next`) has no clock; the tick cancels the waiting rows outside hours. The per-tenant Call button (`call.ts`) had no clock at all.
+- **Changed, on `fix/calling-hours-19` cut from main (its own worktree, so the shared checkout was not touched):** 20 -> 19 in both copies and both texts (he/en). The Call button refuses outside the same hours. The tests now say 18:59 open, 19:00 and 19:59 closed: 25/25 locally, and `check_function_syntax.mjs` is ok. PR #37. On this branch: `tokomni_lead.py`, features 20 and 23, CONTEXT and HANDOVER.
+- **Not changed:** the 09:00 start, Friday until 13:00, never Saturday (the owner named only the evening end). A call already ringing or talking at 19:00 is not cut.
+
 ### Email alerts when the WhatsApp bot stops working, LIVE 09:34 UTC (the owner: "lets put error handling so we are notified in the email if the bot stop working or something like this", "only me")
 - **Design given and approved in chat.** Watch the outcome (refused replies, unanswered tenants) as well as the parts (077 at Meta, our app, the AI wallet), because 131042 ran three days with `health_status` AVAILABLE. One email per change, reminders every 3 hours, "all clear" at the end.
 - **Built:** `scripts/n8n_bot_health.py`, feature 25 (`docs/features/25-bot-health-alerts/`), with:
