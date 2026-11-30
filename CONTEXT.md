@@ -3500,6 +3500,13 @@ high, medium, low and none. Vapi's enum also offers `minimal`, which this model 
   a moment is asked: a 6,000-token prompt at $4/M is about 3 cents. The 22 Oct estimate ($0.30
   for 39 calls) assumed cache hits, and the $0.50 cap stopped the run at 26.
 
+## Guides for people outside the code are markdown, printed to PDF (30 Nov)
+
+A guide the owner hands to people (the WhatsApp migration guide first) is markdown in `docs/reference/`, and its PDF
+is built from it with `scripts/build_guide_pdf.py` into `local/guides/` (gitignored). Change the markdown and build
+again; never edit the PDF. The public repo rule holds in a guide too: no ids, phone numbers, card digits, emails or
+keys, only what they are.
+
 ## How a WhatsApp change ships
 
 **Sandbox first, since 29 Nov (the owner: "i want to create a sandbox first so we dont touch the prod with something

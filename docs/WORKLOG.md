@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-11-30
 
+### A guide to moving a client's WhatsApp line off an old bot onto ours, as a PDF: started (the owner: "lets create a documentation following what we experience in the tranferring old bot with new bot ... like what problem we have in the credit line", then "yes create it as pdf")
+- **What it will be:** a step-by-step guide for the next move, from what the Homies move taught: what to settle before the switch, the steps in order, every blocker with its symptom, cause and fix (ManyChat's credit line and 131042 first), and the checks after. Source `docs/reference/WhatsApp-Bot-Migration-Guide.md`; the PDF is built from it.
+- **The build:** `scripts/build_guide_pdf.py`: markdown to HTML with print styles, printed by headless Edge (Chrome as fallback), which lays Hebrew out right to left; the PDF and its HTML go to `local/guides/` (gitignored). `markdown` was installed for this PC's Python (`pip install --user markdown`); CI only compiles the script.
+- **The facts** are being gathered from WORKLOG, HANDOVER, CONTEXT and the memory notes, with line references, before writing.
+
 ### No debt calls on Friday or Saturday, PR #38 (the owner: "so friday and saturday the debt collection should be turn off it cant make a call")
 - **Changed, on `fix/no-friday-calls` cut from main `12ff405` (its own worktree):** in both copies of `inCallingHours`, Friday is closed like Saturday (`day === 5 || day === 6`; Friday had been open until 13:00). The two "outside calling hours" texts say "never on Friday or Saturday" (he: "ולא בשישי ובשבת"), and so does the Call button's refusal.
 - **Tests:** Friday 09:00 and 12:59 closed, Thursday 18:59 open; 25/25 locally, `check_function_syntax.mjs` ok. PR #38.

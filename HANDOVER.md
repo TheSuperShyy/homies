@@ -8,6 +8,8 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **30 Nov: a guide to moving a WhatsApp line off an old bot onto ours is being written** (the owner asked for it as a PDF, built on the Homies move and its credit-line trouble). Source `docs/reference/WhatsApp-Bot-Migration-Guide.md`; PDF `local/guides/` by `scripts/build_guide_pdf.py` (needs `pip install markdown` and Edge or Chrome).
+>
 > **29 Nov: an email to OXS asking for photos on service calls through the API is drafted, for the owner to send** (`local/oxs/2026-11-29-service-call-images-email.txt`, to support@oxs.co.il; one question, follow-ups after their yes). Rev 1.11 has no image endpoint, so photos keep going to the call as a count and a link (PR #34) until OXS answers.
 >
 > **29 Nov 13:00-13:05 UTC, live test (the owner's ask): a ticket with several concerns reaches OXS whole.** Three cleaning concerns in one message went into ticket 255-1456-26 and its OXS call 255-30843-26 together; a fourth, added after opening, reached the call as a treatment note within a minute. Sent to the live bot as the owner's test tenant on an invented conversation id, since WhatsApp cannot reply (131042); WORKLOG 29 Nov.
