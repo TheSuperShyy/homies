@@ -20,11 +20,12 @@ test("calling hours: the tick and the dialer test page agree, minute by minute o
   }
 });
 
-test("calling hours: Sunday to Thursday 09-20, Friday until 13, never Saturday", () => {
+test("calling hours: Sunday to Thursday 09-19, Friday until 13, never Saturday", () => {
   const at = (iso: string) => tick.inCallingHours(new Date(iso));
   assert.equal(at("2026-11-25T06:59:00Z"), false); // Wednesday 08:59
   assert.equal(at("2026-11-25T07:00:00Z"), true);  // 09:00
-  assert.equal(at("2026-11-25T17:59:00Z"), true);  // 19:59
+  assert.equal(at("2026-11-25T16:59:00Z"), true);  // 18:59
+  assert.equal(at("2026-11-25T17:00:00Z"), false); // 19:00, no new call after 7 pm (30 Nov 2026)
   assert.equal(at("2026-11-25T18:00:00Z"), false); // 20:00
   assert.equal(at("2026-11-27T10:59:00Z"), true);  // Friday 12:59
   assert.equal(at("2026-11-27T11:00:00Z"), false); // Friday 13:00

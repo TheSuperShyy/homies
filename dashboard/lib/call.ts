@@ -1,4 +1,5 @@
 import 'server-only';
+import { inCallingHours } from '@/lib/dialer-rules';
 import { serverClient } from '@/lib/supabase-server';
 
 // Place one outbound debt call to one resident, because a person pressed Call.
@@ -147,6 +148,10 @@ export async function callResident(phone: string, pin: string): Promise<string> 
   if (!PIN) return 'err:Calling is switched off (CALL_PIN is not set in Vercel).';
   if (!pin || pin !== PIN) return 'err:Wrong PIN.';
   if (!/^\+972\d{8,9}$/.test(phone)) return 'err:That is not an Israeli mobile number.';
+  // The dialer's calling hours hold for this button too (30 Nov 2026: no new call to a tenant after 19:00).
+  if (!inCallingHours(new Date())) {
+    return 'err:Outside calling hours: calls go out Sunday to Thursday 09:00-19:00 and Friday until 13:00, Israel time.';
+  }
 
   const key = process.env.VAPI_PRIVATE_KEY;
   const phoneNumberId = process.env.VAPI_PHONE_NUMBER_ID;
