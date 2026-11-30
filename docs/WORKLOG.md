@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-11-30
 
+### The 11/30 report (in chat, `/reporter`, about 21:45 Philippine time), 13:45 UTC
+- **Span:** 30 Nov's sitting in the owner's clock, from 077's add-back (17:16) to the health check (20:49). The 00:01-02:03 commits (the ManyChat ticket, the delete, the Miyo staff assistant's changes) carried on 29 Nov's sitting with no long break, so they belong to its report; none is logged for 29 Nov.
+- **Given:** 5 done bullets and 3 Will lines.
+  - **Done:** the number on a new account with the assistant answering again; the email alerts; debt calls Sunday to Thursday, 09:00-19:00; the migration guide; the health check.
+  - **Will:** the card on the new account confirmed; the 10 tenants left unanswered in the outage; the ticket questions tested in the test copy, then live.
+
 ### Health check, read only (the owner: "ok do a health check but dont send any message or sum"), 11:55-12:10 UTC
 - **WhatsApp on 077 works again since the relink:** Meta delivered 25 webhooks to Chatwoot since 09:16 UTC, the bot ran 57 times with no error, and every reply since was delivered or read; the last 131042 was on 29 Nov. The owner's "היי" (#108) was answered at 09:17 UTC and read. The number: CONNECTED, Cloud API, GREEN, name APPROVED, both webhooks on our Chatwoot host, HOMIES the only app subscribed. Health is LIMITED only by 141010 (business not verified) and two notes on WhatsApp calling over SIP (138024, 138025), which we do not use.
 - **Templates are unproven:** 7 of the 8 copied templates are APPROVED on Homies Management and the eighth is still PENDING; none has been sent since the relink. Our key cannot read a WABA's payment method (`primary_funding_id`: "requires that the Business that owns this App is a Business Solution Provider for WhatsApp"), so the first ticket-closed notice or payment link is the proof. The account's currency reads AUD; the old account and `…9263` read USD.
