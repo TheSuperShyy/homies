@@ -11,6 +11,23 @@ conversation that produced it.
 
 ## 2026-11-30
 
+### Yariv's question on Chatwoot's teams, answered in a reply for the owner to send (the owner: "check this out"), read only, 15:00 UTC
+- **The question** (WhatsApp to the owner, 14:18 UTC, after the admin video): "ראיתי את הסרטון, איך אני בעצם עושה סדר של הצוותים? מחלקת גבייה ושירות/ מחלקת תפעול וספקים/ הנהלה", with a photo of the Teams page: "לא רוצה לגעת ולמחוק משהו בטעות".
+- **Read live:** the four teams are the ones the bot routes by (collections 1, operations 2, management 3, service 4, with English descriptions). They already follow his three departments, as seated on 25 Nov from his staff list:
+  - Collections and Service: its people (#24, #25, #26) sit in both collections and service; #20 and #23 in service only;
+  - Operations and Suppliers: #19, #21, #22 in operations;
+  - Management: #17 and #18.
+  - The owner's login #2 is in all four. Every department's mention reaches somebody (`chatwoot_teams.py`, exit 0).
+- **The bot's split, read on the live workflow:** collections = money; operations = faults, technicians, works; management = complaints, contracts, quotes, moving, the committee, plus the 10-minute escalation in office hours; service = everything else.
+- **The reply,** in Hebrew with the English beside it: `local/yariv/2026-11-30-teams-reply.txt` (gitignored, since it names his staff). It says:
+  - nothing needs deleting or renaming;
+  - which team is which department, and who sits where;
+  - deleting a team breaks where Michael sends things;
+  - for a new person: Teams, the gear by the team (not the bin), tick them, "עדכן סוכנים בצוות"; someone in Collections and Service goes into both teams.
+  - The gear is the row's rightmost button (the video's recorder clicked it there).
+- **Seen, not in the reply:** #22, #23 and #24 have still not confirmed their invites.
+- Nothing changed in Chatwoot or the bot.
+
 ### The 11/30 report (in chat, `/reporter`, about 21:45 Philippine time), 13:45 UTC
 - **Span:** 30 Nov's sitting in the owner's clock, from 077's add-back (17:16) to the health check (20:49). The 00:01-02:03 commits (the ManyChat ticket, the delete, the Miyo staff assistant's changes) carried on 29 Nov's sitting with no long break, so they belong to its report; none is logged for 29 Nov.
 - **Given:** 5 done bullets and 3 Will lines.
