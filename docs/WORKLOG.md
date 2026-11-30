@@ -9,6 +9,22 @@ conversation that produced it.
 
 ---
 
+## 2026-11-30
+
+### Email alerts when the WhatsApp bot stops working, LIVE 09:34 UTC (the owner: "lets put error handling so we are notified in the email if the bot stop working or something like this", "only me")
+- **Design given and approved in chat.** Watch the outcome (refused replies, unanswered tenants) as well as the parts (077 at Meta, our app, the AI wallet), because 131042 ran three days with `health_status` AVAILABLE. One email per change, reminders every 3 hours, "all clear" at the end.
+- **Built:** `scripts/n8n_bot_health.py`, feature 25 (`docs/features/25-bot-health-alerts/`), with:
+  - the watch `XHtzbfuDC6X1Rv5L` and the error alert `3Y5tKdDoXBcqgXxl`;
+  - a new header credential for OpenRouter's `/api/v1/credits` (`N8N_OPENROUTER_HEADER_CRED_ID`);
+  - `ALERT_EMAIL` in `.env`.
+  Chatwoot's conversation list carries `last_non_activity_message`, `labels`, `status` and `meta.assignee_type` (read first). The AI balance read then: $24.99.
+- **Caught before live, in a Node harness on made-up inputs:** a refused reply and a wait cleared themselves by age (3 and 6 hours) and would have sent "all clear" on a broken bot. Now a refused reply clears only when a later one goes through, and a reported wait stays until it is answered, taken or closed.
+- **First run, 09:35 UTC:** green, emailed "NEW: Meta limits 077's sending: LIMITED". The cause is the BUSINESS entity, 141010 (not verified, about 250 new conversations a day); number and account AVAILABLE. The rule now skips 141010, and that first entry goes once, quietly, with no "all clear". Every email states the business's state on its own line.
+- **Error alert tested:** a throwaway workflow throwing every minute, with the alert as its error workflow. Alert run 220908 succeeded and its email node ran. The throwaway was deactivated and deleted.
+- **The live bot hooked:** `--hook-bot --dump`, then `check_whatsapp_rules.py --candidate --replay` (all green, 0 changed), then `--hook-bot`. The bot is active, 62 nodes, and its error workflow is the alert.
+- **The old number watch is off.** It watched the retired test number.
+- **Not checked:** whether the emails reached the inbox. The Gmail connector needs signing in again; the owner checks the inbox and spam.
+
 ## 2026-11-29
 
 ### 077 back and linked, on Homies Management, about 09:16 UTC (the owner: "ok link it now", "also transfer the template message on this waba")
