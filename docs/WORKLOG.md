@@ -11,6 +11,20 @@ conversation that produced it.
 
 ## 2026-11-30
 
+### IN PROGRESS: the teams video, Hebrew with Ayala's voice (the owner: "create a video tutorial for it specifically", for the how-to to Yariv), started 15:35 UTC
+- **What it shows,** on the live dashboard with demo people, in the how-to's order:
+  - which team is which department;
+  - adding an employee and both inboxes;
+  - seating someone in a department: the gear, "עדכן צוות", tick, "עדכן סוכנים בצוות";
+  - taking someone out, and moving them;
+  - a new department, with auto-assignment left off, and moving a conversation to it with a note;
+  - someone who left;
+  - deleting a team, which asks for its name (cancelled on screen).
+- **How:** a background agent reuses `local/chatwoot-video/build_onboarding.py` (new `build_teams.py` and `voice_teams.py`). No sign-in. Every write is answered in the browser or aborted. Demo people only.
+- **The voice:** Ayala, sonic-3.6, 14 lines, 1,664 characters. The Ronit guides' key goes first, then Clix's, never Homies'. A 402 stops the build with the credits needed, and there is no stand-in voice.
+- **Memory:** `tutorial-videos-use-ayala.md` now names the Ronit key first. It still said Clix's main key, which the dialer guide stopped using on 26 Nov.
+- Out: `local/chatwoot-video/chatwoot-teams-guide-he.mp4`.
+
 ### The reply to Yariv rewritten as a how-to (the owner: "no i want something like if they want to add and assign someone to some departments and stuff or how to add departments and stuff"), 15:20 UTC
 - **Now a how-to,** in the same file (`local/yariv/2026-11-30-teams-reply.txt`, Hebrew with the English). It covers:
   - which team is which department (Collections and Service is collections plus service);
