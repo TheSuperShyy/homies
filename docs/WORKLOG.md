@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-11-29
 
+### 077 back and linked, on Homies Management, about 09:16 UTC (the owner: "ok link it now", "also transfer the template message on this waba")
+- **Meta:** the owner added 077 on `144718765399377` and took the code through the Omnitelecom line. Read back: phone id `1470723969459025`, VERIFIED, name APPROVED, PENDING, so not registered. `register` with a new PIN of ours, kept in `.env` as `HOMIES_WHATSAPP_PIN` and never printed, gave `success`. Read back: CONNECTED, CLOUD_API, GREEN.
+- **Chatwoot and our app:** `local/repoint_077.py --apply`, with switch_to_homies.py's `check` then `apply` modes: inbox 1 is on `…9025` / `…9377`, key and verify token unchanged; HOMIES is subscribed; 077's override and the app webhook point at Chatwoot. An earlier dry run of the same script, which the owner stopped, had already moved `.env` `HOMIES_WHATSAPP_WABA_ID`, and wrote the snapshot of the old ids.
+- **Typing dots:** `n8n_whatsapp_tohomies.py --dump`, then `check_whatsapp_rules.py --candidate --replay` (all green: 0 of 1,693 replies change), then `--apply`. Both nodes call `…025`.
+- **Templates:** all 8 of the old account's (APPROVED there) were POSTed to the new account with the same name, language, category and components, and came back PENDING.
+- **Profile:** the owner set the Homies logo by hand, from `local/homies-whatsapp-profile-640.png` (the 1024 app icon with margin, so the round crop keeps the whole logo).
+- **Open:** no payment method or currency on Homies Management (Yariv); the owner's "היי" test (nothing in Chatwoot by 09:16 UTC); Chatwoot's template list after Meta approves.
+
 ### Adding 077 back: refused on 1316047142159263, the form open on Homies Management; the voice agents and the dialer checked, 17:35 UTC
 - **1316047142159263 takes no number:** its Add phone number is greyed out, and our API add (the owner: "just request sms") was refused: "Cannot add phone number to WhatsApp Business Account" (200000/3095008, not in Meta's error pages). On **Homies Management** `144718765399377` the button works, and the owner opened the form there: display name הומי׳ז ניהול ואחזקת מבנים (the old account's name, and the ManyChat export's), the old category if the phone shows it. That account has no card yet.
 - **The code:** 077 is an Omnitelecom switchboard number (Tokomni); the owner chose a voice call. Meta's docs: a number behind a phone menu can't take the call, so forward 077 to a mobile, or read the code from Omni's Call Records. Omni's call-log API (`local/omnitelecom/calllog-login-api.pdf`, POST app.tokomni.com/api/calllogprocesses/calllog_login) logs in with the portal's username and password, which we don't hold (`TOKOMNI_TOKEN` is the dialer's).
