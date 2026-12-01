@@ -1434,15 +1434,23 @@ confidence floor, unmatched beats guessed, because a ticket on a confidently
 wrong building reads correct and sends a van to the wrong street. Added
 13 Aug.
 
-**That mirror has no timer (1 Dec).** Only `oxs_buildings_sync.py --apply`, run
-by hand, refreshes `buildings` and `apartments`. The twice-daily `oxs-sync.yml`
-imports residents and tickets only. So a building that is new in OXS has its
-tenants in `residents` while every address tool answers that it is not ours
-(`number_not_on_street`). On 1 Dec, 11 were missing, האלוף נחמיה תמרי 2 and 4
-among them (in OXS since 23 Nov; chat #128). They were synced on the owner's go
-at 10:51 UTC. A run adds and deactivates buildings and touches live answers,
-so it waits on the owner's go. The upsert never deletes, so flats OXS drops
-stay in `apartments`.
+**That mirror runs twice a day since 1 Dec (the owner: "make the sync run
+automatically twice a day"; PR #39, main 8b4e64f).** `oxs-sync.yml` runs
+`oxs_buildings_sync.py --quiet --apply` first, at 00:00 and 15:00 Israel, then
+the residents and the requests. A buildings failure does not stop those two, and
+the end gate goes red. Until then only a run by hand refreshed `buildings` and
+`apartments`. So a building new in OXS had its tenants in `residents` while
+every address tool answered that it is not ours (`number_not_on_street`). On
+1 Dec 11 were missing, האלוף נחמיה תמרי 2 and 4 among them (in OXS since 23 Nov;
+chat #128). They were synced by hand on the owner's go at 10:51 UTC.
+- **What a run does:** a building OXS disables turns inactive at the next run,
+  and the upsert never deletes, so flats OXS drops stay in `apartments`.
+- **A refusal is loud and safe.** A duplicate address or an active building
+  with no apartments makes the step write nothing and turns the run red; the
+  rest still imports. A new building OXS lists before its flats would do this
+  until its flats are in.
+- **`--quiet` is required in CI.** The Actions log is public, so it prints
+  counts and no addresses.
 
 **Warm is not casual: the register is polite and professional, and slang is
 banned (27 Aug, owner).** The "sound human" work had put "מבאס" into the

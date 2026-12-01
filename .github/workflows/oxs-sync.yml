@@ -98,6 +98,7 @@ jobs:
 
     # A full pass is ~28 minutes and almost all of it is OXS rate limiting:
     # 175 buildings, three GETs each, spaced to stay under 60 requests a minute.
+    # Since 1 Dec the buildings walk comes first, about 4 minutes more.
     # The old ceiling was 45, which the first run that actually wrote crossed —
     # it was killed mid-arrears twice a day for two days. This is headroom for a
     # slow OXS, not a target.
@@ -151,16 +152,34 @@ jobs:
       # They used to be a plain sequence, so arrears dying took maintenance
       # requests — a ten-second job — down with it. Each carries its own timeout
       # and runs unless the whole job was cancelled, and the gate at the end
-      # fails the run if any of them did not land. Residents first, because the
-      # requests match against the rows it writes.
+      # fails the run if any of them did not land. Residents before requests,
+      # because the requests match against the rows it writes.
       #
       # NO ARREARS STEP SINCE 25 NOV (feature 24). oxs_arrears.py estimated the
       # debt from payment records, and 57 of the Dialer page's 201 flats matched
       # OXS. charges now hold OXS's own debt, written by debt-tools every 10
       # minutes (migration 044, `oxs-debts-sync`). Running the estimate as well
       # would write its months back over OXS's, so it is not run here.
+      #
+      # BUILDINGS FIRST, SINCE 1 DEC. debt-tools matches every address against
+      # `buildings` and `apartments`, and only oxs_buildings_sync.py writes them.
+      # It used to be run by hand, so a building new in OXS had its tenants in
+      # `residents` while every address tool answered "not ours": האלוף נחמיה
+      # תמרי 2 and 4 from 23 Nov to 1 Dec (chat #128), 11 buildings in all. It
+      # upserts by OXS id and deletes nothing, and it refuses to write when its
+      # checks fail (an address twice, an active building with no apartments).
+      # It walks the general key like Residents, so the two run in turn, never
+      # side by side: two walkers on one key is a 429.
+      - name: Buildings
+        id: buildings
+        timeout-minutes: 10
+        run: |
+          python scripts/oxs_buildings_sync.py --quiet \
+            ${{ github.event.inputs.dry_run == 'true' && ' ' || '--apply' }}
+
       - name: Residents
         id: residents
+        if: ${{ !cancelled() }}
         timeout-minutes: 20
         run: |
           python scripts/oxs_api_import.py --quiet --skip-charges \
@@ -178,16 +197,18 @@ jobs:
         if: always()
         run: rm -f .env
 
-      # Names which of the two landed, and goes red if either did not. Without it
+      # Names which of the three landed, and goes red if any did not. Without it
       # a partial import is a red run with no summary, and finding out which
       # step died means opening a log that is mostly progress counters.
-      - name: Did both land?
+      - name: Did all three land?
         if: always()
         run: |
+          echo "buildings: ${{ steps.buildings.outcome }}"
           echo "residents: ${{ steps.residents.outcome }}"
           echo "requests:  ${{ steps.requests.outcome }}"
           fail=0
-          for s in "residents=${{ steps.residents.outcome }}" \
+          for s in "buildings=${{ steps.buildings.outcome }}" \
+                   "residents=${{ steps.residents.outcome }}" \
                    "requests=${{ steps.requests.outcome }}"; do
             case "$s" in
               *=success) ;;

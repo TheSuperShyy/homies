@@ -11,6 +11,16 @@ conversation that produced it.
 
 ## 2026-12-01
 
+### LIVE 11:04:04 UTC (PR #39, main 8b4e64f): the buildings sync runs twice a day (the owner: "make the sync run automatically twice a day")
+- **`oxs-sync.yml`:**
+  - A `Buildings` step comes first: `oxs_buildings_sync.py --quiet`, with `--apply` unless the dispatch's dry run is ticked, and a 10-minute timeout.
+  - `Residents` now has `if: !cancelled()`, so the three imports do not share a fate.
+  - The gate is "Did all three land?". It runs at the same two times, 00:00 and 15:00 Israel, through the existing `decide` job.
+- **`oxs_buildings_sync.py --quiet`:** counts only. It prints no address in the progress lines, the problem lines or the flat labels, because the repo is public and so are its Actions logs (as `oxs_api_import.py --quiet`).
+- **Checked before the PR:** the workflow parses (PyYAML, steps in order), `py_compile` passes, and a real dry run of `--quiet` against OXS (about 3.5 min, the copied `.env` deleted after) printed counts only: 188 active, 21 disabled, 4,413 apartments.
+- **The PR:** built in a worktree from origin/main (`feat/buildings-sync-twice-daily`), so the shared checkout was not touched. `checks` and both Vercel previews passed. Squash-merged 11:04:04 UTC, and the branch and worktree were removed. Main's two files were then taken onto feature/chatbot unchanged.
+- **The first scheduled run with it:** 15:00 Israel time today.
+
 ### LIVE 10:51:44 UTC: the buildings sync, on the owner's go (the owner: "go ahead with the sync")
 - **Checked first (read only):**
   - The upsert deletes nothing; it adds or updates by OXS id.
