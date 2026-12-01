@@ -11,6 +11,15 @@ conversation that produced it.
 
 ## 2026-12-01
 
+### The watch's first real "tenant waiting" email, #128 (the owner: "what is this", with the email of 12:20:51 Israel time), read only, 10:40 UTC
+- **What happened in #128 (UTC):**
+  - 09:39:20: אור רטבי (Homies staff) answered Yakir with their own reply asking for his details, and at 09:39:21 the chat was assigned to them, which keeps the bot out.
+  - 09:53, 09:58 and 10:03:57: Yakir sent the details (his email with the building and flat, a phone, the handover date 30/11/26). Nobody answered.
+  - 10:19:40: "Homies — Chatwoot handback" (run 223734, `Quiet for 15 minutes?`) unassigned it, 15 minutes after his last message. That is the rule for a chat a person took and left, and the activity line names "Assaf Clix", the admin token's user, not a person.
+  - 10:20:51: the bot health watch saw an open chat with no assignee and the tenant's message 17 minutes old, and emailed "1 tenant waiting".
+- **The bot will not answer it by itself.** It runs on a new message only, and Yakir's came in while a person held the chat. So the email is right that he is unanswered, and it takes a person (אור רטבי, who asked for the details) to reply. The watch sends "all clear" once the chat is answered, taken or closed, and a reminder every 3 hours until then.
+- Nothing changed.
+
 ### Homies' feedback on chat #128: tenants of האלוף נחמיה תמרי 2 and 4 get asked for their details, in the SANDBOX only (the owner: "this is the feedback dont push anything live after editing it"), 09:55-10:20 UTC
 - **The feedback** (Homies, forwarded by the owner with a screenshot of #128): "הבוט לא מסונכרן עם מערכת האוקס לגבי בניינים חדשים שנכנסו לניהולנו - האלוף נחמיה תמרי 2+4". Every tenant there should be answered like their own reply. The parking and the building's app go through Homies. The tenant sends the full names, a phone, an email and the flat's handover date, so they can update his details in the system, send him the building's app link and register him for the parking.
 - **#128, read from the live runs (06:36-06:50 UTC):** the tenant is on file from OXS (building 4, flat 8, in `residents`). He asked about the parking in the app and how to pay.
