@@ -18,6 +18,10 @@ conversation that produced it.
 - With both, the bot could add the tenant itself, using the flat's id from our `apartments` table and asking whether he rents or owns. The next residents import would then recognise his number.
 - The building's app and the parking stay with staff: neither is in OXS.
 - CONTEXT, under the standing-order notes on the tenants module.
+- **"but do we have the key to do so?": no, checked against OXS.**
+  - `.env` holds only `OXS_KEY_GENERAL`, `OXS_KEY_DEBTS` and `OXS_KEY_REQUESTS`.
+  - One GET of `/apartments/:id/payers` per key, on בר כוכבא 23 flat 1 (read only, no payer printed), returned 403 "This API key is not scoped to this module" for all three.
+  - The spec binds every key to exactly one module, so it takes a new tenants key with full access, made by Homies' OXS admin under Company Settings → מפתחות API.
 
 ### The sandbox test of the new buildings' line, $0.17 (the owner: "run the sandbox test for the new buildings"), 11:12-11:16 UTC
 - **How:** the sandbox as rebuilt at about 10:15 UTC (intake + new buildings, round 61). Claude played the unknown number turn by turn (`sandbox_drive.turn` from a scratchpad script), replaying #128 with Yakir's own first line, in sandbox conversation 124. `sandbox_drive.py --run` was not used: its fresh-memory push rebuilds with `--section6`, which would drop the candidates. Transcript: `local/sandbox/runs/2026-12-01-newbuildings.md`.

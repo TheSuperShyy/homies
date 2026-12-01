@@ -18,7 +18,7 @@ appended to.
 >     - "How do I pay" opened the payment ticket on building 4 (found since the sync) and kept the details pending.
 >     - The details went in one note (move, management), and the reply was "רשמתי". It waits on the owner's approval.
 >     - Seen, from the live payment path: the payment ticket opens with no yes, and "עדכנתי את צוות הגבייה שלנו".
->   - **Adding the tenant in OXS itself:** not possible today. OXS's `POST /apartments/:id/payers` exists, but it needs a tenants key with full access (we have none) and Yariv's go. See CONTEXT, the tenants module.
+>   - **Adding the tenant in OXS itself:** not possible today. OXS's `POST /apartments/:id/payers` exists, but it needs a tenants key with full access and Yariv's go. Checked 1 Dec: all three of our keys get 403 on the tenants module, even to read. See CONTEXT, the tenants module.
 >   - Sandbox copies no longer carry live's error workflow, so a sandbox failure does not email the owner.
 > - **The cause it does not fix: SYNCED, LIVE 1 Dec 10:51:44 UTC on the owner's go.** `buildings` is refreshed only by `python scripts/oxs_buildings_sync.py --apply`, by hand (CONTEXT, 1 Dec).
 >   - The run added the 10 missing buildings and reactivated חרוזים 2; nothing was removed. Ours now match OXS: 188 active, 209 in all, 4,510 apartments.
