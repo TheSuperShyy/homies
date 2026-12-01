@@ -11,6 +11,21 @@ conversation that produced it.
 
 ## 2026-12-01
 
+### LIVE 10:51:44 UTC: the buildings sync, on the owner's go (the owner: "go ahead with the sync")
+- **Checked first (read only):**
+  - The upsert deletes nothing; it adds or updates by OXS id.
+  - Against our rows: 10 buildings new, and חרוזים 2 inactive in ours but active in OXS again. No other building changes. Apartments: ours 4,252, OXS 4,413.
+  - No other walker was on the general key, and the CI sweep is at 15:00 Israel time.
+- **Ran** `python scripts/oxs_buildings_sync.py --apply`, 10:48-10:51:44 UTC.
+  - Checks: 188 active, 21 disabled carried, street+number unique.
+  - Upserted 209 buildings and 4,413 apartments.
+- **Read back:**
+  - OXS active 188 = ours active 188, nothing missing, no field differs. Both נחמיה תמרי buildings are active.
+  - Apartments 4,510: 258 added. 97 rows OXS no longer lists stay, as the sync never deletes.
+- **The matcher sees them:** `verify_address` through `debt-tools-sandbox` (same tables, writes guarded), 10:52 UTC. האלוף נחמיה תמרי 4 flat 8, נחמיה תמרי 2, חרוזים 2 and רמברנדט 20 are all found with their flats. Live's building cache is 5 minutes, so live tools have them from about 10:57 UTC.
+- **Still manual:** a building added to OXS later is missed until the next `--apply`. The twice-daily job does not run this script.
+- **Not touched:** the new-buildings line for the bot, still in the sandbox and waiting on the owner.
+
 ### The watch's first real "tenant waiting" email, #128 (the owner: "what is this", with the email of 12:20:51 Israel time), read only, 10:40 UTC
 - **What happened in #128 (UTC):**
   - 09:39:20: אור רטבי (Homies staff) answered Yakir with their own reply asking for his details, and at 09:39:21 the chat was assigned to them, which keeps the bot out.

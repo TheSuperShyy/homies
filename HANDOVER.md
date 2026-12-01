@@ -15,9 +15,10 @@ appended to.
 >   - The wording that survives live's guards is checked: "אדאג לעדכן ... לשלוח לך ... ולעדכן אותך" passes, "אעדכן אותך" is cut, and "כדי שאוכל" is sent back.
 >   - No model has run it yet (price first). The sandbox chat page is off.
 >   - Sandbox copies no longer carry live's error workflow, so a sandbox failure does not email the owner.
-> - **The cause it does not fix, also waiting on the owner's go:** `buildings` is refreshed only by `python scripts/oxs_buildings_sync.py --apply`, by hand (CONTEXT, 1 Dec).
->   - 11 buildings are in OXS and missing from ours (2 and 4 among them); none would be deactivated. Until the sync, every tool answers "not ours" for them, so a tenant there gets no ticket and no payment link.
->   - After the sync, it belongs in `oxs-sync.yml` (a PR), so the next new building is not missed.
+> - **The cause it does not fix: SYNCED, LIVE 1 Dec 10:51:44 UTC on the owner's go.** `buildings` is refreshed only by `python scripts/oxs_buildings_sync.py --apply`, by hand (CONTEXT, 1 Dec).
+>   - The run added the 10 missing buildings and reactivated חרוזים 2; nothing was removed. Ours now match OXS: 188 active, 209 in all, 4,510 apartments.
+>   - `verify_address` finds האלוף נחמיה תמרי 4 flat 8 (10:52 UTC). Live tools have it from about 10:57 UTC (5-minute cache).
+>   - **Still manual:** the next building added to OXS is missed until someone runs it again. It is not in `oxs-sync.yml`.
 > - **The live step, after approval:**
 >   1. `n8n_whatsapp_newbuildings.py --doc`.
 >   2. `MEMORY_EPOCH` up one, with the new fingerprints, in `n8n_whatsapp.py`.

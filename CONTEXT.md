@@ -1439,8 +1439,10 @@ by hand, refreshes `buildings` and `apartments`. The twice-daily `oxs-sync.yml`
 imports residents and tickets only. So a building that is new in OXS has its
 tenants in `residents` while every address tool answers that it is not ours
 (`number_not_on_street`). On 1 Dec, 11 were missing, האלוף נחמיה תמרי 2 and 4
-among them (in OXS since 23 Nov; chat #128). A run adds and deactivates
-buildings and touches live answers, so it waits on the owner's go.
+among them (in OXS since 23 Nov; chat #128). They were synced on the owner's go
+at 10:51 UTC. A run adds and deactivates buildings and touches live answers,
+so it waits on the owner's go. The upsert never deletes, so flats OXS drops
+stay in `apartments`.
 
 **Warm is not casual: the register is polite and professional, and slang is
 banned (27 Aug, owner).** The "sound human" work had put "מבאס" into the
