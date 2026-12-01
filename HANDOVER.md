@@ -13,12 +13,16 @@ appended to.
 > - **In the sandbox** (`scripts/n8n_whatsapp_newbuildings.py`, one line in the prompt's facts, +763 characters), beside the 29 Nov intake fix: `n8n_sandbox.py --apply --with n8n_whatsapp_intake,n8n_whatsapp_newbuildings --fresh-memory`, memory round 61.
 >   - The rules gate fails only on the pin (the prompt changed). All 1,719 past replies are unchanged.
 >   - The wording that survives live's guards is checked: "אדאג לעדכן ... לשלוח לך ... ולעדכן אותך" passes, "אעדכן אותך" is cut, and "כדי שאוכל" is sent back.
->   - No model has run it yet (price first). The sandbox chat page is off.
+>   - **Tested 1 Dec, 11:12-11:16 UTC, $0.17** (`local/sandbox/runs/2026-12-01-newbuildings.md`): #128 replayed as the unknown number.
+>     - The opening got Homies' ask in the bot's words: singular, all four details, what they are for, a question.
+>     - "How do I pay" opened the payment ticket on building 4 (found since the sync) and kept the details pending.
+>     - The details went in one note (move, management), and the reply was "רשמתי". It waits on the owner's approval.
+>     - Seen, from the live payment path: the payment ticket opens with no yes, and "עדכנתי את צוות הגבייה שלנו".
 >   - Sandbox copies no longer carry live's error workflow, so a sandbox failure does not email the owner.
 > - **The cause it does not fix: SYNCED, LIVE 1 Dec 10:51:44 UTC on the owner's go.** `buildings` is refreshed only by `python scripts/oxs_buildings_sync.py --apply`, by hand (CONTEXT, 1 Dec).
 >   - The run added the 10 missing buildings and reactivated חרוזים 2; nothing was removed. Ours now match OXS: 188 active, 209 in all, 4,510 apartments.
 >   - `verify_address` finds האלוף נחמיה תמרי 4 flat 8 (10:52 UTC). Live tools have it from about 10:57 UTC (5-minute cache).
->   - **Automatic since PR #39 (LIVE 1 Dec 11:04 UTC, main 8b4e64f; the owner: "make the sync run automatically twice a day"):** `oxs-sync.yml` runs `oxs_buildings_sync.py --quiet --apply` first, at 00:00 and 15:00 Israel, before the residents and the requests. It has its own timeout, the other two run whatever it does, and the gate names all three. `--quiet` keeps addresses out of the public Actions log. The first scheduled run with it is 15:00 Israel time on 1 Dec. A dry run by hand on main (run 46632861666) passed the `Buildings` step in CI (11:04:35-11:09:07 UTC).
+>   - **Automatic since PR #39 (LIVE 1 Dec 11:04 UTC, main 8b4e64f; the owner: "make the sync run automatically twice a day"):** `oxs-sync.yml` runs `oxs_buildings_sync.py --quiet --apply` first, at 00:00 and 15:00 Israel, before the residents and the requests. It has its own timeout, the other two run whatever it does, and the gate names all three. `--quiet` keeps addresses out of the public Actions log. The first scheduled run with it is 15:00 Israel time on 1 Dec. A dry run by hand on main (run 46632861666) went green end to end in CI (Buildings 11:04:35-11:09:07 UTC, then Residents, Maintenance requests and the gate).
 > - **The live step, after approval:**
 >   1. `n8n_whatsapp_newbuildings.py --doc`.
 >   2. `MEMORY_EPOCH` up one, with the new fingerprints, in `n8n_whatsapp.py`.

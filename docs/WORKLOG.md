@@ -11,6 +11,20 @@ conversation that produced it.
 
 ## 2026-12-01
 
+### The sandbox test of the new buildings' line, $0.17 (the owner: "run the sandbox test for the new buildings"), 11:12-11:16 UTC
+- **How:** the sandbox as rebuilt at about 10:15 UTC (intake + new buildings, round 61). Claude played the unknown number turn by turn (`sandbox_drive.turn` from a scratchpad script), replaying #128 with Yakir's own first line, in sandbox conversation 124. `sandbox_drive.py --run` was not used: its fresh-memory push rebuilds with `--section6`, which would drop the candidates. Transcript: `local/sandbox/runs/2026-12-01-newbuildings.md`.
+- **1, his opening line:** Homies' answer, in the bot's words.
+  - It welcomed him and asked once, in one message, for the full names (his and whoever lives with him), phone, email and handover date.
+  - It said what they are for: "כדי שאדאג לעדכן את הפרטים שלך במערכת שלנו, לשלוח לך קישור לאפליקציה של הבניין ולעדכן אותך כמשתמש בחניה". It ended on a question and called no tool.
+  - On live the same line got "העברתי את זה הלאה".
+- **2, "how do I pay":**
+  - get_payment_link answered `number_not_on_file`. open_request (payment) found נחמיה תמרי 4 flat 8, after the sync; live answered `number_not_on_street`. notify_team went to collections.
+  - The reply kept the details pending ("מחכה לפרטים ממך").
+  - Seen, from the live payment path and not this change: the ticket opened with no yes asked, and "עדכנתי את צוות הגבייה שלנו".
+- **3, the details** (made up, with "already registered in the app"): one notify_team, reason move, to management, carrying building, flat, both names, phone, email, handover date and the app line. The reply was "רשמתי אותם אצלנו במערכת", ending on a question.
+- **The CI dry run (run 46632861666) ended green:** Buildings, Residents, Maintenance requests and "Did all three land?" all success, 11:04-11:16 UTC.
+- **Next:** live on the owner's approval, through the steps in HANDOVER.
+
 ### LIVE 11:04:04 UTC (PR #39, main 8b4e64f): the buildings sync runs twice a day (the owner: "make the sync run automatically twice a day")
 - **`oxs-sync.yml`:**
   - A `Buildings` step comes first: `oxs_buildings_sync.py --quiet`, with `--apply` unless the dispatch's dry run is ticked, and a 10-minute timeout.
