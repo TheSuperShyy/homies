@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-01
 
+### The 12/01 report (in chat, `/reporter`, 23:45 Philippine time), 15:45 UTC
+- **Given:** 6 done bullets and 4 Will lines.
+  - **Done:** the 11 buildings brought in from OXS (the two new ones among them); the building list updating itself twice a day; the new buildings' answer built and tested in the test copy; the tenants key the bot would need to add tenants in OXS; the first real email alert checked; the teams video finished in Hebrew (it was a Will line in last night's report) and made in English.
+  - **Will:** the new buildings' answer live on approval; then the three still open from 11/30: the ticket questions tested in the test copy, then live; the card on the new account; the 10 tenants left unanswered in the outage.
+- **Left out:** the Gmail label steps (only the owner's own inbox), the sample message shown from the sandbox (part of the test), and the calendar filter (withdrawn).
+
 ### "so the bot cant add a new user in a building?" (the owner, after the sandbox chat), read only
 - **Today it cannot:** the details go to staff as a note (move, management), and staff enter the tenant in OXS.
 - **OXS's API can add one** (`OXS_External_API_v1 (7).pdf`, rev 1.11, the tenants module, new in 1.6): `POST /apartments/:apartmentId/payers` with firstName and mobilePhone required, lastName, email, payerType (1 renter, 2 owner, 3 contact person), notes and enteredOnDate. It refuses the same mobile twice on one flat (409).
