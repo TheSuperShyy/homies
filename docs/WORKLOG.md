@@ -20,6 +20,7 @@ conversation that produced it.
 - **Checked before the PR:** the workflow parses (PyYAML, steps in order), `py_compile` passes, and a real dry run of `--quiet` against OXS (about 3.5 min, the copied `.env` deleted after) printed counts only: 188 active, 21 disabled, 4,413 apartments.
 - **The PR:** built in a worktree from origin/main (`feat/buildings-sync-twice-daily`), so the shared checkout was not touched. `checks` and both Vercel previews passed. Squash-merged 11:04:04 UTC, and the branch and worktree were removed. Main's two files were then taken onto feature/chatbot unchanged.
 - **The first scheduled run with it:** 15:00 Israel time today.
+- **Checked in CI:** a dry run by hand on main (workflow_dispatch, `dry_run` true, run 46632861666, so nothing written). `Buildings` succeeded, 11:04:35-11:09:07 UTC. The residents and requests dry runs went on after it.
 
 ### LIVE 10:51:44 UTC: the buildings sync, on the owner's go (the owner: "go ahead with the sync")
 - **Checked first (read only):**
