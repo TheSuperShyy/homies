@@ -11,14 +11,25 @@ conversation that produced it.
 
 ## 2026-12-01
 
-### IN PROGRESS: the teams video in English (the owner: "create one in english"), started 09:35 UTC
-- **The same 14 segments and demo data as the Hebrew one,** with these differences:
-  - the dashboard in its own English (the account's locale is `en`);
-  - English captions with Chatwoot 4.16.2's English labels;
-  - English narration, written for it rather than translated word for word.
-- **The voice:** Ayala with `language: "en"`, to keep the series' one voice. Sonic-3.6, the Ronit guides' key first, never Homies'.
-- **How:** the same background agent, with a `--lang en` switch in `build_teams.py` and `voice_teams.py`. The Hebrew build is unchanged.
-- Out: `local/chatwoot-video/chatwoot-teams-guide-en.mp4`.
+### DONE: the teams video in English, 2:19 (the owner: "create one in english"), 10:15 UTC
+- **Out:**
+  - `local/chatwoot-video/chatwoot-teams-guide-en.mp4`: 2:19, 1920x1080 at 30 fps, 8.9 MB, with video and sound both exactly 139.4 s;
+  - `sheet-teams-guide-en.png`: 14 key frames.
+  - The Hebrew outputs are unchanged.
+- **The same 14 steps and demo data as the Hebrew one,** on Chatwoot's English screen, left to right:
+  - English captions and narration;
+  - the demo department is "Projects".
+  - The demo staff names, tenant messages and note stay in Hebrew.
+- **The account's locale is now `he` on the server** (read only; on 24 Nov it was `en`). So the English screen is forced inside the recorder's browser only, the mirror of what the Hebrew videos did. Nothing was written to the account.
+- **The voice:** Ayala with `language: "en"`, sonic-3.6, on the Ronit guides' key, 2,157 characters, nothing re-voiced.
+  - Whisper, in English: 11 of 14 lines come back word for word.
+  - The rest are sound-alikes ("a signed team") or "Chatwoot", which Whisper only knows when it is in its prompt.
+- **The narration uses Chatwoot 4.16.2's exact English labels:** "Update agents in team", "Allow auto assign", "Assigned Team".
+- **Nothing written to Chatwoot:**
+  - the pages made 21 write requests, and 0 reached the server: 10 were answered in the browser and 11 aborted;
+  - no sign-in;
+  - the WhatsApp number is blurred.
+- **Built by** `build_teams.py --lang en` and `voice_teams.py --lang en`. Without the switch, the Hebrew build reproduces exactly.
 
 ## 2026-11-30
 
