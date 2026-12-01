@@ -269,6 +269,10 @@ The user is the builder. The client is Homies.
   - **Rev 1.9 of the spec (read 15 Nov) still has no way to start one.** Standing orders appear only under `DELETE /apartments/:apartmentId/payers/:payerId` (tenants module, `full` key).
     - That call records that a payer left, and it cancels their credit-card and bank standing orders for the flat. The API cannot restore them.
     - We hold no tenants key. Never call that endpoint.
+  - **The same module can add a tenant (rev 1.11, read 1 Dec, the owner: "so the bot cant add a new user in a building?"):** `POST /apartments/:apartmentId/payers`, full key.
+    - It takes firstName and mobilePhone (required), lastName, email, payerType (required: 1 renter, 2 owner, 3 contact person), notes and enteredOnDate.
+    - The same mobile on the same flat is refused with 409, and nothing is created.
+    - The bot cannot do it today: we hold only the general, debts and requests keys, and tenants were never part of what Homies OK'd us to write to OXS (service calls only). It needs a tenants key with full access, made in OXS, and Yariv's go. Until then, a new tenant's details go to staff as a note (the new-buildings line, in the sandbox).
 - **On the phone (8 Nov, after the chatbot, the owner's order; live: debt-tools v149, the incoming agent `10ae859a`):**
   - **The incoming agent** has its own `request_standing_order` (`vapi_tools.py`, INTAKE_TOOLS), and the prompt says it is the whole answer: no payment ticket, no note. debt-tools' `standingOrderByCall` finds a tenant on file by the call's own number and asks nothing; otherwise the name, a number to reach them and the building, the way open_request asks (ticketGate, always on here).
   - **One open request per tenant on file, or per the call's own number.** A number typed on the call finds nothing: anyone can say anyone's number, and "already recorded" would tell them about someone else's request.

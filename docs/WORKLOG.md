@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-12-01
 
+### "so the bot cant add a new user in a building?" (the owner, after the sandbox chat), read only
+- **Today it cannot:** the details go to staff as a note (move, management), and staff enter the tenant in OXS.
+- **OXS's API can add one** (`OXS_External_API_v1 (7).pdf`, rev 1.11, the tenants module, new in 1.6): `POST /apartments/:apartmentId/payers` with firstName and mobilePhone required, lastName, email, payerType (1 renter, 2 owner, 3 contact person), notes and enteredOnDate. It refuses the same mobile twice on one flat (409).
+- **Missing:** a tenants key with full access (we hold general, debts and requests), and Yariv's go, since tenants were never part of what we write to OXS.
+- With both, the bot could add the tenant itself, using the flat's id from our `apartments` table and asking whether he rents or owns. The next residents import would then recognise his number.
+- The building's app and the parking stay with staff: neither is in OXS.
+- CONTEXT, under the standing-order notes on the tenants module.
+
 ### The sandbox test of the new buildings' line, $0.17 (the owner: "run the sandbox test for the new buildings"), 11:12-11:16 UTC
 - **How:** the sandbox as rebuilt at about 10:15 UTC (intake + new buildings, round 61). Claude played the unknown number turn by turn (`sandbox_drive.turn` from a scratchpad script), replaying #128 with Yakir's own first line, in sandbox conversation 124. `sandbox_drive.py --run` was not used: its fresh-memory push rebuilds with `--section6`, which would drop the candidates. Transcript: `local/sandbox/runs/2026-12-01-newbuildings.md`.
 - **1, his opening line:** Homies' answer, in the bot's words.
