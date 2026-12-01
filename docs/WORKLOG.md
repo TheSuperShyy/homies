@@ -11,6 +11,38 @@ conversation that produced it.
 
 ## 2026-12-01
 
+### Homies' feedback on chat #128: tenants of האלוף נחמיה תמרי 2 and 4 get asked for their details, in the SANDBOX only (the owner: "this is the feedback dont push anything live after editing it"), 09:55-10:20 UTC
+- **The feedback** (Homies, forwarded by the owner with a screenshot of #128): "הבוט לא מסונכרן עם מערכת האוקס לגבי בניינים חדשים שנכנסו לניהולנו - האלוף נחמיה תמרי 2+4". Every tenant there should be answered like their own reply. The parking and the building's app go through Homies. The tenant sends the full names, a phone, an email and the flat's handover date, so they can update his details in the system, send him the building's app link and register him for the parking.
+- **#128, read from the live runs (06:36-06:50 UTC):** the tenant is on file from OXS (building 4, flat 8, in `residents`). He asked about the parking in the app and how to pay.
+  - get_payment_link answered `apartment_unknown`.
+  - open_request answered `number_not_on_street` three times, with `numbers_we_manage` 1-3 and 13.
+  - Michael: "on this street we manage 1-3 and 13" and "the parking and the app are something I deal with less". Also three one-voice slips: "העברתי את זה הלאה", "העברתי לצוות שלנו", "הצוות יראה את זה". Seen; not part of this change.
+- **Cause 1, NOT fixed (live data, waits on the owner's go):** our `buildings` table is refreshed only by `oxs_buildings_sync.py --apply`, by hand. The twice-daily job (`oxs-sync.yml`) imports residents and tickets, not buildings.
+  - OXS has had 2 and 4 since 23 Nov (their ObjectId times), with 23 tenants each, all of them in `residents`.
+  - Dry run and a diff by id (read only): 11 buildings in OXS are missing from ours. They are 2 and 4, plus בני דן 52, גולומב 6 (רמת השרון), הדר יוסף 22, חרוזים 2, מוזיר יעקב 8, נווה שאנן 11, צייטלין 15, רחובות הנהר 8 and רמברנדט 20.
+  - None would be deactivated. OXS has 188 active buildings, ours 177; 4,413 apartments.
+- **Cause 2, the edit (sandbox only):** `scripts/n8n_whatsapp_newbuildings.py` adds one line to the prompt's list of facts, after the line on what is recorded and not finished in the chat (+763 characters).
+  - The two buildings joined in late November, and their parking and app go through us.
+  - A tenant there, in any matter except an emergency or gas, is asked once per conversation, in one message, for the full names (his and whoever lives with him), a phone, an email and the handover date.
+  - He is told what they are for. Any other matter is handled first, as for anyone.
+  - The details are recorded with the note tool, like any move-in, and he is told they are recorded.
+  - The live step needs `--owner-approved`, and the epoch is read from live.
+- **The words, run through live's Send and "Reply usable?" without a model** (8 sample replies):
+  - Homies' own way of saying it passes in the singular: "ואני אדאג לעדכן את הפרטים במערכת, לשלוח לך קישור לאפליקציה של הבניין ולעדכן אותך כמשתמש בחניה".
+  - "אעדכן אותך" is cut by Send's promise list, and "כדי שאוכל" is sent back by the clerk guard. So the line is worded toward the first.
+- **The gate:** `--dump`, then `check_whatsapp_rules.py --candidate F --replay`.
+  - The only fail is the pin: the prompt changed, and it is re-pinned at the live step.
+  - All 1,719 past replies go through Send unchanged, and phantom and deeds pass.
+- **The sandbox:** `n8n_sandbox.py --apply --with n8n_whatsapp_intake,n8n_whatsapp_newbuildings --fresh-memory` (round 61).
+  - `--with` now takes several modules, in order.
+  - The copies no longer carry live's error workflow: feature 25's alert would have emailed the owner on a sandbox failure.
+  - Read back: both edits in, key `-118-sbx61`, no error workflow.
+  - Live is untouched: the bot's `updatedAt` is still 30 Nov 09:35:39 UTC.
+- **Not done:**
+  - A model test, owed with its price first. The sandbox chat page has been off since 30 Nov ("remove all localhost").
+  - The sandbox function was not redeployed (a prompt-only change).
+  - The phone line's twin, owed only on the owner's word.
+
 ### DONE: the teams video in English, 2:19 (the owner: "create one in english"), 10:15 UTC
 - **Out:**
   - `local/chatwoot-video/chatwoot-teams-guide-en.mp4`: 2:19, 1920x1080 at 30 fps, 8.9 MB, with video and sound both exactly 139.4 s;

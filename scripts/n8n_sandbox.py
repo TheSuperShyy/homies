@@ -188,8 +188,11 @@ def sandbox_mail(n, cfg):
 
 def base_copy(wf, name):
     w = copy.deepcopy(wf)
-    return {"name": name, "nodes": w["nodes"], "connections": w["connections"],
-            "settings": dict(w.get("settings") or {})}
+    settings = dict(w.get("settings") or {})
+    # 1 Dec: since 30 Nov the live bot's error workflow is "Homies — Bot error alert" (feature 25), which emails
+    # the owner. A copy would carry it, and a failed sandbox test would read as the real bot down.
+    settings.pop("errorWorkflow", None)
+    return {"name": name, "nodes": w["nodes"], "connections": w["connections"], "settings": settings}
 
 
 NOTE = ("### SANDBOX copy (feature 19)\n"
@@ -312,7 +315,10 @@ def main():
     if "--with" in sys.argv:
         import importlib
         candidate = sys.argv[sys.argv.index("--with") + 1]
-        bot = importlib.import_module(candidate).sandbox(bot)
+        # 1 Dec: several candidates at once, applied in the order given (the intake fix, then the new buildings),
+        # each still a module whose sandbox(bot) makes the same edit its --apply makes on live.
+        for name in candidate.split(","):
+            bot = importlib.import_module(name.strip()).sandbox(bot)
     print("bot copy: %d nodes%s%s" % (len(bot["nodes"]), " (with section 6)" if "--section6" in sys.argv else "",
                                      " (with %s)" % candidate if candidate else ""))
     if apply:
