@@ -9,6 +9,17 @@ conversation that produced it.
 
 ---
 
+## 2026-12-01
+
+### IN PROGRESS: the teams video in English (the owner: "create one in english"), started 09:35 UTC
+- **The same 14 segments and demo data as the Hebrew one,** with these differences:
+  - the dashboard in its own English (the account's locale is `en`);
+  - English captions with Chatwoot 4.16.2's English labels;
+  - English narration, written for it rather than translated word for word.
+- **The voice:** Ayala with `language: "en"`, to keep the series' one voice. Sonic-3.6, the Ronit guides' key first, never Homies'.
+- **How:** the same background agent, with a `--lang en` switch in `build_teams.py` and `voice_teams.py`. The Hebrew build is unchanged.
+- Out: `local/chatwoot-video/chatwoot-teams-guide-en.mp4`.
+
 ## 2026-11-30
 
 ### Every localhost server stopped (the owner: "remove all localhost"), about 17:20 UTC
