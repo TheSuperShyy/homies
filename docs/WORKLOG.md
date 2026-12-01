@@ -11,6 +11,18 @@ conversation that produced it.
 
 ## 2026-12-01
 
+### "is the new building sync fix not live?" (the owner, after the 12/01 report), read only, 15:50 UTC
+- **It is live.** The manual sync of 10:51:44 UTC stands. Read again at 15:50 UTC: האלוף נחמיה תמרי 2 and 4 are active with 23 flats each, and ours has 188 active buildings.
+- **The twice-a-day job is live in main (PR #39), but has not run on schedule yet.**
+  - GitHub's scheduler started `oxs-sync.yml` 5 to 9 hours late on 27-29 Nov, and 12 to 14 hours late on the last two runs. 30 Nov's 13:00 UTC cron started at 03:29 UTC on 1 Dec, and its 22:00 UTC cron at 10:27 UTC, both before PR #39.
+  - Today's 13:00 UTC cron, the first with Buildings, had not started by 15:55 UTC.
+  - CONTEXT's note on GitHub's cron and HANDOVER now say so.
+- **Not live, by the owner's word:** the new buildings' line for the bot (sandbox only). The report's Will line had called it "the new buildings' answer", which read like the sync.
+- **The report reworded:**
+  - bullet 1 now opens "Put live the fix…";
+  - bullet 2 opens "Switched on a twice-a-day update…";
+  - the Will line reads "Will put live the WhatsApp assistant asking tenants of the two new buildings for their details, once it's approved."
+
 ### The 12/01 report (in chat, `/reporter`, 23:45 Philippine time), 15:45 UTC
 - **Given:** 6 done bullets and 4 Will lines.
   - **Done:** the 11 buildings brought in from OXS (the two new ones among them); the building list updating itself twice a day; the new buildings' answer built and tested in the test copy; the tenants key the bot would need to add tenants in OXS; the first real email alert checked; the teams video finished in Hebrew (it was a Will line in last night's report) and made in English.

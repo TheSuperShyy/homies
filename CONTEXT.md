@@ -1244,7 +1244,11 @@ minutes, worst 746. It asks for 96 and delivers 5. Do not read a `*/n` schedule
 in this repo as a frequency — it is a ceiling nobody enforces. Anything whose
 correctness depends on a real interval needs a real scheduler; anything that
 merely wants freshness must record when it actually ran, which is what
-`oxs_last_seen_at` is for.
+`oxs_last_seen_at` is for. The twice-a-day `oxs-sync.yml` shows it too
+(measured 1 Dec): from 27 to 29 Nov its runs started 5 to 9 hours after their
+cron, and on 30 Nov-1 Dec 12 to 14 hours after (30 Nov's 15:00 Israel run began
+at 05:30 Israel on 1 Dec). "00:00 and 15:00 Israel" is when the runs are asked
+for, not when they happen.
 
 **An upsert is not a safe way to update rows that already exist.** PostgREST's
 `on_conflict=...` with merge-duplicates reads like "UPDATE if present", and it
