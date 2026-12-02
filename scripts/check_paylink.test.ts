@@ -8,8 +8,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  DELIVERY_WAITS_MS, EMAIL_BODY, EMAIL_ON_ITS_WAY, ON_ITS_WAY, WINDOW_MS, claimOnce, emailMessage, freeTextAllowed,
-  pollUntil, stopwatch, windowOpen,
+  DELIVERY_WAITS_MS, EMAIL_BODY, EMAIL_ON_ITS_WAY, LINE_MODELS, ON_ITS_WAY, WINDOW_MS, claimOnce, cleanLine,
+  emailMessage, freeTextAllowed, pollUntil, stopwatch, windowOpen, writeLine,
 } from "../supabase/functions/debt-tools/paylink.ts";
 
 // 26 Nov, the owner's call to Ido: the link went as free text into a window shut for 14 days,
@@ -127,4 +127,83 @@ test("emailMessage: the address fills the template's one blank, which neither op
 test("EMAIL_ON_ITS_WAY never tells the tenant it already arrived", () => {
   assert.match(EMAIL_ON_ITS_WAY, /on its way/);
   assert.match(EMAIL_ON_ITS_WAY, /do not say it has already arrived/);
+});
+
+// 2 Dec, the owner: "change it to gemini 3.1 pro too and add a fallback of a cheaper model like gpt 6 terra".
+// The line above the link: Gemini 3.1 Pro first, GPT-6.1 Terra when it misses, the link alone when both do.
+// Until then it was gemini-2.5-flash, which OpenRouter no longer serves, so the link went alone every time.
+const GEMINI = "google/gemini-3.1-pro-preview";
+const TERRA = "openai/gpt-6.1-terra";
+
+type Answer = { ok?: boolean; status?: number; content?: unknown } | Error;
+
+function scripted(answers: Answer[]) {
+  const calls: Record<string, unknown>[] = [];
+  const fetchFn = async (_url: string, init: { body: string }) => {
+    calls.push(JSON.parse(init.body));
+    const a = answers[calls.length - 1];
+    if (a instanceof Error) throw a;
+    return {
+      ok: a.ok ?? true,
+      status: a.status ?? 200,
+      json: async () => ({ choices: [{ message: { content: a.content } }] }),
+    };
+  };
+  return { fetchFn, calls };
+}
+
+const timedOut = () => Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" });
+
+test("LINE_MODELS: Gemini 3.1 Pro writes the line, GPT-6.1 Terra takes over", () => {
+  assert.deepEqual(LINE_MODELS.map((m) => m.model), [GEMINI, TERRA]);
+  // Both think first, and OpenRouter counts the thinking against max_tokens: 2.5 Flash's 160 would come back empty.
+  for (const m of LINE_MODELS) assert.ok(Number(m.params.max_tokens) >= 1024, m.model);
+  // Terra takes no temperature on OpenRouter.
+  assert.equal(LINE_MODELS[1].params.temperature, undefined);
+  // A slow model delays the WhatsApp message (never the call), so both tries together stay within 10 s.
+  assert.ok(LINE_MODELS.reduce((t, m) => t + m.timeoutMs, 0) <= 10000);
+});
+
+test("writeLine: Gemini's line goes, and Terra is never asked", async () => {
+  const { fetchFn, calls } = scripted([{ content: "דני, זה הקישור לתשלום ועד הבית של דירה 4 בהרצל 12." }]);
+  const got = await writeLine(fetchFn, "key", "system", "user");
+  assert.equal(got.model, GEMINI);
+  assert.equal(got.text, "דני, זה הקישור לתשלום ועד הבית של דירה 4 בהרצל 12.");
+  assert.deepEqual(got.tried, [GEMINI + " ok"]);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].model, GEMINI);
+  assert.deepEqual(calls[0].reasoning, { effort: "low", exclude: true });
+});
+
+const misses: [string, Answer, RegExp][] = [
+  ["an HTTP error", { ok: false, status: 404 }, /http 404$/],
+  ["thinking that filled the cap (empty text)", { content: "" }, /empty$/],
+  ["a timeout", timedOut(), /timeout$/],
+  ["a network error", new Error("connection reset"), /error$/],
+];
+for (const [why, answer, how] of misses) {
+  test(`writeLine: after ${why} from Gemini, Terra writes the line`, async () => {
+    const { fetchFn, calls } = scripted([answer, { content: "הקישור לתשלום למטה." }]);
+    const got = await writeLine(fetchFn, "key", "system", "user");
+    assert.equal(got.model, TERRA);
+    assert.equal(got.text, "הקישור לתשלום למטה.");
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1].model, TERRA);
+    assert.match(got.tried[0], how);
+    assert.equal(got.tried[1], TERRA + " ok");
+  });
+}
+
+test("writeLine: neither answers, so the link goes alone", async () => {
+  const { fetchFn } = scripted([timedOut(), { ok: false, status: 503 }]);
+  const got = await writeLine(fetchFn, "key", "system", "user");
+  assert.equal(got.text, "");
+  assert.equal(got.model, "");
+  assert.deepEqual(got.tried, [GEMINI + " timeout", TERRA + " http 503"]);
+});
+
+test("cleanLine: no link, no markdown, at most 400 characters", () => {
+  assert.equal(cleanLine("**שלום** דני, הקישור https://pay.example/x למטה"), "שלום דני, הקישור  למטה");
+  assert.equal(cleanLine(undefined), "");
+  assert.equal(cleanLine("א".repeat(500)).length, 400);
 });

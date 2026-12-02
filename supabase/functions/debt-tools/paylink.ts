@@ -123,3 +123,77 @@ export function stopwatch(now: () => number = Date.now) {
     },
   };
 }
+
+// ---------------------------------------------------------------------------
+// The line above the link (2 Dec, the owner: "change it to gemini 3.1 pro too and add a fallback of
+// a cheaper model like gpt 6 terra").
+//
+// After a debt call, when the tenant's WhatsApp window is open, a model writes one or two sentences
+// above the payment link. Until 2 Dec that was google/gemini-2.5-flash, which OpenRouter no longer
+// serves (no endpoints on 2 Dec): the call failed, and the link went alone. Now the chat bot's own
+// model writes it, and GPT-6.1 Terra, the cheaper one ($1 / $5 per 1M tokens against $2 / $12),
+// takes over when Gemini errors, runs out of time or comes back empty.
+//
+// Both think before they answer, and OpenRouter counts the thinking against max_tokens, so the caps
+// leave room for it; a cap the thinking fills comes back empty and counts as a miss. The delivery
+// runs after the agent has been answered, so a slow model delays the WhatsApp message, never the
+// call. When neither answers in time, the link goes alone, as before.
+// ---------------------------------------------------------------------------
+
+export type LineModel = { model: string; timeoutMs: number; params: Record<string, unknown> };
+
+export const LINE_MODELS: LineModel[] = [
+  {
+    model: "google/gemini-3.1-pro-preview",
+    timeoutMs: 6000,
+    params: { temperature: 1.0, max_tokens: 2048, reasoning: { effort: "low", exclude: true } },
+  },
+  {
+    model: "openai/gpt-6.1-terra",
+    timeoutMs: 4000,
+    params: { max_tokens: 1024, reasoning: { effort: "low", exclude: true } },
+  },
+];
+
+/** A model's line made safe to send: no URL (code appends the link), no markdown, at most 400 characters. */
+export function cleanLine(text: unknown): string {
+  return String(text ?? "").replace(/https?:\/\/\S+/g, "").replace(/[*_`#]+/g, "").trim().slice(0, 400);
+}
+
+type FetchLike = (
+  url: string,
+  init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal },
+) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+
+/**
+ * The line from the first model that answers in time with text. `model` is the one that wrote it,
+ * empty when none did; `tried` says how each attempt ended, for the log. Never the text itself.
+ */
+export async function writeLine(
+  fetchFn: FetchLike, key: string, system: string, user: string, models: LineModel[] = LINE_MODELS,
+): Promise<{ text: string; model: string; tried: string[] }> {
+  const tried: string[] = [];
+  for (const m of models) {
+    try {
+      const res = await fetchFn("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: m.model, ...m.params,
+          messages: [{ role: "system", content: system }, { role: "user", content: user }],
+        }),
+        signal: AbortSignal.timeout(m.timeoutMs),
+      });
+      const j = (await res.json().catch(() => null)) as { choices?: { message?: { content?: unknown } }[] } | null;
+      const text = res.ok ? cleanLine(j?.choices?.[0]?.message?.content) : "";
+      if (text) {
+        tried.push(m.model + " ok");
+        return { text, model: m.model, tried };
+      }
+      tried.push(m.model + (res.ok ? " empty" : " http " + res.status));
+    } catch (e) {
+      tried.push(m.model + ((e as { name?: string })?.name === "TimeoutError" ? " timeout" : " error"));
+    }
+  }
+  return { text: "", model: "", tried };
+}

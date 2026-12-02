@@ -58,7 +58,7 @@ import {
 // Node can test it: scripts/check_paylink.test.ts.
 import {
   DELIVERY_WAITS_MS, EMAIL_ON_ITS_WAY, ON_ITS_WAY, claimOnce, emailMessage, freeTextAllowed, pollUntil,
-  stopwatch, windowOpen,
+  stopwatch, windowOpen, writeLine,
 } from "./paylink.ts";
 // Which agent answers a call on the 208 line (feature 18, 25 Oct). Pure, so
 // Node can test it: scripts/check_route.test.ts.
@@ -2077,6 +2077,8 @@ function monthsHe(periods: (string | null)[]): string[] {
  * fixed text anywhere: the model writes it each time, and if the model is slow
  * or away the message is the link alone rather than a stock sentence. URLs and
  * markdown are stripped from whatever comes back; the link is appended by code.
+ * 2 Dec: Gemini 3.1 Pro, then GPT-6.1 Terra when it misses (LINE_MODELS in
+ * paylink.ts); 2.5 Flash, used until then, is no longer served by OpenRouter.
  */
 async function whatsappLine(f: {
   first_name: string; building: string; unit: string; months: string[]; amount: number;
@@ -2091,25 +2093,11 @@ async function whatsappLine(f: {
     "ואת הסכום בשקלים כפי שנמסרו לך, ושהקישור שלמטה הוא שלהם. אין נוסח קבוע: במילים שלך.";
   const user = `שם פרטי: ${f.first_name}\nבניין: ${f.building}\nדירה: ${f.unit}\n` +
     `חודשים: ${f.months.join(", ")}\nסכום: ${f.amount} שקלים`;
-  try {
-    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash", temperature: 0.6, max_tokens: 160,
-        messages: [{ role: "system", content: system }, { role: "user", content: user }],
-      }),
-      // 10 Nov: 4 s, was 6. The tenant is on the line; a slow model means the
-      // link alone, which is what this already falls back to.
-      signal: AbortSignal.timeout(4000),
-    });
-    const j = await res.json().catch(() => null);
-    return String(j?.choices?.[0]?.message?.content ?? "")
-      .replace(/https?:\/\/\S+/g, "").replace(/[*_`#]+/g, "").trim().slice(0, 400);
-  } catch (e) {
-    console.warn("whatsapp line: model unavailable", String(e).slice(0, 80));
-    return "";
-  }
+  const got = await writeLine(fetch, key, system, user);
+  // Which model wrote it and how each try ended; never the text.
+  if (got.model) console.log("whatsapp line written by", got.model, "|", got.tried.join(" > "));
+  else console.warn("whatsapp line: no model answered, the link goes alone |", got.tried.join(" > "));
+  return got.text;
 }
 
 type Delivery = { sent: true; conversationId: number } | { sent: false; reason: string; conversationId?: number };
