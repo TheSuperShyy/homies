@@ -1,6 +1,6 @@
 # HANDOVER — Homies, everything you need to take over
 
-**Current as of 2026-11-30.** If you have just been told "read the handover",
+**Current as of 2026-12-02.** If you have just been told "read the handover",
 this file plus `CONTEXT.md` is the whole briefing. Read both, then start
 working. Go to `docs/WORKLOG.md` only when you need to know *why* something
 was decided — it is the chronology with full reasoning, newest first.
@@ -8,6 +8,8 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **2 Dec, LIVE (PR #40, main `ecfad30`, function v178): the line above a debt call's payment link is written by Gemini 3.1 Pro, with GPT-6.1 Terra as the cheaper fallback** (the owner: "change it to gemini 3.1 pro too and add a fallback of a cheaper model like gpt 6 terra"). It only runs when the tenant's 24-hour window is open; otherwise the template goes. The old `gemini-2.5-flash` is no longer served by OpenRouter, so the line had been missing (link alone). Proven by 8 tests with a stand-in for OpenRouter (no credits spent); the first real proof is a debt call to a tenant who wrote in the last 24 hours, where the function's log says `whatsapp line written by …`. `feature/chatbot` carries the three files; it still lacks main's calling-hours files from #37/#38 (dialer.ts, the dashboard's dialer rules and their tests).
+>
 > **1 Dec: HOMIES' FEEDBACK ON NEW BUILDINGS (#128) IS IN THE SANDBOX, NOT LIVE; IT WAITS ON THE OWNER** (the owner: "this is the feedback dont push anything live after editing it"; WORKLOG 1 Dec).
 > - **The ask:** tenants of האלוף נחמיה תמרי 2 and 4 (רמת גן) are answered the way Homies answered #128. The parking and the building's app go through us. The tenant sends the full names, a phone, an email and the flat's handover date, for his details in the system, the building's app link and the parking.
 > - **In the sandbox** (`scripts/n8n_whatsapp_newbuildings.py`, one line in the prompt's facts, +763 characters), beside the 29 Nov intake fix: `n8n_sandbox.py --apply --with n8n_whatsapp_intake,n8n_whatsapp_newbuildings --fresh-memory`, memory round 61.

@@ -65,6 +65,7 @@ The user is the builder. The client is Homies.
 - **What makes it fast** (`supabase/functions/debt-tools/paylink.ts`):
   - what does not depend on each other runs together;
   - nothing is worked out before it is known to be needed: the model's line only when the tenant's 24 hours are open;
+  - **the model's line (2 Dec, PR #40, v178; the owner: *"change it to gemini 3.1 pro too and add a fallback of a cheaper model like gpt 6 terra"*):** `google/gemini-3.1-pro-preview` first (6 s, reasoning `low`, 2048 tokens, since OpenRouter counts the thinking against `max_tokens`), then `openai/gpt-6.1-terra` on an error, a timeout or an empty answer (4 s). When neither answers, the link goes alone. `LINE_MODELS` and `writeLine` are in `paylink.ts`, and the log names the model that wrote it. Until then it was `google/gemini-2.5-flash`, which OpenRouter stopped serving (0 endpoints on 2 Dec), so the line had been failing silently. A model retired on OpenRouter fails like this, so its id is worth checking against `/api/v1/models/<id>/endpoints` (free) before blaming the code;
   - a wait is a few early looks that stop at the first yes, never one long sleep.
 - **Both agents' tools run next to the database:** the Tokyo pin, since 25 Oct on the incoming agent and 10 Nov on the debt agent.
 - **Prove it without a call.** `scripts/probe_paylink_call.py` posts the tool call a debt call makes, to the owner's own handset only. `--template` is the path a debt call takes. Free text has the model write a line, so it is a paid run and needs a go.

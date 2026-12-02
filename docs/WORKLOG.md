@@ -11,6 +11,25 @@ conversation that produced it.
 
 ## 2026-12-02
 
+### LIVE 08:19 UTC (PR #40, main `ecfad30`, function v178): the payment link's line, Gemini 3.1 Pro then GPT-6.1 Terra (the owner: "change it to gemini 3.1 pro too and add a fallback of a cheaper model like gpt 6 terra")
+- **What changed:** `whatsappLine()` writes the one or two sentences above a debt call's payment link, only while the tenant's 24-hour window is open.
+  - It now goes through `writeLine` and `LINE_MODELS` in `paylink.ts`.
+  - `google/gemini-3.1-pro-preview` goes first: 6 s, reasoning `low`, `max_tokens` 2048 (the thinking counts against it), temperature 1.0.
+  - Then `openai/gpt-6.1-terra` on an error, a timeout or an empty answer: 4 s, reasoning `low`, 1024 tokens, no temperature (it takes none).
+  - When neither answers, the link goes alone. It runs after the agent is answered, so it never delays the call.
+  - The log names which model wrote the line and how each try ended, never the text.
+- **Read first, free:**
+  - OpenRouter's public model list: "GPT-6 Terra" is `openai/gpt-6.1-terra` (there is no 6.0 Terra), at $1/$5 per 1M against Gemini 3.1 Pro's $2/$12. 5 providers are up.
+  - **`google/gemini-2.5-flash` has 0 endpoints,** so the old line had been failing quietly, and the link went alone.
+- **Tests:** 8 new ones in `scripts/check_paylink.test.ts`, with a stand-in for OpenRouter, so no OpenRouter credits were spent.
+  - They cover: Gemini answers; Gemini gives an HTTP error, empty text, a timeout or a network error, and Terra writes the line; both miss; the cleaning.
+  - CI `checks` passed on the PR and on main, and `deploy-function` succeeded.
+  - Live: v178 ACTIVE, and its bundle names both models. 2.5 Flash appears only in a comment.
+  - Locally on Windows, 3 older tests (the dashboard's gender texts, fixed lines and dialer variables) fail on `main` too; on CI's Linux they pass.
+- **feature/chatbot:** the three files were taken from main, so they are equal. main's calling-hours files from #37/#38 were left as they are (the other session's work).
+- **Not proven by a real line yet:** the first debt call to a tenant who wrote in the last 24 hours shows `whatsapp line written by …` in the function's log.
+- **Seen, not changed:** the line's prompt asks for "בלשון רבים" (plural). The owner's address rule says never plural, and on debt calls the name decides.
+
 ### Do we use Gemini 2.5 Flash? In one place only (the owner asked), read only
 - **The WhatsApp bot doesn't:** live and sandbox both run `google/gemini-3.1-pro-preview` through OpenRouter. It used 2.5 Flash from 8 Aug to 19 Oct. No other n8n workflow names a model.
 - **The debt calls' WhatsApp line does:** `whatsappLine()` in `supabase/functions/debt-tools/index.ts`.
