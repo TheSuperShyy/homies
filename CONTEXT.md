@@ -116,7 +116,13 @@ The user is the builder. The client is Homies.
     - **A photo counts as sent** when OXS's log has "קובץ צורף: <name>". That line stays after someone removes the file, so a photo a manager deleted is never sent again. Nothing is stored on our side.
     - **The count-and-link note** is written only for what could not go as a file: a WEBP (OXS takes JPG, PNG and PDF), a call already holding its 10 files, or a refusal.
     - Videos and voice notes cannot go.
-    - **Tickets from before 2 Dec:** their photos go when the ticket next changes, since the sync runs only on a change. No backfill was run.
+    - **Tickets from before 2 Dec: backfilled the same day** (the owner: "push the old tickets' photos to oxs too BUT MAKE SURE NOTHING BREAK"), with `scripts/oxs_photos_backfill.py`.
+      - It found 6 tickets with photos and an OXS call, open or closed: 12 photos on 5 calls, plus the test ticket, which the live sync had already done.
+      - Every photo is on its call, and each call's status is unchanged: 2 open, 2 closed and 1 open.
+      - Each file is byte-identical to our copy, checked by downloading it back.
+      - **One call already held a photo someone had attached by hand** (255-30956-26, "…_File.jpg", no log line of ours). The first run sent it again, so our copy was removed (one DELETE of our own file, after a byte check). The script now compares by SHA-256 against files that are not ours before sending.
+      - A rerun sends nothing.
+      - The live function has no such check. It sends within a minute, before anyone could attach a photo by hand, and every older ticket's photos are now on the log.
     - **Proven live** on the test ticket 255-1456-26 (OXS 255-30843-26):
       - a test image, sent with `store_media` and adopted by `add_request_detail`, was on the call 28 s later, with the log line and no count note;
       - a second image went alone, and the first was not sent again.

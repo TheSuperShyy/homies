@@ -11,6 +11,28 @@ conversation that produced it.
 
 ## 2026-12-02
 
+### BACKFILLED 10:24-10:31 UTC: older tickets' photos into their OXS calls (the owner: "push the old tickets' photos to oxs too BUT MAKE SURE NOTHING BREAK")
+- **`scripts/oxs_photos_backfill.py` (new)** follows the same rules as `oxsnotes.ts`: the name, the log line as the record, JPG and PNG only, 10 MB, 10 files a call.
+  - It is a dry run by default and reads our side only.
+  - It sends one OXS request a second at most, and leaves to the live sync any ticket with a photo from the last 15 minutes.
+  - It reads each call back after its photos (files, log lines, status), and stops at the first surprise.
+  - It prints references, task numbers and counts only.
+- **A fix before the first run:** the first wide query came back empty. The project answers at most 1,000 rows a request, and the query had stopped at the oldest tickets. It now asks only for tickets with photos (`request_media!inner`) and an OXS call, and exits if 1,000 come back.
+- **The dry run, open and closed:** 6 tickets.
+  - Our test ticket was left to the live sync, which had already sent its photos.
+  - The other 5 calls hold 12 photos, none on the call, with no WEBP and none past the limit.
+  - 255-1386-26 and 255-1388-26 are closed on our side while their OXS calls are open, so the live sync would never reach them.
+  - 255-1454-26 / OXS 255-30793-26 (closed) is the 28 Nov complaint's call.
+- **The run:**
+  - `--closed --apply --limit 1` first: 255-29428-26 went from 0 to 2 files, both log lines there, still open. Both files, downloaded back, are byte-identical to ours.
+  - Then the rest: 255-29568-26 0 to 2 (open), 255-30793-26 0 to 3 (closed, still closed), 255-30828-26 0 to 1 (closed), 255-30956-26 1 to 5 (open). Every file is byte-identical to our copy.
+- **One duplicate, removed:** 255-30956-26 already held "…_File.jpg", attached by hand (no log line of ours, likely from the dashboard link in the 28 Nov note), with the same bytes as our 4091-0.jpg.
+  - Our second copy ("…tenantphoto40910.jpg") was removed with one DELETE, after proving both were our photo's bytes. The call went from 5 to 4 files, the hand-added one kept, still open.
+  - Our log line stays, so the photo is never sent again.
+  - The script now reads the files that are not ours and skips a photo already there by SHA-256. A read-only check on that call shows it would skip 4091-0.jpg.
+- **The final dry run:** 12 of 12 on their calls, nothing to send.
+- **The live function is unchanged.** It sends within a minute, before anyone could attach by hand, and every older ticket's photos are now on the log.
+
 ### LIVE 10:17 UTC (PR #41, main `7340035`, debt-tools v179): the tenant's photos go into the OXS call as files (the owner: "go ahead and build the photo upload to oxs")
 - **Learned first, with one upload to the test call 255-30843-26 (בר כוכבא 23), 10:10 UTC:**
   - multipart with `buildingId` and `file`, on our requests key, answered status 1;

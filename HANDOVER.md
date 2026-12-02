@@ -56,7 +56,11 @@ appended to.
 >   - A photo is sent once: OXS's log line "קובץ צורף: <name>" is the record, so one a manager deletes stays deleted.
 >   - The count-and-link note is kept only for what OXS will not take: WEBP, a call past 10 files, a refusal.
 >   - **Proven** on the test ticket 255-1456-26 / OXS 255-30843-26: the first image was on the call in 28 s, a second went alone, and no count note was written.
->   - **Older tickets' photos** go when the ticket next changes. No backfill was run.
+>   - **Older tickets' photos: BACKFILLED 2 Dec 10:26-10:28 UTC** (the owner: "push the old tickets' photos to oxs too BUT MAKE SURE NOTHING BREAK"; `scripts/oxs_photos_backfill.py`).
+>     - 12 photos on 5 real calls, closed ones included. The 28 Nov complaint's call 255-30793-26 now has its 3.
+>     - It ran as a dry run first, then one call, then the rest. Every call was read back: the files are byte-identical to ours, and no status changed.
+>     - One photo had already been attached by hand on 255-30956-26. Our second copy was removed (our own file, after a byte check), and the script now checks bytes against files that are not ours.
+>     - A rerun sends nothing.
 >   - CONTEXT has the details under the notes on the ticket mirror.
 >
 > **29 Nov 13:00-13:05 UTC, live test (the owner's ask): a ticket with several concerns reaches OXS whole.** Three cleaning concerns in one message went into ticket 255-1456-26 and its OXS call 255-30843-26 together; a fourth, added after opening, reached the call as a treatment note within a minute. Sent to the live bot as the owner's test tenant on an invented conversation id, since WhatsApp cannot reply (131042); WORKLOG 29 Nov.
