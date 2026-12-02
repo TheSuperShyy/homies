@@ -38,33 +38,43 @@ conversation that produced it.
   - It is used only while the tenant's 24-hour window is open. Otherwise the approved template is the message, and if the model is slow, the link goes alone.
 - The phone agents run on Vapi (gpt-5.6-sol), not Gemini.
 
-### IN PROGRESS: an English video guide for management on the staff inbox (the owner: "i want you to create a english version on how to use the system as the management every keen thing they can do"), from 07:40 UTC
-- **Read as:** the English counterpart of the Hebrew admin videos, made fuller ("every key thing"). Chatwoot, the system management works in. Built as the English teams video was, by a background copy of this session.
-- **Out, when done:** `local/chatwoot-video/chatwoot-management-guide-en.mp4` and `sheet-management-guide-en.png`, built by new `build_manager.py` and `voice_manager.py`. The existing build scripts are imported, not edited.
-- **18 segments:**
-  - getting in: the invite, the password, the first sign-in;
-  - the screen and the All tab;
-  - Michael's hand-over note;
-  - a reply takes the chat;
-  - resolve, or back to Michael (None, or by itself after 15 quiet minutes);
-  - the escalations in office hours (10 minutes: the department again plus Management; 25: every team);
-  - tagging and moving to another department;
-  - the 24-hour template;
-  - a new contact;
-  - the phone line's hand-overs;
-  - a new employee (role, invite);
-  - both inboxes;
-  - the department's team;
-  - someone who left;
-  - reports;
-  - templates through us;
-  - plus the title and end cards.
-- **The same rules as the other videos:**
-  - nothing written to Chatwoot (guard proof 0) and no sign-in;
-  - demo people only, with the number blurred;
-  - the English screen forced inside the recorder's browser only;
-  - Ayala in English on the Ronit guides' key first, with no stand-in voice if the credits run out;
-  - every line checked by Whisper, a frame per line, and video and sound lengths equal.
+### DONE: the English video guide for management on the staff inbox, 4:21 (the owner: "i want you to create a english version on how to use the system as the management every keen thing they can do", then "open in file manager when ready"), 07:40-08:45 UTC
+- **Out:**
+  - `local/chatwoot-video/chatwoot-management-guide-en.mp4`: 4:21 (260.97 s), 1920x1080 at 30 fps, 16.7 MB;
+  - `sheet-management-guide-en.png`: 28 frames.
+  - Opened in File Explorer with the file selected, 08:45 UTC.
+- **Read as:** the English counterpart of the Hebrew admin videos, made fuller ("every key thing"), on Chatwoot.
+  - Built by a background copy of this session, with new `build_manager.py` and `voice_manager.py`; their headers give the run order.
+  - The other build scripts are imported, not edited; their file times are unchanged.
+- **28 segments:**
+  - **getting in:** the invite, shown in Hebrew with English glosses since every invite link carries `locale=he`; the password and its rules; the first sign-in;
+  - **the screen:** the two inboxes, and Mine / Unassigned / All;
+  - **daily work:**
+    - Michael's yellow hand-over note;
+    - a reply takes the chat;
+    - resolve;
+    - back to Michael (None, or by itself after 15 quiet minutes);
+  - **the escalations, in office hours:** 10 minutes brings the department again plus Management, urgent; 25 brings every team; after hours it waits for the 09:00 sweep;
+  - **tagging and moving:** a private note with @, and Assigned Team;
+  - **templates and contacts:** the 24-hour rule and `homies_message_he`; a new contact and the opener `homies_hello_he_v2`;
+  - **the phone line's hand-overs;**
+  - **staff:** a new employee and their role; both inboxes; the department's team (Collections and Service is two teams); moving someone; someone who left;
+  - **oversight:** reports; templates made through us;
+  - **cards:** title and end.
+- **Checked by the build:**
+  - Whisper hears every word of all 28 lines. The only differences are digits for numbers, "Homie's" and "it's".
+  - Every frame was read against its line.
+  - Video 260.967 s, sound 260.966 s.
+  - Guard: 34 non-GETs, 12 answered in the browser, 22 aborted, 0 reached the server. No sign-in.
+  - The number in "WhatsApp — Homies" is blurred.
+  - No step fell back to a result card.
+- **Checked by me after:**
+  - ffprobe: h264 1920x1080 at 30 fps with aac, lengths equal.
+  - The contact sheet.
+  - Frames at 0:48, 0:57 (All, 10 demo conversations), 1:47 (the escalation card with 0, 10 and 25 minutes), 1:54, 1:57 (the @ note), 3:20 and 3:28 (the inbox list and the blurred number).
+  - The password rules, the after-hours sweep and the opener, against `build_onboarding.RULES`, `n8n_handover.py` and HANDOVER (26 Nov).
+- **Voice:** Ayala, language en, sonic-3.6, on the Ronit guides' key: 3,476 characters for 24 clips, with no credit error. 4 clips (add, invite, left, end) were reused from the English teams video.
+- **Templates read live (GET, 2 Dec):** inbox 1 holds 8 APPROVED templates. The card lists the team's three (`homies_message_he`, `homies_hello_he_v2`, `homies_hi_he`) and Michael's own (`ticket_resolved_he`, `payment_link_he`, `receipt_email_he`).
 
 ## 2026-12-01
 
