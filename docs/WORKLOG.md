@@ -9,6 +9,36 @@ conversation that produced it.
 
 ---
 
+## 2026-12-02
+
+### IN PROGRESS: an English video guide for management on the staff inbox (the owner: "i want you to create a english version on how to use the system as the management every keen thing they can do"), from 07:40 UTC
+- **Read as:** the English counterpart of the Hebrew admin videos, made fuller ("every key thing"). Chatwoot, the system management works in. Built as the English teams video was, by a background copy of this session.
+- **Out, when done:** `local/chatwoot-video/chatwoot-management-guide-en.mp4` and `sheet-management-guide-en.png`, built by new `build_manager.py` and `voice_manager.py`. The existing build scripts are imported, not edited.
+- **18 segments:**
+  - getting in: the invite, the password, the first sign-in;
+  - the screen and the All tab;
+  - Michael's hand-over note;
+  - a reply takes the chat;
+  - resolve, or back to Michael (None, or by itself after 15 quiet minutes);
+  - the escalations in office hours (10 minutes: the department again plus Management; 25: every team);
+  - tagging and moving to another department;
+  - the 24-hour template;
+  - a new contact;
+  - the phone line's hand-overs;
+  - a new employee (role, invite);
+  - both inboxes;
+  - the department's team;
+  - someone who left;
+  - reports;
+  - templates through us;
+  - plus the title and end cards.
+- **The same rules as the other videos:**
+  - nothing written to Chatwoot (guard proof 0) and no sign-in;
+  - demo people only, with the number blurred;
+  - the English screen forced inside the recorder's browser only;
+  - Ayala in English on the Ronit guides' key first, with no stand-in voice if the credits run out;
+  - every line checked by Whisper, a frame per line, and video and sound lengths equal.
+
 ## 2026-12-01
 
 ### "is the new building sync fix not live?" (the owner, after the 12/01 report), read only, 15:50 UTC
