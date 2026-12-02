@@ -3,7 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  callTexts, descriptionParts, detailNote, missingParts, OXS_ID, photosNote, photosNoted, ticketLink,
+  callTexts, descriptionParts, detailNote, missingParts, OXS_FILES_PER_CALL, OXS_ID, photoFileName, photoSent,
+  photosNote, photosNoted, photosSent, photosToSend, ticketLink,
 } from "../supabase/functions/debt-tools/oxsnotes.ts";
 
 // The shape of the 27 Nov case (made-up words and people): the call went into
@@ -76,4 +77,57 @@ test("OXS_ID: OXS's _id only, never the emergency stub's marker", () => {
   assert.ok(!OXS_ID.test("partial:emergency_transfer"));
   assert.ok(!OXS_ID.test("255-30793-26"));
   assert.ok(!OXS_ID.test(""));
+});
+
+// 2 Dec, API rev 1.12: the photos go into the call as files. The log line is
+// the one OXS wrote on the test call 255-30843-26 for a file we sent, and the
+// attachment's name is the one it gave (made-up message ids below).
+const P = (path: string, mime = "image/jpeg", file_size = 120_000) => ({ storage_path: path, mime, file_size });
+const P1 = P("972500000000/48213-0.jpg");
+const P2 = P("972500000000/48213-1.png", "image/png");
+const W1 = P("972500000000/48214-0.webp", "image/webp");
+const sentLog = (name: string) => ({ createdAt: "2026-12-02T10:10:54.211Z", text: "קובץ צורף: " + name,
+                                     createdByApiKeyId: "6a71b797dbf3441416750bc7", isUpdateMessage: false });
+const onCall = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `255-30843-26_a1b2c3d${i}x.jpg`, kind: "image", description: null }));
+
+test("photoFileName: the file's own name, with no phone number from the path", () => {
+  assert.equal(photoFileName("972500000000/48213-0.jpg"), "tenant-photo-48213-0.jpg");
+  assert.equal(photoFileName("972500000000/uchat-77-2.png"), "tenant-photo-uchat-77-2.png");
+  assert.ok(!photoFileName("972500000000/48213-0.jpg").includes("972500000000"));
+});
+
+test("photoSent: read from OXS's log line, in either log shape; a near name is not ours", () => {
+  const call = { ...CALL, treatment: { log: [sentLog("tenant-photo-48213-0.jpg")] } };
+  assert.ok(photoSent(call, "tenant-photo-48213-0.jpg"));
+  assert.ok(!photoSent(call, "tenant-photo-48213-1.png"));
+  assert.ok(!photoSent(call, "tenant-photo-8213-0.jpg"));
+  assert.ok(photoSent({ ...CALL, treatmentLog: ["קובץ צורף: tenant-photo-48213-0.jpg"] }, "tenant-photo-48213-0.jpg"));
+  assert.ok(!photoSent(call, ""));
+});
+
+test("photoSent: a file someone removed later still counts as sent, so it is never sent again", () => {
+  const call = { ...CALL, attachments: [], treatment: { log: [{ text: "קובץ הוסר: 255-30843-26_fb022aa2tenantphoto482130.jpg" }, sentLog("tenant-photo-48213-0.jpg")] } };
+  assert.ok(photoSent(call, "tenant-photo-48213-0.jpg"));
+  assert.deepEqual(photosToSend([P1], call), []);
+});
+
+test("photosToSend: the ones not sent yet, oldest first; a WEBP stays ours", () => {
+  assert.deepEqual(photosToSend([P1, W1, P2], { ...CALL, attachments: [] }), [P1, P2]);
+  const half = { ...CALL, attachments: onCall(1), treatment: { log: [sentLog(photoFileName(P1.storage_path))] } };
+  assert.deepEqual(photosToSend([P1, W1, P2], half), [P2]);
+  assert.equal(photosSent([P1, W1, P2], half), 1);
+});
+
+test("photosToSend: never past OXS's 10 files a call, counting files a manager added", () => {
+  assert.equal(OXS_FILES_PER_CALL, 10);
+  const many = Array.from({ length: 6 }, (_, i) => P(`972500000000/5000${i}-0.jpg`));
+  assert.equal(photosToSend(many, { ...CALL, attachments: onCall(7) }).length, 3);
+  assert.deepEqual(photosToSend(many, { ...CALL, attachments: onCall(7) }), many.slice(0, 3));
+  assert.deepEqual(photosToSend(many, { ...CALL, attachments: onCall(10) }), []);
+  assert.equal(photosToSend(many, CALL).length, 6);     // a call read without `attachments`: room for all
+});
+
+test("photosToSend: a file over OXS's 10 MB stays ours", () => {
+  assert.deepEqual(photosToSend([P("9/1-0.jpg", "image/jpeg", 11 * 1024 * 1024)], CALL), []);
+  assert.deepEqual(photosToSend([P("9/1-0.jpg", "image/jpeg", 0)], CALL).length, 1);
 });
