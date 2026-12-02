@@ -11,6 +11,16 @@ conversation that produced it.
 
 ## 2026-12-02
 
+### Yonatan's "My inbox + conversations are all at 0" (the owner: "check this out for yonatan", with Or's reply that she closed everything open), read only, 12:55 UTC
+- **His account is set up right:** agent #25, role agent, invite confirmed. He is a member of both inboxes (WhatsApp #1, Voice #2) and of the teams collections and service, which is his department, Collections and Service.
+- **The 0 was true when he looked.** Or resolved every open conversation, most at about 10:33 UTC, with more at 12:27 and 12:37.
+- **Since then:** one open conversation, #133 (WhatsApp, service, already held by a person). It shows in his הכל tab, and in שלי only if it is his.
+- **Two old "pending" conversations sit outside the open filter.** Neither is a tenant waiting now.
+  - #72 is a Voice hand-over to service from 14 Sep, the testing period. Yonatan himself marked it pending on 25 Nov ("השיחה סומנה כממתינה על ידי יונתן ניוברג").
+  - #87 is a WhatsApp conversation from 25 Sep.
+- **Voice hand-overs are not created pending:** `n8n_voice_note.py` opens them with `status: 'open'`, and neither inbox has an agent bot. All 8 other Voice conversations are resolved.
+- Nothing changed.
+
 ### IN PROGRESS: a Hebrew video for agents, on tagging, navigating and their own settings (the owner: "create a video in hebrew for agents how to tag how to navigate and change settings"), from 12:45 UTC
 - **Who builds it:** the same background copy that built the management videos.
 - **Out, when done:** `local/chatwoot-video/chatwoot-agents-guide-he.mp4` and `sheet-agents-guide-he.png`.
