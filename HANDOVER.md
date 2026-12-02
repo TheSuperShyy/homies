@@ -10,6 +10,11 @@ appended to.
 
 > **2 Dec, LIVE (PR #40, main `ecfad30`, function v178): the line above a debt call's payment link is written by Gemini 3.1 Pro, with GPT-6.1 Terra as the cheaper fallback** (the owner: "change it to gemini 3.1 pro too and add a fallback of a cheaper model like gpt 6 terra"). It only runs when the tenant's 24-hour window is open; otherwise the template goes. The old `gemini-2.5-flash` is no longer served by OpenRouter, so the line had been missing (link alone). Proven by 8 tests with a stand-in for OpenRouter (no credits spent); the first real proof is a debt call to a tenant who wrote in the last 24 hours, where the function's log says `whatsapp line written by …`. `feature/chatbot` carries the three files; it still lacks main's calling-hours files from #37/#38 (dialer.ts, the dashboard's dialer rules and their tests).
 >
+> **2 Dec: a Hebrew video for agents is done** (the owner: "how to tag how to navigate and change settings"; WORKLOG 2 Dec).
+> - **The file:** `local/chatwoot-video/chatwoot-agents-guide-he.mp4`, 3:28, 18 segments: navigating, what Michael's labels mean (filter only, never add or remove), tagging a colleague or a whole department with @, צוות משוייך, and the agent's own settings.
+> - **Built by** `build_agents.py` and `voice_agents.py`.
+> - **What is not shown:** no token, MFA or sessions section; nothing written to Chatwoot.
+>
 > **2 Dec: the video guide for management is done, in English and in Hebrew** (the owner: "every keen thing they can do", then "create one in hebrew too"; WORKLOG 2 Dec).
 > - **The files:**
 >   - `local/chatwoot-video/chatwoot-management-guide-en.mp4`, 4:21;

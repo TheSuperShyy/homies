@@ -30,17 +30,34 @@ conversation that produced it.
 - **Voice hand-overs are not created pending:** `n8n_voice_note.py` opens them with `status: 'open'`, and neither inbox has an agent bot. All 8 other Voice conversations are resolved.
 - Nothing changed.
 
-### IN PROGRESS: a Hebrew video for agents, on tagging, navigating and their own settings (the owner: "create a video in hebrew for agents how to tag how to navigate and change settings"), from 12:45 UTC
-- **Who builds it:** the same background copy that built the management videos.
-- **Out, when done:** `local/chatwoot-video/chatwoot-agents-guide-he.mp4` and `sheet-agents-guide-he.png`.
-- **Navigate:**
-  - the sidebar (my inbox and its counter, mentions, my department's view, the two inboxes, labels);
-  - the tabs, the status filter, sort and search;
-  - a conversation and its side panel;
-  - what Michael's labels mean, read only. Adding or removing labels is not taught, since the bot and the escalations read them.
-- **Tag:** a colleague with @ in a private note; a department with @ only if 4.16.2's picker offers teams; צוות משוייך to hand over.
-- **Settings:** only what 4.16.2 gives an agent: name and photo, password, notifications, availability. No access token is ever on screen, and every save is answered in the browser.
-- **The same rules and checks as the other videos:** guard 0, no sign-in, demo people, Ayala in Hebrew, Whisper, a frame per line, lengths equal, earlier videos unchanged.
+### DONE: the Hebrew video for agents, 3:28 (the owner: "create a video in hebrew for agents how to tag how to navigate and change settings"), 12:45-13:39 UTC
+- **Out:**
+  - `local/chatwoot-video/chatwoot-agents-guide-he.mp4`: 3:28 (207.97 s), 1920x1080 at 30 fps, 10.4 MB;
+  - `sheet-agents-guide-he.png`: 18 frames.
+  - New `build_agents.py` and `voice_agents.py`.
+  - Opened in File Explorer, 13:39 UTC.
+- **18 segments**, shown as the demo agent שירן of service:
+  - **navigate:** the sidebar (my inbox and its counter, mentions, "ללא השגחה", my team, the two inboxes, labels); the tabs; sort and the open/closed filter; search; an alert opening a conversation; reading Michael's yellow note; the side panel;
+  - **what Michael's labels mean,** and that they are never added or removed, only filtered by;
+  - **tag:** a colleague with @ in a private note; a whole department with @ (4.16.2's picker offers teams, and the note carries `mention://team/…`); צוות משוייך to hand over;
+  - **settings:** availability (online, busy, offline, auto-offline); profile (full name, display name, photo, font size, preferred language); password; audio alerts and notification preferences.
+- **Left out on purpose:**
+  - the message signature, which would add the same text to every WhatsApp reply a tenant gets;
+  - the access token, MFA and active sessions, which are hidden;
+  - the staff guide's old departments line, which sent "asking for a manager" to management, as the routing no longer does.
+- **Voice:** Ayala in Hebrew on the Ronit guides' key.
+  - 7 lines are the staff guide's approved clips, reused word for word.
+  - 11 lines are new: 1,507 characters, plus 508 for two dropped takes. One take said "after avers", so the line says "והאחרונה" and the table shows the label.
+- **Checked by the build:**
+  - Whisper: 10 lines word for word. The rest differ by sound-alikes and spellings already in the earlier guides.
+  - Every frame of the sheet matches its line.
+  - Video 207.967 s, sound 207.966 s.
+  - Guard: 25 non-GETs, 8 answered in the browser, 17 aborted, 0 reached the server. No sign-in.
+  - **The token:** the page gets a made-up profile whose token is "demo", and its sections stay hidden. Each of the 939 app frames was checked for the real token (with the full HTML every 25th frame), and none had it.
+  - **The earlier videos:** the first 9 segments of the management video were rebuilt in both languages, and their timelines match the delivered ones exactly.
+- **Checked by me after:** ffprobe; the contact sheet; the settings frames at 3:04, 3:13 and 3:22. Profile, interface, password and notifications show no token, MFA or session section, only demo people.
+
+### BACKFILLED 10:24-10:31 UTC: older tickets' photos into their OXS calls (the owner: "push the old tickets' photos to oxs too BUT MAKE SURE NOTHING BREAK")
 
 ### BACKFILLED 10:24-10:31 UTC: older tickets' photos into their OXS calls (the owner: "push the old tickets' photos to oxs too BUT MAKE SURE NOTHING BREAK")
 - **`scripts/oxs_photos_backfill.py` (new)** follows the same rules as `oxsnotes.ts`: the name, the log line as the record, JPG and PNG only, 10 MB, 10 files a call.
