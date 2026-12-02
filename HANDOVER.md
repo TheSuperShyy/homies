@@ -15,6 +15,8 @@ appended to.
 > - **Built by** `build_agents.py` and `voice_agents.py`.
 > - **What is not shown:** no token, MFA or sessions section; nothing written to Chatwoot.
 >
+> **2 Dec, read only: the Test-Clix agent (#27) is in the service team but in neither inbox, so it sees no conversations** (WORKLOG 2 Dec, 12:29 UTC). Being on a team gives no access; only inbox membership does. Adding it as a collaborator on WhatsApp #1 and Voice #2 waits on the owner's go.
+>
 > **2 Dec: the video guide for management is done, in English and in Hebrew** (the owner: "every keen thing they can do", then "create one in hebrew too"; WORKLOG 2 Dec).
 > - **The files:**
 >   - `local/chatwoot-video/chatwoot-management-guide-en.mp4`, 4:21;

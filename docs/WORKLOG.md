@@ -11,6 +11,27 @@ conversation that produced it.
 
 ## 2026-12-02
 
+### The 12/02 report (in chat, `/reporter`, 23:40 Philippine time), 15:40 UTC
+- **Given:** 8 done bullets and 4 Will lines.
+  - **Done:**
+    - the tenant's photos going into the OXS call, live;
+    - the three older client tickets' photos backfilled;
+    - the message above the payment link after a debt call, fixed, with a backup AI;
+    - the management video guide in English and Hebrew;
+    - the Hebrew video for agents;
+    - Yonatan's empty inbox checked;
+    - Test-Clix found outside both inboxes;
+    - Ido's tries reset.
+  - **Will:** the four still open from 12/01:
+    - the new buildings' line live on approval;
+    - the ticket questions in the test copy, then live;
+    - the card on the new account;
+    - the 10 tenants left unanswered in the outage.
+- **Left out:**
+  - the OXS rev 1.12 reading and the 2.5 Flash question, each folded into its bullet;
+  - "do we have a hebrew version" (answered yes).
+  - The two old test tickets are not counted in the backfill bullet.
+
 ### Ido's tries reset (the owner: "can you reset ido tries", with the dialer's "Nobody was added: already had 4 tries (1)"), 13:05 UTC
 - **The count:** the dialer refuses a number once every unpaid charge on it has `attempts` 4 (`dialer-board.ts` MAX_TRIES, `043_dialer.sql`).
 - **Ido is עידו קליקס, בר כוכבא 23 flat 1 (the test building), with two resident rows.**
@@ -57,7 +78,14 @@ conversation that produced it.
   - **The earlier videos:** the first 9 segments of the management video were rebuilt in both languages, and their timelines match the delivered ones exactly.
 - **Checked by me after:** ffprobe; the contact sheet; the settings frames at 3:04, 3:13 and 3:22. Profile, interface, password and notifications show no token, MFA or session section, only demo people.
 
-### BACKFILLED 10:24-10:31 UTC: older tickets' photos into their OXS calls (the owner: "push the old tickets' photos to oxs too BUT MAKE SURE NOTHING BREAK")
+### Test-Clix's inbox access (the owner asked for the inbox connection of the test agent's Gmail account in the service department), read only, 12:29 UTC
+- **The account:** agent #27, "Test-Clix", role agent. The invite was accepted (password set), and it was online at the time.
+- **Its team:** service (שירות) only.
+- **Its inboxes:** none. It is not a member of WhatsApp #1 or Voice #2, and each has 11 other members.
+  - A team gives no access to conversations; only inbox membership does.
+  - So it sees no service conversations or Michael's hand-overs, and gets no alerts for them.
+- **The fix waits on the owner's go:** add it as a collaborator on both inboxes (Settings, Inboxes, Collaborators, Update), by hand or from here.
+- Nothing changed. Written up late: it was missed at the time. A duplicate empty BACKFILLED heading here was removed.
 
 ### BACKFILLED 10:24-10:31 UTC: older tickets' photos into their OXS calls (the owner: "push the old tickets' photos to oxs too BUT MAKE SURE NOTHING BREAK")
 - **`scripts/oxs_photos_backfill.py` (new)** follows the same rules as `oxsnotes.ts`: the name, the log line as the record, JPG and PNG only, 10 MB, 10 files a call.
