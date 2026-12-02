@@ -78,7 +78,10 @@ import {
 } from "./oxsdebts.ts";
 // What a ticket gains after it opens, into its OXS call as notes (28 Nov). Pure, so
 // Node can test it: scripts/check_oxs_notes.test.ts.
-import { detailNote, missingParts, OXS_ID, photosNote, photosNoted, ticketLink } from "./oxsnotes.ts";
+import {
+  detailNote, missingParts, OXS_ID, photoFileName, photosNote, photosNoted, photosSent, photosToSend, ticketLink,
+  type OurPhoto,
+} from "./oxsnotes.ts";
 
 const db = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -1116,7 +1119,7 @@ async function oxsMirror(
 // Best-effort, like the mirror: a refused note costs a line in OXS, never the
 // ticket, which stands in our table. It runs after the tool has answered.
 
-/** The dashboard, where a ticket's photos are seen until OXS takes photos itself. */
+/** The dashboard, where a ticket's photos are seen when OXS cannot take them as files. */
 const DASHBOARD_URL = Deno.env.get("DASHBOARD_URL") ?? "https://homies-dashboard.vercel.app";
 
 // A tenant writes in bursts: on 27 Nov three photos came as three messages in
@@ -1206,10 +1209,76 @@ async function oxsNote(key: string, task: string, building: string, text: string
   return false;
 }
 
+/** A ticket's photos, oldest first, as our bucket holds them. */
+async function ticketPhotos(requestId: string): Promise<OurPhoto[]> {
+  const { data } = await db
+    .from("request_media")
+    .select("storage_path,mime,file_size,created_at")
+    .eq("request_id", requestId)
+    .order("created_at", { ascending: true });
+  return (data ?? []) as OurPhoto[];
+}
+
+/**
+ * One call as GET /service-calls/:taskNumber gives it, with its `attachments`
+ * (API rev 1.12) and its treatment log. The list oxsCallOf reads is not
+ * documented to carry `attachments`, and the room on a call is counted from it.
+ */
+async function oxsCallByTask(key: string, task: string, building: string): Promise<any | null> {
+  const r = await fetch(
+    `${OXS_BASE}/service-calls/${encodeURIComponent(task)}?${new URLSearchParams({ buildingId: building })}`,
+    { headers: { "x-api-key": key, accept: "application/json" }, signal: AbortSignal.timeout(10_000) },
+  );
+  const d = await r.json().catch(() => null);
+  if (!r.ok || d?.status !== 1) {
+    console.error("oxs call read refused", task, r.status, JSON.stringify(d).slice(0, 160));
+    return null;
+  }
+  const call = Array.isArray(d.data) ? d.data[0] : d.data;
+  return call && typeof call === "object" ? call : null;
+}
+
+/**
+ * One photo onto an OXS call, as a file (API rev 1.12): it shows under the
+ * call's images, its log gets "קובץ צורף: <name>", and no one is notified. One
+ * file a request, so a refusal costs that photo only. A 409 means the call's
+ * files changed while OXS handled ours and nothing was added: once more.
+ * True when OXS took it.
+ */
+async function oxsAttach(key: string, task: string, building: string, photo: OurPhoto): Promise<boolean> {
+  const { data: blob, error } = await db.storage.from(MEDIA_BUCKET).download(photo.storage_path);
+  if (error || !blob) {
+    console.error("oxs attach: no file in the bucket", task, String(error?.message ?? "").slice(0, 120));
+    return false;
+  }
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const form = new FormData();
+    form.append("buildingId", building);
+    form.append("file", new File([blob], photoFileName(photo.storage_path), { type: photo.mime }));
+    const r = await fetch(`${OXS_BASE}/service-calls/${encodeURIComponent(task)}/attachments`, {
+      method: "POST",
+      headers: { "x-api-key": key },
+      body: form,
+      signal: AbortSignal.timeout(30_000),
+    });
+    const d = await r.json().catch(() => null);
+    if (r.ok && d?.status === 1) return true;
+    if (r.status === 409 && attempt === 0) {
+      await new Promise((res) => setTimeout(res, 1_500));
+      continue;
+    }
+    console.error("oxs attach refused", task, r.status, JSON.stringify(d).slice(0, 200));
+    return false;
+  }
+  return false;
+}
+
 /**
  * Bring a ticket's OXS call up to what our row holds: the parts of the
- * description it lacks as one note, and the photo count, with where to see
- * them, when it is higher than the call's last photos note. Never throws.
+ * description it lacks as one note, and the photos as files (API rev 1.12).
+ * Whatever photo OXS could not take as a file is still counted in a note, with
+ * where to see it, when the count is higher than the call's last photos note.
+ * Never throws.
  */
 async function oxsNotesSync(requestId: string, waitMs = OXS_NOTE_WAIT_MS): Promise<void> {
   try {
@@ -1230,9 +1299,21 @@ async function oxsNotesSync(requestId: string, waitMs = OXS_NOTE_WAIT_MS): Promi
     if (!found) return;
     const parts = missingParts(row.description, found.call);
     if (parts.length) await oxsNote(key, found.task, found.building, detailNote(parts));
-    if (row.photos > photosNoted(found.call)) {
-      await oxsNote(key, found.task, found.building,
-                    photosNote(row.photos, ticketLink(DASHBOARD_URL, String(row.reference))));
+    if (row.photos > 0) {
+      // The photos as files (2 Dec, API rev 1.12; the owner: "go ahead and build
+      // the photo upload to oxs"), read against the call's own log so none goes twice.
+      const photos = await ticketPhotos(requestId);
+      const call = (await oxsCallByTask(key, found.task, found.building)) ?? found.call;
+      let onCall = photosSent(photos, call);
+      for (const photo of photosToSend(photos, call)) {
+        if (await oxsAttach(key, found.task, found.building, photo)) onCall++;
+      }
+      // What OXS did not take as a file (a WEBP, a call already holding its 10,
+      // a refusal) is still counted, with where to see it (28 Nov).
+      if (onCall < photos.length && row.photos > photosNoted(call)) {
+        await oxsNote(key, found.task, found.building,
+                      photosNote(row.photos, ticketLink(DASHBOARD_URL, String(row.reference))));
+      }
     }
   } catch (err) {
     console.error("oxs notes failed", String(err).slice(0, 200));
@@ -4216,7 +4297,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
                         reporterPhone(ctx), reporterFlat, building,
                         reporterName, reporterPhone(ctx) ?? givenPhone, type, channel(ctx));
       }
-      // The mirror took the whole description; the photos go to OXS as a note (28 Nov).
+      // The mirror took the whole description; the photos go to its OXS call as files (2 Dec).
       if (await adoptMedia(stub.id, barePhone(ctx))) oxsNotesLater(stub.id, ctx);
       return withSpoken({ ok: true, reference: stub.reference, completed_emergency: true });
     }
@@ -4255,7 +4336,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     // The photos this phone sent in the last hour belong to this ticket. The
     // count goes back as a fact the model may use, not a line it must say.
     const adopted = await adoptMedia(data.id, barePhone(ctx));
-    // The mirror above took the words; the photos go to the OXS call as a note (28 Nov).
+    // The mirror above took the words; the photos go to the OXS call as files (2 Dec).
     if (adopted) oxsNotesLater(data.id, ctx);
     return withSpoken({
       ok: true,
@@ -5026,7 +5107,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
 
     if (target && stored) {
       await recountImages(target.id);
-      // OXS's API takes no photo, so its call gets the count and where to see them (28 Nov).
+      // The photo goes to the ticket's OXS call as a file (2 Dec, API rev 1.12).
       oxsNotesLater(target.id, ctx);
     }
     return { ok: true, stored, linked: target?.reference ?? null, skipped };

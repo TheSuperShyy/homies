@@ -11,6 +11,28 @@ conversation that produced it.
 
 ## 2026-12-02
 
+### LIVE 10:17 UTC (PR #41, main `7340035`, debt-tools v179): the tenant's photos go into the OXS call as files (the owner: "go ahead and build the photo upload to oxs")
+- **Learned first, with one upload to the test call 255-30843-26 (בר כוכבא 23), 10:10 UTC:**
+  - multipart with `buildingId` and `file`, on our requests key, answered status 1;
+  - the attachment is `kind: image` with `description: null`, and its name is OXS's own (`<task>_<8 hex><our name without dashes>`);
+  - the log line "קובץ צורף: <name>" keeps the name exactly as sent, attributed to our key. So the log is the record of what was sent, as with the notes.
+- **The change:**
+  - `oxsNotesSync` reads the call by taskNumber and sends each photo not on the call's log yet, one per request (a 409 is tried once more);
+  - the count-and-link note now covers only what could not go: WEBP, past 10 files, refused.
+  - `oxsnotes.ts` gained `photoFileName` (no phone from the path), `photoSent`, `photosSent` and `photosToSend` (JPG and PNG, 10 MB, the call's room of 10).
+  - No migration.
+- **Checked:**
+  - `check_oxs_notes.test.ts` 16 of 16 (6 new); syntax check ok.
+  - `deno check`: 6 errors, all in older lines, none in the change.
+  - CI green on the PR and on main. The deployed debt-tools v179 has 5,970 lines, the same as main.
+  - The full test set locally: 140 of 143. The 3 failures fail the same way on a clean main: `check_route.test.ts` compares text character for character, and this checkout has CRLF line endings.
+- **Proven live** on the test ticket 255-1456-26, as the owner's test number, with no new OXS call:
+  - `store_media` of a test JPEG, then `add_request_detail` adopted it;
+  - 28 s later the image was on the call, with "קובץ צורף: tenant-photo-991202101-0.jpg" and the detail note, and no count note;
+  - a second image went alone (3 on the call now), and the first was not sent again.
+- **Not done:** no backfill of older tickets. Their photos go when the ticket next changes.
+- **Housekeeping:** the worktree and branch were removed, and main's three files were taken onto feature/chatbot unchanged. CONTEXT, HANDOVER, memory.
+
 ### OXS API rev 1.12: photos and PDFs on service calls (the owner: "i uploaded a new api key docs from oxs in the root folder check it out"), read only, 10:10 UTC
 - **The file:** `OXS_External_API_v1.pdf` in the repo root (42 pages, gitignored), rev 1.12. Ours was rev 1.11.
 - **The only new thing:** attachments on service calls (§6.3), the endpoint asked for in the 29 Nov email.

@@ -110,7 +110,17 @@ The user is the builder. The client is Homies.
     - `DELETE …/attachments/:name?buildingId=` (full) removes one, logged.
     - `GET /service-calls/:taskNumber` now carries `attachments`.
   - **Our requests key can do it:** it is a full service_calls key, as it already opens calls and adds notes, and "existing keys are unaffected". Read live on 2 Dec: the test call 255-30843-26 returns `attachments: []`.
-  - **Not built:** our photos still go as the count and the link. Uploading them writes to OXS and needs the owner's go. Videos and voice notes cannot go, since only JPG, PNG and PDF are accepted.
+  - **LIVE since 2 Dec 10:17 UTC: the photos go into the call as files** (PR #41, main `7340035`, debt-tools v179; the owner: "go ahead and build the photo upload to oxs"). This is the third kind of write to OXS, after the call and the notes.
+    - `oxsNotesSync` (the same run, 20 s after a ticket gains words or photos) reads the call by taskNumber, then sends each photo the call does not hold yet, one file per request. A 409 is tried once more.
+    - **The name sent** is the bucket's file name without the phone that heads the path: `tenant-photo-<message id>-<n>.jpg`.
+    - **A photo counts as sent** when OXS's log has "קובץ צורף: <name>". That line stays after someone removes the file, so a photo a manager deleted is never sent again. Nothing is stored on our side.
+    - **The count-and-link note** is written only for what could not go as a file: a WEBP (OXS takes JPG, PNG and PDF), a call already holding its 10 files, or a refusal.
+    - Videos and voice notes cannot go.
+    - **Tickets from before 2 Dec:** their photos go when the ticket next changes, since the sync runs only on a change. No backfill was run.
+    - **Proven live** on the test ticket 255-1456-26 (OXS 255-30843-26):
+      - a test image, sent with `store_media` and adopted by `add_request_detail`, was on the call 28 s later, with the log line and no count note;
+      - a second image went alone, and the first was not sent again.
+      - The call keeps those images, plus the one from the first manual try.
   - Stateless: what the call holds is read back first, so a rerun writes nothing. `scripts/oxs_notes_backfill.py` uses the same words, and must keep them.
   - Our photos come from `request_media`. `image_count` on an imported call is OXS's own count.
 - ~~**Everyone else's ticket still stays in our system.**~~ **Since 24 Nov 09:22 UTC every tenant's ticket goes into OXS** (Yariv's approval, through the owner: *"yes oxs ticket for every tenant approved"*).

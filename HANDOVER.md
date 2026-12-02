@@ -51,7 +51,13 @@ appended to.
 > **2 Dec: OXS added photos on service calls, API rev 1.12** (the owner put `OXS_External_API_v1.pdf` in the repo root; it answers the 29 Nov email, `local/oxs/2026-11-29-service-call-images-email.txt`).
 > - **What it adds:** `POST /service-calls/:taskNumber/attachments`, which takes JPG, PNG or PDF, up to 5 per request and 10 per call, and notifies no one. It also adds GET and DELETE of one file, and `attachments` in GET of a call.
 > - **Our requests key can upload, being full.** Read live on 2 Dec: the test call returns `attachments: []`.
-> - **Not built:** photos still go to the call as a count and a link (PR #34). Uploading writes to OXS, so it waits on the owner's go. CONTEXT has the details under the notes on the ticket mirror.
+> - **LIVE 2 Dec 10:17 UTC (PR #41, main `7340035`, debt-tools v179; the owner: "go ahead and build the photo upload to oxs"): the tenant's photos go into the OXS call as files.**
+>   - They go 20 s after they reach the ticket, through the same sync as the notes.
+>   - A photo is sent once: OXS's log line "קובץ צורף: <name>" is the record, so one a manager deletes stays deleted.
+>   - The count-and-link note is kept only for what OXS will not take: WEBP, a call past 10 files, a refusal.
+>   - **Proven** on the test ticket 255-1456-26 / OXS 255-30843-26: the first image was on the call in 28 s, a second went alone, and no count note was written.
+>   - **Older tickets' photos** go when the ticket next changes. No backfill was run.
+>   - CONTEXT has the details under the notes on the ticket mirror.
 >
 > **29 Nov 13:00-13:05 UTC, live test (the owner's ask): a ticket with several concerns reaches OXS whole.** Three cleaning concerns in one message went into ticket 255-1456-26 and its OXS call 255-30843-26 together; a fourth, added after opening, reached the call as a treatment note within a minute. Sent to the live bot as the owner's test tenant on an invented conversation id, since WhatsApp cannot reply (131042); WORKLOG 29 Nov.
 >
