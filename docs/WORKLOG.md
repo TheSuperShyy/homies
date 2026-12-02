@@ -11,6 +11,16 @@ conversation that produced it.
 
 ## 2026-12-02
 
+### IN PROGRESS: the Hebrew version of the management video (the owner: "create one in hebrew too"), from 08:50 UTC
+- **Out, when done:** `local/chatwoot-video/chatwoot-management-guide-he.mp4` and `sheet-management-guide-he.png`.
+- **How:** the same background copy that built the English video adds `--lang he` to `build_manager.py` and `voice_manager.py`. English stays the default and must build exactly as before.
+- **The Hebrew video:**
+  - the same 28 segments, facts and demo data, on the Hebrew screen;
+  - the Hebrew scenes already in `build_onboarding` and `build_teams` reused where they show the same step;
+  - natural everyday Hebrew (not a translation of the English), in the impersonal plural of the earlier Hebrew guides ("לוחצים על").
+- **The voice:** Ayala in Hebrew on the Ronit guides' key. Hebrew clips already made are reused, along with the niqqud spellings learned on the earlier videos.
+- **The same checks:** Whisper in Hebrew, a frame per line, lengths equal, guard 0, no sign-in.
+
 ### LIVE 08:19 UTC (PR #40, main `ecfad30`, function v178): the payment link's line, Gemini 3.1 Pro then GPT-6.1 Terra (the owner: "change it to gemini 3.1 pro too and add a fallback of a cheaper model like gpt 6 terra")
 - **What changed:** `whatsappLine()` writes the one or two sentences above a debt call's payment link, only while the tenant's 24-hour window is open.
   - It now goes through `writeLine` and `LINE_MODELS` in `paylink.ts`.
