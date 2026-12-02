@@ -11,6 +11,15 @@ conversation that produced it.
 
 ## 2026-12-02
 
+### Ido's tries reset (the owner: "can you reset ido tries", with the dialer's "Nobody was added: already had 4 tries (1)"), 13:05 UTC
+- **The count:** the dialer refuses a number once every unpaid charge on it has `attempts` 4 (`dialer-board.ts` MAX_TRIES, `043_dialer.sql`).
+- **Ido is עידו קליקס, בר כוכבא 23 flat 1 (the test building), with two resident rows.**
+  - One row's 8 unpaid charges were all at 4: that was the refusal.
+  - The other row's 11 were at 0.
+- **Only Ido's were reset.** `bk_reset_attempts.py` would also have reset אסף קליקס (flat 2) and יריב לוי (flat 3), each at 1 try.
+  - Changed: those 8 charges to `attempts` 0 and `last_call_at` null, the script's own write, on unpaid charges in the test building only.
+  - Read back: all 19 of Ido's unpaid charges are at 0.
+
 ### Yonatan's "My inbox + conversations are all at 0" (the owner: "check this out for yonatan", with Or's reply that she closed everything open), read only, 12:55 UTC
 - **His account is set up right:** agent #25, role agent, invite confirmed. He is a member of both inboxes (WhatsApp #1, Voice #2) and of the teams collections and service, which is his department, Collections and Service.
 - **The 0 was true when he looked.** Or resolved every open conversation, most at about 10:33 UTC, with more at 12:27 and 12:37.
