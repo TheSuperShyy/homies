@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-12-02
 
+### Do we use Gemini 2.5 Flash? In one place only (the owner asked), read only
+- **The WhatsApp bot doesn't:** live and sandbox both run `google/gemini-3.1-pro-preview` through OpenRouter. It used 2.5 Flash from 8 Aug to 19 Oct. No other n8n workflow names a model.
+- **The debt calls' WhatsApp line does:** `whatsappLine()` in `supabase/functions/debt-tools/index.ts`.
+  - After a debt call where the tenant agrees to pay, it writes the one or two sentences above the payment link: building, flat, months and amount.
+  - It runs through OpenRouter, with 160 tokens and a 4 s limit.
+  - It is used only while the tenant's 24-hour window is open. Otherwise the approved template is the message, and if the model is slow, the link goes alone.
+- The phone agents run on Vapi (gpt-5.6-sol), not Gemini.
+
 ### IN PROGRESS: an English video guide for management on the staff inbox (the owner: "i want you to create a english version on how to use the system as the management every keen thing they can do"), from 07:40 UTC
 - **Read as:** the English counterpart of the Hebrew admin videos, made fuller ("every key thing"). Chatwoot, the system management works in. Built as the English teams video was, by a background copy of this session.
 - **Out, when done:** `local/chatwoot-video/chatwoot-management-guide-en.mp4` and `sheet-management-guide-en.png`, built by new `build_manager.py` and `voice_manager.py`. The existing build scripts are imported, not edited.
