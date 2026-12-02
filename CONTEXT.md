@@ -101,7 +101,16 @@ The user is the builder. The client is Homies.
 - **Who reported it, on the OXS call (29 Nov, PR #36):** the flat's single OXS payer. With two or more, the one whose own number is the reporter's, if exactly one has it; otherwise blank. Never a guess, because a wrong name in a client's system cannot be undone. The API cannot change a call's reporter afterwards.
 - **A copied ticket goes into OXS on the building it is for,** and nothing of ours closes a call there or edits its description.
 - **What a ticket gains after it opens goes into its OXS call as treatment notes (28 Nov, the owner's go, PR #34).** Before, the mirror's single create left later details and photos on our row only (Yariv's report).
-  - A note (`POST /service-calls/:taskNumber/notes`) notifies nobody. The parts of our description the call lacks go as one note; the photos go as a count with `/tickets?ref=<reference>` on the dashboard, because OXS's API takes no photo. The owner is asking OXS for an images endpoint (rev 1.11 still has none; the email is `local/oxs/2026-11-29-service-call-images-email.txt`, 29 Nov); until then, a photo in OXS itself is added by hand.
+  - A note (`POST /service-calls/:taskNumber/notes`) notifies nobody. The parts of our description the call lacks go as one note; the photos go as a count with `/tickets?ref=<reference>` on the dashboard, because OXS's API takes no photo. The owner asked OXS for an images endpoint (rev 1.11 had none; the email is `local/oxs/2026-11-29-service-call-images-email.txt`, 29 Nov).
+  - **OXS shipped it in rev 1.12** (`OXS_External_API_v1.pdf` in the repo root, gitignored, read 2 Dec), §6.3 "Attachments":
+    - `POST /service-calls/:taskNumber/attachments` (full): multipart/form-data with `buildingId` and 1 to 5 `file` parts. It takes JPG, PNG or PDF only, checked by content, up to 10 MB each and 10 per call whoever added them.
+    - All or nothing; 409 if the call's files changed meanwhile, so send again.
+    - Images land under the call's images and PDFs under its documents. The treatment log gets "צורף קובץ <name>", and no one is notified. A closed call takes files too.
+    - `GET …/attachments/:name` returns one file as base64, with a read key.
+    - `DELETE …/attachments/:name?buildingId=` (full) removes one, logged.
+    - `GET /service-calls/:taskNumber` now carries `attachments`.
+  - **Our requests key can do it:** it is a full service_calls key, as it already opens calls and adds notes, and "existing keys are unaffected". Read live on 2 Dec: the test call 255-30843-26 returns `attachments: []`.
+  - **Not built:** our photos still go as the count and the link. Uploading them writes to OXS and needs the owner's go. Videos and voice notes cannot go, since only JPG, PNG and PDF are accepted.
   - Stateless: what the call holds is read back first, so a rerun writes nothing. `scripts/oxs_notes_backfill.py` uses the same words, and must keep them.
   - Our photos come from `request_media`. `image_count` on an imported call is OXS's own count.
 - ~~**Everyone else's ticket still stays in our system.**~~ **Since 24 Nov 09:22 UTC every tenant's ticket goes into OXS** (Yariv's approval, through the owner: *"yes oxs ticket for every tenant approved"*).

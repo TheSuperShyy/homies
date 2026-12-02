@@ -48,7 +48,10 @@ appended to.
 >
 > **30 Nov: the guide to moving a WhatsApp number off an old bot is done** (14 pages; the owner asked for it as a PDF). Source `docs/reference/WhatsApp-Bot-Migration-Guide.md`; PDF `local/guides/WhatsApp-Bot-Migration-Guide.pdf`, rebuilt with `python scripts/build_guide_pdf.py` after any change (needs `pip install markdown` and Edge or Chrome). When the ManyChat credit line or the new account's card is settled, add the outcome to its chapters 1 and 8 and rebuild. The design hook's Inter warning is ignored on purpose (`.impeccable/config.json`).
 >
-> **29 Nov: an email to OXS asking for photos on service calls through the API is drafted, for the owner to send** (`local/oxs/2026-11-29-service-call-images-email.txt`, to support@oxs.co.il; one question, follow-ups after their yes). Rev 1.11 has no image endpoint, so photos keep going to the call as a count and a link (PR #34) until OXS answers.
+> **2 Dec: OXS added photos on service calls, API rev 1.12** (the owner put `OXS_External_API_v1.pdf` in the repo root; it answers the 29 Nov email, `local/oxs/2026-11-29-service-call-images-email.txt`).
+> - **What it adds:** `POST /service-calls/:taskNumber/attachments`, which takes JPG, PNG or PDF, up to 5 per request and 10 per call, and notifies no one. It also adds GET and DELETE of one file, and `attachments` in GET of a call.
+> - **Our requests key can upload, being full.** Read live on 2 Dec: the test call returns `attachments: []`.
+> - **Not built:** photos still go to the call as a count and a link (PR #34). Uploading writes to OXS, so it waits on the owner's go. CONTEXT has the details under the notes on the ticket mirror.
 >
 > **29 Nov 13:00-13:05 UTC, live test (the owner's ask): a ticket with several concerns reaches OXS whole.** Three cleaning concerns in one message went into ticket 255-1456-26 and its OXS call 255-30843-26 together; a fourth, added after opening, reached the call as a treatment note within a minute. Sent to the live bot as the owner's test tenant on an invented conversation id, since WhatsApp cannot reply (131042); WORKLOG 29 Nov.
 >

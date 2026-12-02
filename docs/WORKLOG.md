@@ -11,6 +11,20 @@ conversation that produced it.
 
 ## 2026-12-02
 
+### OXS API rev 1.12: photos and PDFs on service calls (the owner: "i uploaded a new api key docs from oxs in the root folder check it out"), read only, 10:10 UTC
+- **The file:** `OXS_External_API_v1.pdf` in the repo root (42 pages, gitignored), rev 1.12. Ours was rev 1.11.
+- **The only new thing:** attachments on service calls (§6.3), the endpoint asked for in the 29 Nov email.
+  - **Upload:** `POST /service-calls/:taskNumber/attachments` (full): multipart, `buildingId` plus 1 to 5 `file` parts; JPG, PNG or PDF only, checked by content; 10 MB each, 10 per call; all or nothing; logged "צורף קובץ"; no one notified.
+  - **Read:** `GET …/attachments/:name` returns base64, with any key.
+  - **Remove:** `DELETE …/attachments/:name?buildingId=` (full).
+  - **In a call:** `GET /service-calls/:taskNumber` lists `attachments`.
+  - §2, §3, §7, §8 and §9 changed only to carry these. "Existing keys are unaffected." Tenants and the other modules are unchanged, so adding tenants still needs a tenants key from Homies.
+- **Checked live, read only:**
+  - our `OXS_KEY_REQUESTS` is a full service_calls key, since debt-tools opens calls and adds notes with it;
+  - one GET of the test call 255-30843-26 (בר כוכבא 23) answered status 1, with `attachments: []`. So rev 1.12 is live and our key sees it.
+- **Not built:** the bot uploading a tenant's photos into the OXS call, in place of the count and the link of PR #34. It writes to OXS, so it waits on the owner's go.
+- CONTEXT, HANDOVER.
+
 ### DONE: the Hebrew version of the management video, 4:44 (the owner: "create one in hebrew too"), 08:50-09:50 UTC
 - **Out:**
   - `local/chatwoot-video/chatwoot-management-guide-he.mp4`: 4:44.5 (284.50 s), 1920x1080 at 30 fps, 16.1 MB;
