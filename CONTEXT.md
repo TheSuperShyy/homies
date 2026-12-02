@@ -118,6 +118,8 @@ The user is the builder. The client is Homies.
     - Videos and voice notes cannot go.
     - **Tickets from before 2 Dec: backfilled the same day** (the owner: "push the old tickets' photos to oxs too BUT MAKE SURE NOTHING BREAK"), with `scripts/oxs_photos_backfill.py`.
       - It found 6 tickets with photos and an OXS call, open or closed: 12 photos on 5 calls, plus the test ticket, which the live sync had already done.
+      - Of those 5 calls, 3 are real client calls: 255-1454-26 at קרן קימת לישראל 26, גבעתיים; 255-1455-26 at הזוהר 38, תל אביב; 255-1457-26 at רוקח 34, רמת גן.
+      - The other 2 are old test tickets in בר כוכבא 23 flat 2 (255-1386-26 and 255-1388-26), cancelled on our side and still open in OXS. They went too, because only test-prefix numbers are excluded, as in the function.
       - Every photo is on its call, and each call's status is unchanged: 2 open, 2 closed and 1 open.
       - Each file is byte-identical to our copy, checked by downloading it back.
       - **One call already held a photo someone had attached by hand** (255-30956-26, "…_File.jpg", no log line of ours). The first run sent it again, so our copy was removed (one DELETE of our own file, after a byte check). The script now compares by SHA-256 against files that are not ours before sending.

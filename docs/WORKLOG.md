@@ -32,6 +32,13 @@ conversation that produced it.
   - The script now reads the files that are not ours and skips a photo already there by SHA-256. A read-only check on that call shows it would skip 4091-0.jpg.
 - **The final dry run:** 12 of 12 on their calls, nothing to send.
 - **The live function is unchanged.** It sends within a minute, before anyone could attach by hand, and every older ticket's photos are now on the log.
+- **Verified again live at the owner's ask ("can you check and verify and give me the list"), about 10:40 UTC:**
+  - all 6 calls were read from OXS, and every file of ours is byte-identical to our bucket copy. The one exception is the generated image of the first manual try on the test call.
+  - **A correction to the report given:** "5 real calls" was wrong. 255-1386-26 and 255-1388-26 are old test tickets in בר כוכבא 23 flat 2 (cancelled on our side, open in OXS).
+  - The real client calls are 3:
+    - 255-1454-26 / 255-30793-26 (גבעתיים, closed): 3 photos;
+    - 255-1455-26 / 255-30828-26 (תל אביב, closed): 1 photo;
+    - 255-1457-26 / 255-30956-26 (רמת גן, open): 3 of ours, plus the hand-attached one.
 
 ### LIVE 10:17 UTC (PR #41, main `7340035`, debt-tools v179): the tenant's photos go into the OXS call as files (the owner: "go ahead and build the photo upload to oxs")
 - **Learned first, with one upload to the test call 255-30843-26 (בר כוכבא 23), 10:10 UTC:**

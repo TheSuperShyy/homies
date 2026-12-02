@@ -57,7 +57,7 @@ appended to.
 >   - The count-and-link note is kept only for what OXS will not take: WEBP, a call past 10 files, a refusal.
 >   - **Proven** on the test ticket 255-1456-26 / OXS 255-30843-26: the first image was on the call in 28 s, a second went alone, and no count note was written.
 >   - **Older tickets' photos: BACKFILLED 2 Dec 10:26-10:28 UTC** (the owner: "push the old tickets' photos to oxs too BUT MAKE SURE NOTHING BREAK"; `scripts/oxs_photos_backfill.py`).
->     - 12 photos on 5 real calls, closed ones included. The 28 Nov complaint's call 255-30793-26 now has its 3.
+>     - 12 photos on 5 calls, closed ones included: 3 real client calls with 8 sent, 7 kept after the duplicate, and 2 old test tickets in בר כוכבא 23 flat 2 (255-1386-26 and 255-1388-26, cancelled on our side, still open in OXS) with 4. The 28 Nov complaint's call 255-30793-26 now has its 3.
 >     - It ran as a dry run first, then one call, then the rest. Every call was read back: the files are byte-identical to ours, and no status changed.
 >     - One photo had already been attached by hand on 255-30956-26. Our second copy was removed (our own file, after a byte check), and the script now checks bytes against files that are not ours.
 >     - A rerun sends nothing.
