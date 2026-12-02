@@ -11,15 +11,34 @@ conversation that produced it.
 
 ## 2026-12-02
 
-### IN PROGRESS: the Hebrew version of the management video (the owner: "create one in hebrew too"), from 08:50 UTC
-- **Out, when done:** `local/chatwoot-video/chatwoot-management-guide-he.mp4` and `sheet-management-guide-he.png`.
-- **How:** the same background copy that built the English video adds `--lang he` to `build_manager.py` and `voice_manager.py`. English stays the default and must build exactly as before.
-- **The Hebrew video:**
-  - the same 28 segments, facts and demo data, on the Hebrew screen;
-  - the Hebrew scenes already in `build_onboarding` and `build_teams` reused where they show the same step;
-  - natural everyday Hebrew (not a translation of the English), in the impersonal plural of the earlier Hebrew guides ("לוחצים על").
-- **The voice:** Ayala in Hebrew on the Ronit guides' key. Hebrew clips already made are reused, along with the niqqud spellings learned on the earlier videos.
-- **The same checks:** Whisper in Hebrew, a frame per line, lengths equal, guard 0, no sign-in.
+### DONE: the Hebrew version of the management video, 4:44 (the owner: "create one in hebrew too"), 08:50-09:50 UTC
+- **Out:**
+  - `local/chatwoot-video/chatwoot-management-guide-he.mp4`: 4:44.5 (284.50 s), 1920x1080 at 30 fps, 16.1 MB;
+  - `sheet-management-guide-he.png`: 28 frames.
+  - Opened in File Explorer with the file selected, 09:50 UTC.
+- **How:** `--lang he` in `build_manager.py` and `voice_manager.py`, as `build_teams`/`voice_teams` carry both languages. English stays the default.
+- **The English build is unchanged, proven by the build:**
+  - a full English draft with the new script gives the same 28 marks and 7,829 frames as `_marks-management-en.json`;
+  - a frame 1.5 s into every segment matches the voiced English video, up to scaling and compression;
+  - the English video, sheet and marks keep their 16:39 Philippine-time files.
+- **The same 28 segments, facts and demo data,** on the Hebrew screen, right to left:
+  - the chapter is `build_onboarding.chapter()` itself;
+  - captions pair the team names (`collections` (גבייה));
+  - nothing fell back to a result card.
+- **The words:** natural everyday Hebrew in the impersonal plural ("לוחצים על").
+  - 18 lines are the earlier guides' own approved clips, reused word for word: 15 from the onboarding videos, 3 from the teams video.
+  - 10 lines are new: title, screen, handover, escalate, tpl, contact, start, inbox, team, move_team.
+  - The handback scene follows the staff guide's line, so "15 minutes" comes before "None". The note line keeps "וההערה לא לוקחת את השיחה".
+- **The voice:** Ayala in Hebrew on the Ronit guides' key: 1,882 characters, including 193 to re-voice the handover line with niqqud. No credit error.
+- **Whisper:**
+  - one real misread, fixed: "שמתייגת" was heard as "שמתאגת", now pointed "שֶׁמְּתַיֶּגֶת" and heard right;
+  - the rest are sound-alikes already in the earlier Hebrew guides ("צ'אט ווּט" as "ווייט") or spellings ("הכל", digits).
+- **Checked by the build:** video and sound both 284.500 s; guard 34 non-GETs, 12 answered in the browser, 22 aborted, 0 reached the server; no sign-in; the number blurred.
+- **Checked by me after:**
+  - ffprobe;
+  - the contact sheet;
+  - frames at 1:00 (the three tabs), 1:53 and 1:57 (the escalation card, ending on 0, 10 and 25 minutes), 3:48 (the blurred number) and 4:07 (the team's edit page, auto-assignment unticked);
+  - the English file's size and time unchanged (16,735,341 bytes).
 
 ### LIVE 08:19 UTC (PR #40, main `ecfad30`, function v178): the payment link's line, Gemini 3.1 Pro then GPT-6.1 Terra (the owner: "change it to gemini 3.1 pro too and add a fallback of a cheaper model like gpt 6 terra")
 - **What changed:** `whatsappLine()` writes the one or two sentences above a debt call's payment link, only while the tenant's 24-hour window is open.

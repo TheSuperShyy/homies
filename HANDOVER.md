@@ -10,9 +10,12 @@ appended to.
 
 > **2 Dec, LIVE (PR #40, main `ecfad30`, function v178): the line above a debt call's payment link is written by Gemini 3.1 Pro, with GPT-6.1 Terra as the cheaper fallback** (the owner: "change it to gemini 3.1 pro too and add a fallback of a cheaper model like gpt 6 terra"). It only runs when the tenant's 24-hour window is open; otherwise the template goes. The old `gemini-2.5-flash` is no longer served by OpenRouter, so the line had been missing (link alone). Proven by 8 tests with a stand-in for OpenRouter (no credits spent); the first real proof is a debt call to a tenant who wrote in the last 24 hours, where the function's log says `whatsapp line written by …`. `feature/chatbot` carries the three files; it still lacks main's calling-hours files from #37/#38 (dialer.ts, the dashboard's dialer rules and their tests).
 >
-> **2 Dec: the English video guide for management is done** (the owner: "every keen thing they can do"; WORKLOG 2 Dec).
-> - **The file:** `local/chatwoot-video/chatwoot-management-guide-en.mp4`, 4:21, 28 segments: getting in, daily work and the escalations, staff and departments, reports and templates.
-> - **Built by** `build_manager.py` and `voice_manager.py` (Ayala in English, the Ronit guides' key). Their headers give the run order.
+> **2 Dec: the video guide for management is done, in English and in Hebrew** (the owner: "every keen thing they can do", then "create one in hebrew too"; WORKLOG 2 Dec).
+> - **The files:**
+>   - `local/chatwoot-video/chatwoot-management-guide-en.mp4`, 4:21;
+>   - `chatwoot-management-guide-he.mp4`, 4:44.
+>   - Both have the same 28 segments: getting in, daily work and the escalations, staff and departments, reports and templates.
+> - **Built by** `build_manager.py` and `voice_manager.py`, with `--lang he` for Hebrew (Ayala, the Ronit guides' key). Their headers give the run order. English is the default and builds exactly as before.
 > - **Nothing written to Chatwoot** (guard 0); demo people only, with the number blurred.
 >
 > **1 Dec: HOMIES' FEEDBACK ON NEW BUILDINGS (#128) IS IN THE SANDBOX, NOT LIVE; IT WAITS ON THE OWNER** (the owner: "this is the feedback dont push anything live after editing it"; WORKLOG 1 Dec).
