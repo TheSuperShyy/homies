@@ -11,6 +11,18 @@ conversation that produced it.
 
 ## 2026-12-02
 
+### IN PROGRESS: a Hebrew video for agents, on tagging, navigating and their own settings (the owner: "create a video in hebrew for agents how to tag how to navigate and change settings"), from 12:45 UTC
+- **Who builds it:** the same background copy that built the management videos.
+- **Out, when done:** `local/chatwoot-video/chatwoot-agents-guide-he.mp4` and `sheet-agents-guide-he.png`.
+- **Navigate:**
+  - the sidebar (my inbox and its counter, mentions, my department's view, the two inboxes, labels);
+  - the tabs, the status filter, sort and search;
+  - a conversation and its side panel;
+  - what Michael's labels mean, read only. Adding or removing labels is not taught, since the bot and the escalations read them.
+- **Tag:** a colleague with @ in a private note; a department with @ only if 4.16.2's picker offers teams; צוות משוייך to hand over.
+- **Settings:** only what 4.16.2 gives an agent: name and photo, password, notifications, availability. No access token is ever on screen, and every save is answered in the browser.
+- **The same rules and checks as the other videos:** guard 0, no sign-in, demo people, Ayala in Hebrew, Whisper, a frame per line, lengths equal, earlier videos unchanged.
+
 ### BACKFILLED 10:24-10:31 UTC: older tickets' photos into their OXS calls (the owner: "push the old tickets' photos to oxs too BUT MAKE SURE NOTHING BREAK")
 - **`scripts/oxs_photos_backfill.py` (new)** follows the same rules as `oxsnotes.ts`: the name, the log line as the record, JPG and PNG only, 10 MB, 10 files a call.
   - It is a dry run by default and reads our side only.
