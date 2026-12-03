@@ -57,8 +57,12 @@ REPORT = "Report back"
 CHAT = "https://chat.srv1879140.hstgr.cloud/app/accounts/2/conversations/"
 
 IN = "$('When handed a conversation').first().json"
-GATE_EXPR = ("={{ $('Decide the routing').first().json.mode === 'new' && String(%s.reason || '').trim() === 'quote' "
-             "&& String(%s.channel || '').trim() !== 'voice' }}" % (IN, IN))
+# 3 Dec (scripts/n8n_handover_phone.py): a phone call handed over in the caller's WhatsApp chat is channel
+# `phone`, and the phone line's quotes are still not emailed; and more words on a quote already noted are
+# added to the chat as a note, not emailed again, so a quote is still emailed once.
+GATE_EXPR = ("={{ $('Decide the routing').first().json.mode === 'new' && $('Decide the routing').first().json.addition "
+             "!== true && String(%s.reason || '').trim() === 'quote' "
+             "&& !['voice', 'phone'].includes(String(%s.channel || '').trim()) }}" % (IN, IN))
 
 WHO = ("(() => { try { return String((($('Read the conversation').first().json.meta || { }).sender || { }).name "
        "|| '').trim(); } catch (e) { return ''; } })()")

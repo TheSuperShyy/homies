@@ -87,7 +87,14 @@ INPUTS = [("conv_id", "number"), ("phone", "string"), ("reason", "string"),
           # 14 Sep, voice joined: `whatsapp` (default) or `voice`. Optional, so
           # every existing caller keeps working unchanged; the value is stamped
           # on the conversation so page / escalate / served modes read it back.
+          # 3 Dec: `phone` too (a phone call handed over in the caller's own
+          # WhatsApp chat, from "Homies — Voice team note").
           ("channel", "string")]
+# 3 Dec: the address a phone call gave, which a WhatsApp chat does not hold. Passed by "Homies — Voice
+# team note" only, and declared on the trigger alone: the WhatsApp bot's and the ticker's calls build
+# their schemas from INPUTS, and they stay exactly as they are live (14 Sep's `channel` was added the
+# same way, as an input a caller may leave out).
+TRIGGER_INPUTS = INPUTS + [("address", "string")]
 
 # --------------------------------------------------------------------------
 # The one Code node. Multi-source (trigger inputs + the conversation read),
@@ -118,8 +125,18 @@ const ca0 = conv.custom_attributes || {};
 const channel = mode === 'new' ? String(inp.channel || 'whatsapp')
                                : String(ca0.handover_channel || 'whatsapp');
 const voice = channel === 'voice';
+// 3 Dec (Homies' report on a test debt call; the owner: "go ahead and fix all
+// of them"): the bank details the collections team was paged for had nowhere
+// to go, because nothing typed in the Voice inbox reaches the caller. A phone
+// call whose caller has a WhatsApp chat with us, or an Israeli mobile that can
+// have one, is now handed over IN THAT CHAT (channel `phone`, from the
+// voice-note workflow), so what the team writes reaches the tenant. The call's
+// words and address are not in the chat, so the note carries them, and the
+// 09:00 page reads them back from the stamp (handover_said, handover_address).
+const phoneCall = channel === 'phone';
 const aa = conv.additional_attributes || {};
-const where = [aa.building, aa.unit ? 'דירה ' + aa.unit : ''].filter(Boolean).join(', ');
+const where = phoneCall ? String(inp.address || ca0.handover_address || '').trim()
+                        : [aa.building, aa.unit ? 'דירה ' + aa.unit : ''].filter(Boolean).join(', ');
 
 const TEAMS = { collections: 1, operations: 2, management: 3, service: 4 };
 const HEBREW = { collections: 'גבייה', operations: 'תפעול', management: 'הנהלה', service: 'שירות' };
@@ -167,28 +184,47 @@ if (mode === 'new') {
 // comma-joined, because the LAST reason alone is not enough: payment, then
 // billing, then payment again would re-note the first (harness case 11,
 // 14 Sep). It resets with the window.
-let skip = false, why = '', upgrade = false;
+let skip = false, why = '', upgrade = false, addition = false;
 const at = ca.handover_at ? DateTime.fromISO(String(ca.handover_at)) : null;
 const fresh = !!(at && at.isValid && now.diff(at, 'hours').hours < 24);
 const noted = fresh
   ? String(ca.handover_reasons || ca.handover_reason || '').split(',').map(x => x.trim()).filter(Boolean)
   : [];
+// 3 Dec (chat #140): the same matter again WITH NEW WORDS is more of it, not
+// a duplicate. #140's second note about the move carried details the first
+// did not, and it was dropped here as a repeat. Each note's words are kept as
+// a short fingerprint (handover_notes, reset with the window): a tool call
+// with words not noted yet adds them to the hand-over; the same words again,
+// the backstop or a tap still skip.
+const fp = (s) => { let h = 5381; for (const ch of String(s)) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
+const desc = String(inp.description || '').trim();
+const prints = fresh ? String(ca.handover_notes || '').split(',').filter(Boolean) : [];
+const unheard = !!desc && !prints.includes(fp(desc));
 if (mode === 'new') {
   const already = labels.includes('handover') && conv.status === 'open' && !human && fresh;
   if (already) {
     if (reason === 'emergency' && !noted.includes('emergency')) upgrade = true;
     else if (noted.includes(reason)) {
-      skip = true; why = 'already noted (' + reason + ') within the last 24h';
+      // A hand-over from before 3 Dec has no fingerprints, so its words cannot
+      // be told apart: it keeps the old rule and skips.
+      if (String(inp.source || 'tool') === 'tool' && unheard && ca.handover_notes !== undefined) addition = true;
+      else { skip = true; why = 'already noted (' + reason + ') within the last 24h'; }
     }
   }
 }
 const reasons = noted.includes(reason) ? noted : noted.concat([reason]);
+const notes = unheard ? prints.concat([fp(desc)]).slice(-20) : prints;
+// More of a matter stays with whoever has it: its department, its priority and
+// its labels are left as they are.
+if (addition && VALID.includes(ca.handover_department)) dept = ca.handover_department;
 
 // 14 Sep: a dues question is not `high`. Emergencies and escalations are
 // urgent; everything else is a note for the team to work through.
-const priority = (mode.startsWith('escalate') || reason === 'emergency') ? 'urgent' : 'medium';
-// `served` writes state only: a person answered, so nothing is paged.
-const page = mode === 'new' ? inHours : mode !== 'served';
+const priority = addition ? String(conv.priority || 'medium')
+               : (mode.startsWith('escalate') || reason === 'emergency') ? 'urgent' : 'medium';
+// `served` writes state only: a person answered, so nothing is paged. More of
+// a matter is always written in; its mention only in office hours (below).
+const page = addition ? true : mode === 'new' ? inHours : mode !== 'served';
 
 // --- Labels: union, because POST /labels replaces the whole set --------------
 // The department label follows the department: an emergency upgrade that moves
@@ -196,7 +232,9 @@ const page = mode === 'new' ? inHours : mode !== 'served';
 // `served` is the one mode that SUBTRACTS: a handover a person has answered is
 // over, and the labels have to go or the ladder keeps finding it.
 let want;
-if (mode === 'served') {
+if (addition) {
+  want = labels.slice();
+} else if (mode === 'served') {
   want = labels.filter(l => l !== 'handover' && !l.startsWith('handover-')
                          && l !== 'after-hours' && l !== 'escalated');
 } else {
@@ -246,7 +284,14 @@ const minutes = since ? Math.round(now.diff(DateTime.fromISO(String(since)), 'mi
 
 const urgent = reason === 'emergency';
 const lines = [];
-if (mode === 'new' || mode === 'page') {
+if (addition) {
+  // 3 Dec: the hand-over is open and has its note; this is more of the same
+  // matter. The mention only in office hours: at night it waits, written in,
+  // for the 09:00 page.
+  lines.push((inHours ? mention(dept) + ' ' : '') + 'הדייר הוסיף פרטים לפנייה שכבר רשומה כאן.');
+  lines.push('סיבה: ' + (REASON[reason] || reason) + '.');
+  lines.push('הפרטים המעודכנים: ' + desc.slice(0, 500));
+} else if (mode === 'new' || mode === 'page') {
   lines.push(mention(dept) + ' ' + (upgrade ? 'דחוף. הפנייה של הדייר הזה הפכה למצב חירום.'
                                   : mode === 'page' ? 'דייר פנה מחוץ לשעות הפעילות ועדיין מחכה.'
                                   : urgent ? 'דחוף. דייר במצב חירום.'
@@ -254,13 +299,27 @@ if (mode === 'new' || mode === 'page') {
   lines.push('סיבה: ' + (REASON[reason] || reason) + '.');
   if (mode === 'new' && SOURCE[inp.source]) lines.push(SOURCE[inp.source]);
   if (phone) lines.push('הטלפון של הדייר: ' + phone);
-  if (voice && where) lines.push('כתובת: ' + where);
-  if (inp.description) lines.push((urgent ? 'מה קרה: ' : 'מה הדייר רוצה: ') + String(inp.description).slice(0, 500));
+  if ((voice || phoneCall) && where) lines.push('כתובת: ' + where);
+  // A phone call's words: given on `new`, read back from the stamp at the 09:00 page.
+  const said = String(inp.description || (phoneCall ? ca.handover_said || '' : '')).trim();
+  if (said) lines.push((urgent ? 'מה קרה: ' : 'מה הדייר רוצה: ') + said.slice(0, 500));
   // On voice the incoming messages ARE the caller's words as the tool sent
   // them, so the block repeats `description` unless the thread has history.
-  const shown = voice ? recent.filter(r => r !== '• ' + String(inp.description || '').slice(0, 300)) : recent;
+  // A phone hand-over's chat holds older WhatsApp messages, not this call, so
+  // none are quoted.
+  const shown = phoneCall ? [] : voice ? recent.filter(r => r !== '• ' + String(inp.description || '').slice(0, 300)) : recent;
   if (shown.length) { lines.push(voice ? 'מה הדייר אמר קודם בשיחה:' : 'מה הדייר כתב לאחרונה:'); lines.push(...shown); }
-  if (voice) {
+  if (phoneCall) {
+    // What the team does in the tenant's own chat. Outside WhatsApp's 24 hours
+    // only an approved template goes out; homies_message_he carries any text.
+    lines.push('מה לעשות: הדייר דיבר עם הבוט בטלפון. זה הצ\'אט שלו איתנו בוואטסאפ, אז מה שכותבים כאן מגיע אליו. '
+               + (reason === 'bank_transfer' ? 'שולחים לו כאן את פרטי החשבון של הבניין שלו.'
+                                             : 'עונים לו כאן' + (urgent ? ' עכשיו, או מתקשרים אליו למספר שלמעלה' : '') + '.')
+               + ' אם וואטסאפ לא מאפשר לשלוח הודעה רגילה, כי הוא לא כתב לנו ב-24 השעות האחרונות, בוחרים את התבנית'
+               + ' homies_message_he וכותבים בה את ההודעה.'
+               + ' ברגע שמישהו מכם עונה כאן, הבוט מפסיק לענות לו. עד אז, אם הוא כותב, הבוט עונה לו.'
+               + (urgent ? ' אם אף אחד לא עונה תוך 10 דקות, ההנהלה מקבלת את זה גם.' : ''));
+  } else if (voice) {
     // How to reach them: the number, else the address, else say plainly that
     // the call left neither and what is above is all there is.
     const now_ = urgent ? ' עכשיו' : '';
@@ -284,11 +343,13 @@ if (mode === 'new' || mode === 'page') {
   lines.push(mention('management') + ' ' + mention(dept) + ' דייר מחכה כבר ' + minutes + ' דקות ואף אחד לא ענה לו.');
   lines.push('סיבה: ' + (REASON[reason] || reason) + '.' + (phone ? ' הטלפון של הדייר: ' + phone : ''));
   lines.push(voice ? 'זאת הייתה שיחת טלפון: מישהו צריך להתקשר לדייר עכשיו' + (phone ? ' (' + phone + ')' : (where ? ' (' + where + ')' : '')) + ' ואז לסגור את השיחה הזאת כאן (Resolve).'
+                   : phoneCall ? 'מישהו צריך לענות לו כאן עכשיו, או להתקשר אליו.'
                    : 'מישהו צריך לענות לו כאן עכשיו.');
 } else {
   lines.push(VALID.map(mention).join(' ') + ' דייר מחכה כבר ' + minutes + ' דקות, גם אחרי שההנהלה קיבלה את זה.');
   lines.push('סיבה: ' + (REASON[reason] || reason) + '.' + (phone ? ' הטלפון של הדייר: ' + phone : ''));
   lines.push(voice ? 'זאת הייתה שיחת טלפון: מישהו חייב להתקשר לדייר עכשיו' + (phone ? ' (' + phone + ')' : (where ? ' (' + where + ')' : '')) + ' ואז לסגור את השיחה הזאת כאן (Resolve).'
+                   : phoneCall ? 'מישהו חייב לענות לו כאן עכשיו, או להתקשר אליו.'
                    : 'מישהו חייב לענות לו כאן עכשיו.');
 }
 const note = lines.join('\n');
@@ -300,11 +361,16 @@ const note = lines.join('\n');
 // with the changes laid over them, staff-set attributes included.
 const iso = now.toISO();
 let change;
-if (mode === 'new') {
+if (addition) {
+  // More of a matter moves nothing: when it started, when it was paged, the
+  // ladder. Only its words are remembered.
+  change = { handover_notes: notes.join(',') };
+} else if (mode === 'new') {
   change = { handover_at: iso, handover_reason: reason, handover_reasons: reasons.join(','),
              handover_department: dept, handover_channel: channel,
              handover_source: String(inp.source || 'tool'), handover_paged_at: page ? iso : '',
-             handover_escalation: 0 };
+             handover_escalation: 0, handover_notes: notes.join(','),
+             handover_said: phoneCall ? desc.slice(0, 500) : '', handover_address: phoneCall ? where : '' };
 } else if (mode === 'page') {
   change = { handover_paged_at: iso };
 } else if (mode === 'served') {
@@ -315,7 +381,7 @@ if (mode === 'new') {
 const stamp = Object.assign({}, ca, change);
 
 return [{ json: {
-  skip, why, upgrade, mode, conv_id: conv.id, dept, team_id: TEAMS[dept], priority,
+  skip, why, upgrade, addition, mode, conv_id: conv.id, dept, team_id: TEAMS[dept], priority,
   in_hours: inHours, page, labels: want, note, stamp,
 } }];
 """
@@ -373,14 +439,17 @@ def workflow():
     D = "$('Decide the routing').first().json"
     nodes = [
         {"id": "handover-sticky", "name": "How a handover pages a department",
-         "type": "n8n-nodes-base.stickyNote", "typeVersion": 1, "position": [0, -300],
-         "parameters": {"width": 1180, "height": 220, "color": 4, "content":
+         "type": "n8n-nodes-base.stickyNote", "typeVersion": 1, "position": [0, -360],
+         "parameters": {"width": 1180, "height": 290, "color": 4, "content":
              "### Hand to a person\n"
              "Inputs: conv_id (Chatwoot display id), phone, reason, department, description, "
              "source (tap | tool | backstop), mode (new | page | escalate1 | escalate2), "
-             "now_override (ISO, tests only), channel (whatsapp | voice; 14 Sep: a voice "
+             "now_override (ISO, tests only), channel (whatsapp | voice | phone; 14 Sep: a voice "
              "note tells the rep to phone the resident and resolve, since nothing typed on "
-             "a Voice-inbox thread reaches the caller).\n"
+             "a Voice-inbox thread reaches the caller; 3 Dec: `phone` is a phone call handed over "
+             "in the caller's own WhatsApp chat, where what the team types reaches them), "
+             "address (phone only). 3 Dec: the same reason again with new words is added to "
+             "the open hand-over as a note, not dropped.\n"
              "The alert is the private note that @mentions the department TEAM: every member "
              "gets a Chatwoot notification. Team assignment alone notifies nobody. "
              "14 Sep: reasons name the matter (payment / billing / move / contract / quote / "
@@ -394,7 +463,7 @@ def workflow():
         {"id": "handover-trigger", "name": "When handed a conversation",
          "type": "n8n-nodes-base.executeWorkflowTrigger", "typeVersion": 1.1, "position": [0, 0],
          "parameters": {"inputSource": "workflowInputs",
-                        "workflowInputs": {"values": [{"name": n, "type": t} for n, t in INPUTS]}}},
+                        "workflowInputs": {"values": [{"name": n, "type": t} for n, t in TRIGGER_INPUTS]}}},
         http("Read the conversation", (240, 0),
              "{{ $('When handed a conversation').first().json.conv_id }}", None,
              method="GET", on_error="continueErrorOutput", retry=False,

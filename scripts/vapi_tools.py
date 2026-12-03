@@ -474,10 +474,17 @@ DEBT_TOOLS = [
         # is no destination configured anywhere; the resident got twenty seconds
         # of silence and then a dropped line. The intake twin has said the honest
         # thing since it was written and this now matches it.
+        # 3 Dec (Homies' report on a test debt call; the owner: "go ahead and fix
+        # all of them"): "Close the call after calling it" sent the agent straight
+        # to its goodbye while the tenant was still talking, and the goodbye's
+        # end-call phrase cut her off. It now asks whether there is anything else;
+        # the prompt's closing rule (the outcome, the goodbye, the hang-up) runs
+        # only once there is nothing more.
         "Call after telling the resident a representative will get back to them, never "
         "before and never on its own. This hands the call to the office in writing; it "
         "does not connect anyone to anyone, so do not say you are putting them through "
-        "and never ask them to hold. Close the call after calling it. Use reason "
+        "and never ask them to hold. Then ask whether there is anything else; the call "
+        "ends only once they have nothing more. Use reason "
         "`ownership` when they say an apartment is not theirs or was never handed over "
         "to them, and pass that apartment as `unit`. Use reason `bank_transfer` when they "
         "want to pay by bank transfer or ask for the account details: you do not have them "

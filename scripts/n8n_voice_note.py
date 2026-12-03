@@ -117,8 +117,14 @@ const reason = s(b.reason) || 'other';
 const identifier = s(b.identifier) || ('voice:call:' + call_id);
 const label = s(b.label);
 const name = label || phone || ('שיחה קולית ' + call_id.slice(0, 8));
+// 3 Dec: the caller's WhatsApp chat with us, found (or opened, for an Israeli
+// mobile) by the Edge Function. With it the hand-over goes into that chat,
+// where what the team writes reaches them, and the Voice inbox is skipped.
+const wa = Number(b.wa_conv_id);
+const wa_conv_id = Number.isInteger(wa) && wa > 0 ? wa : null;
+const address = label || [building, unit ? 'דירה ' + unit : ''].filter(Boolean).join(', ');
 return [{ json: {
-  call_id, phone, building, unit, reason, label,
+  call_id, phone, building, unit, reason, label, wa_conv_id, address,
   department: s(b.department), description: s(b.description).slice(0, 500),
   source: ['tool', 'backstop'].includes(s(b.source)) ? s(b.source) : 'tool',
   identifier, name,
@@ -234,6 +240,12 @@ def workflow(cred_id, inbox_id, sub_id):
         "source": "={{ %s.source }}" % SHAPED,
         "mode": "new", "now_override": "", "channel": "voice",
     }
+    # 3 Dec: the same hand-over, in the caller's WhatsApp chat (channel `phone`), with the address the call
+    # gave, which the chat does not hold. Its schema carries `address`, the one input only this node passes.
+    wa_schema = [{"id": n, "displayName": n, "required": False, "defaultMatch": False,
+                  "display": True, "canBeUsedToMatch": True, "type": t} for n, t in H.TRIGGER_INPUTS]
+    wa_values = dict(values, conv_id="={{ %s.wa_conv_id }}" % SHAPED, channel="phone",
+                     address="={{ %s.address }}" % SHAPED)
     nodes = [
         {"id": "voicenote-sticky", "name": "Why a phone call gets a Chatwoot thread",
          "type": "n8n-nodes-base.stickyNote", "typeVersion": 1, "position": [0, -600],
@@ -247,6 +259,9 @@ def workflow(cred_id, inbox_id, sub_id):
              "what sets `waiting_since`, so the handback ticker does not mark it served), then "
              "\"Hand to a person\" with channel voice -- the same mention the WhatsApp bot "
              "makes, whose note tells the rep to phone the resident and resolve. "
+             "3 Dec: when the Edge Function sends the caller's WhatsApp chat (`wa_conv_id`), the "
+             "hand-over goes there instead (channel phone, with the address), where what the team "
+             "writes reaches the tenant, and none of the Voice-inbox steps run. "
              "Admin token for the contact calls (not on the bot's allow-list); the note "
              "itself is the sub-workflow's, on the bot. Built by scripts/n8n_voice_note.py."}},
         {"id": "voicenote-webhook", "name": "Voice tool call", "type": "n8n-nodes-base.webhook",
@@ -258,65 +273,73 @@ def workflow(cred_id, inbox_id, sub_id):
         set_node("Voice inbox", (240, 0), "voicenote-inbox",
                  [("inbox_id", "number", "={{ %d }}" % inbox_id)]),
         code("Shape the caller", (480, 0), SHAPE, "voicenote-shape"),
-        code("What to search for", (720, 0), CANDIDATES, "voicenote-candidates"),
-        http("Find the contact", (960, 0),
+        H.if_node("Their WhatsApp chat?", (720, 0), "={{ !!$json.wa_conv_id }}", "voicenote-whatsapp"),
+        {"id": "voicenote-hand-whatsapp", "name": "Let the team know in their WhatsApp",
+         "type": "n8n-nodes-base.executeWorkflow", "typeVersion": 1.2, "position": [960, -240],
+         "parameters": {"workflowId": {"__rl": True, "value": sub_id, "mode": "id"},
+                        "workflowInputs": {"mappingMode": "defineBelow", "value": wa_values,
+                                           "matchingColumns": [], "schema": wa_schema},
+                        "mode": "once", "options": {"waitForSubWorkflow": False}},
+         "onError": "continueRegularOutput"},
+        code("What to search for", (960, 0), CANDIDATES, "voicenote-candidates"),
+        http("Find the contact", (1200, 0),
              "/contacts/search?q={{ encodeURIComponent($json.q) }}", None, method="GET"),
-        code("Pick the contact", (1200, 0), PICK, "voicenote-pick"),
-        H.if_node("Contact exists?", (1440, 0), "={{ !!$json.contact_id }}", "voicenote-exists"),
-        H.if_node("Fill the contact in?", (1680, -180), "={{ $json.fill === true }}", "voicenote-fill"),
+        code("Pick the contact", (1440, 0), PICK, "voicenote-pick"),
+        H.if_node("Contact exists?", (1680, 0), "={{ !!$json.contact_id }}", "voicenote-exists"),
+        H.if_node("Fill the contact in?", (1920, -180), "={{ $json.fill === true }}", "voicenote-fill"),
         # The same call, now with an address or a number it did not have at
         # its first note. A 422 (the number belongs to another contact) is
         # ignored: the thread is still this call's.
-        http("Fill the contact in", (1920, -360), "/contacts/{{ $json.contact_id }}",
+        http("Fill the contact in", (2160, -360), "/contacts/{{ $json.contact_id }}",
              "={{ JSON.stringify(Object.assign({}, %s.label ? { name: %s.label } : {}, "
              "%s.phone ? { phone_number: %s.phone } : {})) }}" % (SHAPED, SHAPED, SHAPED, SHAPED),
              method="PUT", retry=False),
-        http("Create the contact", (1680, 180), "/contacts",
+        http("Create the contact", (1920, 180), "/contacts",
              "={{ JSON.stringify(Object.assign({ inbox_id: $('Voice inbox').first().json.inbox_id, "
              "name: %s.name, identifier: %s.identifier }, "
              "%s.phone ? { phone_number: %s.phone } : {})) }}" % (SHAPED, SHAPED, SHAPED, SHAPED),
              on_error="continueErrorOutput", retry=False),
-        code("Created id", (1920, 180), CREATED, "voicenote-created"),
+        code("Created id", (2160, 180), CREATED, "voicenote-created"),
         # Two notes from one call in the same second: the second create is a
         # 422 (identifier taken) and the contact it wanted exists now; a number
         # that belongs to another contact is a 422 too, and the search by
         # call finds nothing -- so the retry creates without the number.
-        http("Search again", (1920, 360),
+        http("Search again", (2160, 360),
              "/contacts/search?q={{ encodeURIComponent(%s.identifier) }}" % SHAPED, None, method="GET"),
-        code("Pick again", (2160, 360), PICK, "voicenote-pick-again"),
-        H.if_node("Found it after all?", (2400, 360), "={{ !!$json.contact_id }}", "voicenote-found"),
-        http("Create without the number", (2640, 540), "/contacts",
+        code("Pick again", (2400, 360), PICK, "voicenote-pick-again"),
+        H.if_node("Found it after all?", (2640, 360), "={{ !!$json.contact_id }}", "voicenote-found"),
+        http("Create without the number", (2880, 540), "/contacts",
              "={{ JSON.stringify({ inbox_id: $('Voice inbox').first().json.inbox_id, "
              "name: %s.name, identifier: %s.identifier }) }}" % (SHAPED, SHAPED),
              on_error="stopWorkflow", retry=True),
-        code("Created id (no number)", (2880, 540), CREATED, "voicenote-created-2"),
+        code("Created id (no number)", (3120, 540), CREATED, "voicenote-created-2"),
         # Fed by four paths: the pick, a create, a fill-in (Chatwoot answers a
         # PUT with the contact under payload) and a failed fill-in (the pick
         # still holds the id).
-        set_node("The contact", (3120, 0), "voicenote-contact",
+        set_node("The contact", (3360, 0), "voicenote-contact",
                  [("contact_id", "number",
                    "={{ $json.contact_id || (($json.payload || {}).contact || {}).id "
                    "|| $('Pick the contact').first().json.contact_id }}")]),
-        http("The contact's conversations", (3360, 0),
+        http("The contact's conversations", (3600, 0),
              "/contacts/{{ $json.contact_id }}/conversations", None, method="GET"),
-        code("Reuse or create?", (3600, 0), REUSE, "voicenote-reuse"),
-        H.if_node("Have a conversation?", (3840, 0), "={{ !!$json.conv_id }}", "voicenote-have"),
-        http("Create the conversation", (4080, 180), "/conversations",
+        code("Reuse or create?", (3840, 0), REUSE, "voicenote-reuse"),
+        H.if_node("Have a conversation?", (4080, 0), "={{ !!$json.conv_id }}", "voicenote-have"),
+        http("Create the conversation", (4320, 180), "/conversations",
              "={{ JSON.stringify({ inbox_id: $('Voice inbox').first().json.inbox_id, "
              "contact_id: $json.contact_id, status: 'open', "
              "additional_attributes: { channel: 'voice', call_id: %s.call_id, "
              "building: %s.building, unit: %s.unit, phone: %s.phone } }) }}"
              % (SHAPED, SHAPED, SHAPED, SHAPED),
              on_error="stopWorkflow", retry=True),
-        set_node("The conversation", (4320, 0), "voicenote-conversation",
+        set_node("The conversation", (4560, 0), "voicenote-conversation",
                  [("conv_id", "number", "={{ $json.conv_id || $json.id }}")]),
-        http("Post the caller's words", (4560, 0),
+        http("Post the caller's words", (4800, 0),
              "/conversations/{{ %s }}/messages" % CONV,
              "={{ JSON.stringify({ content: %s.description || ('שיחה קולית: ' + %s.reason), "
              "message_type: 'incoming', private: false }) }}" % (SHAPED, SHAPED),
              on_error="stopWorkflow", retry=True),
         {"id": "voicenote-hand", "name": "Let the team know", "type": "n8n-nodes-base.executeWorkflow",
-         "typeVersion": 1.2, "position": [4800, 0],
+         "typeVersion": 1.2, "position": [5040, 0],
          "parameters": {"workflowId": {"__rl": True, "value": sub_id, "mode": "id"},
                         "workflowInputs": {"mappingMode": "defineBelow", "value": values,
                                            "matchingColumns": [], "schema": schema},
@@ -330,7 +353,8 @@ def workflow(cred_id, inbox_id, sub_id):
     connections = {
         "Voice tool call": {"main": [link("Voice inbox")]},
         "Voice inbox": {"main": [link("Shape the caller")]},
-        "Shape the caller": {"main": [link("What to search for")]},
+        "Shape the caller": {"main": [link("Their WhatsApp chat?")]},
+        "Their WhatsApp chat?": {"main": [link("Let the team know in their WhatsApp"), link("What to search for")]},
         "What to search for": {"main": [link("Find the contact")]},
         "Find the contact": {"main": [link("Pick the contact")]},
         "Pick the contact": {"main": [link("Contact exists?")]},
@@ -376,6 +400,8 @@ def main():
     decide = next((n for n in live_sub["nodes"] if n["name"] == "Decide the routing"), None)
     if decide is None or "handover_channel" not in (decide["parameters"].get("jsCode") or ""):
         sys.exit("The live sub-workflow does not know `channel` yet: python scripts/n8n_handover.py --apply --publish first.")
+    if "phoneCall" not in (decide["parameters"].get("jsCode") or ""):
+        sys.exit("The live sub-workflow does not know the `phone` channel yet: python scripts/n8n_handover_phone.py --apply first.")
 
     cred_id = e.get("N8N_VOICENOTE_CRED_ID", "").strip() or "PENDING"
     old_cred = None

@@ -308,6 +308,17 @@ PRONUNCIATION = [
     # and a sound needs an ear. If ועד הבית still lands wrong, the problem is the
     # voice rather than the phrase, and that is a different change.
     ("ועד בית", "ועד הבית"),
+    # 3 DEC: הגבייה WAS SAID "HA-GAVI". Homies' report on a test debt call: the
+    # transcript heard מצוות הגבי and הגביש where the model had written מצוות
+    # הגבייה (Vapi's log holds the model's own text). Ear's proxy, 3 Dec: the
+    # debt voice (ba765d50, sonic-3.5, its dictionary) through local Whisper.
+    # The bare word came back עגבי, אגבי, הגבי, הגאבי (0 of 4); the root pointed
+    # alone, הגְּבִיָּה, 2 of 4; pointed with the article, הַגְּבִיָּה, 3 of 4 as
+    # הגבייה and the fourth הגביעה, the ending kept. So the article's form is
+    # rewritten whole, first; any other form gets the pointed root. Not the
+    # one-yod spelling: inside לגביה ("about her") it would rewrite another word.
+    ("הגבייה", "הַגְּבִיָּה"),
+    ("גבייה", "גְּבִיָּה"),
 ]
 
 # ---------------------------------------------------------------------------

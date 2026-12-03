@@ -8,24 +8,26 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
-> **3 Dec, read only: Homies' reports on a test debt call (#142) and on #140, the causes found, NOTHING CHANGED; every fix waits on the owner's go** (the owner, with the call's dashboard row and three staff messages: "please check this out and let me know"; WORKLOG 3 Dec).
-> - **The debt call** (14:11 UTC, Vapi `01a23c3e…`, a sample flat 30 that Homies' staff created in OXS at 14:05 UTC, on a staff member's own phone):
->   - **Hung up on her mid-sentence:** `transfer_to_human`'s description ends "Close the call after calling it". So the goodbye came in the same turn as the answer to "which representative?", and Vapi hung up on its end-call phrase at once (`endedReason` `assistant-said-end-call-phrase`) while she was talking.
->   - **"גבי" / "גביש" for "גבייה":** the model's own text (`messagesOpenAIFormatted`), not the voice. It was gpt-5.6-sol at `reasoningEffort` minimal, translating the tool's English "a representative from the collections team". The same model writes "2º" for "שנייה" ("חכה 2º"): 7 lines in 6 calls since 16 Nov, real tenants' included.
->   - **No link:** `apartment_unknown`. OXS's flat 30 was 6 minutes old, and our `apartments` copy refreshes twice a day (1-29 only).
->   - **Its ticket never reached OXS:** 255-1467-26 (payment, open) sits in our table only. `send_payment_link` calls `oxsMirror` with no type, and since 24 Nov the every-tenant gate (`OXS_MIRROR_TYPES`) goes by type. It is the only open voice payment ticket since 24 Nov.
->   - **The bank details reached nobody:** a voice hand-over opens in the Voice inbox (#142). A reply there goes nowhere, as the note says, and a staff member posted the account details there at 14:23 UTC and resolved it.
->   - **The choppy start, not proven:** each turn took model 0.7 s and voice 0.6 s. Vapi's log has four whole-pipeline stalls of about 0.15 s (`call.driftDetected` at 23, 68, 74, 90 s), none in 30-40 s where she lost it. The pcap holds SIP only. The recording on the dashboard is Vapi's own copy.
-> - **#140** (WhatsApp, a new tenant):
->   - Her second `notify_team` (flat, name, phone, 11:33 UTC) was dropped by "Hand to a person" as "already noted (move) within the last 24h". So "רשמתי את כל הפרטים והוספתי אותם לבקשה שלך" reached no note.
->   - The bot then spoke of updating her details in our system. Nothing of ours writes tenants into OXS (its tenants module is closed to our keys).
-> - **Fixes proposed, none made:**
->   - the debt agent says goodbye only after the tenant has nothing more;
->   - the Hebrew hand-over sentence is written into its tool text, and the voice reads "2º" as "שנייה";
->   - the mirror call passes `payment` / `voice`;
->   - a flat missing from our copy is fetched from OXS on the spot;
->   - a phone call's hand-over opens in the tenant's WhatsApp chat (a template first outside 24 h);
->   - a later note in the same hand-over is added, not dropped, and the bot says "I recorded it" (the one-voice rule: nothing "passed on"), never that it updates the system (sandbox first).
+> **3 Dec, LIVE 15:31-15:55 UTC: FIVE OF THE SIX FIXES FROM A STAFF MEMBER'S TEST DEBT CALL (#142) AND FROM #140; THE SIXTH, THE BOT'S WORDS ON #140, IS NOT LIVE (SANDBOX FIRST)** (the owner: "go ahead and fix all of them", after the read-only findings; WORKLOG 3 Dec).
+> - **Two causes were wrong in the findings and are corrected:** a Vapi call's `messages` and transcript are Deepgram's hearing of the bot's voice; the AI's own text is `completionText` in the call log (`artifact.presignedLogUrl`, "LLM response completed").
+>   - The AI wrote "מצוות הגבייה" correctly; the voice said it so that it was heard as "הגבי" / "הגביש".
+>   - "2º" is Deepgram's spelling of the spoken "שנייה" in "חכה שנייה" / "רק שנייה", which Vapi says by itself while `send_payment_link` runs (the AI's text that turn is empty; the tool has no waiting line of ours). Nothing to fix; note that "חכה" is masculine.
+> - **Live:**
+>   1. **The debt agent says goodbye only once the tenant has nothing more:** `transfer_to_human`'s text and the debt prompt (15:55 UTC, `vapi_sync.py debt --keep-voice --apply`, drift 0 after).
+>   2. **"גבייה" is pointed in the voice replacements of both phone agents** (33 replacements; 15:55:23 and 15:55:43 UTC). The ear test gave 3 of 4 right and 1 close, against 0 of 4 for the bare word.
+>   3. **A phone call's hand-over opens in the caller's WhatsApp chat** (debt-tools v182, PR #47, deployed 15:47:35 UTC; "Voice team note" `pduAdXjX1EU7cA6E` 15:43:35 UTC; "Hand to a person" `oB66atFlWwtkSGgN` 15:41:48 UTC). The note says to answer there, with the template `homies_message_he` first outside 24 hours. With no WhatsApp chat to be had (a test prefix, a bad number, Chatwoot failing), the Voice inbox path runs as before. **Not yet seen on a real call: check the first one** (Chatwoot's create path for a number with no chat is unproven in production).
+>   4. **The debt call's payment ticket reaches OXS:** the mirror passes `payment` and `voice` (debt-tools v181, PR #46, merged 15:31 UTC).
+>   5. **A flat missing from our copy is found by the call's own charges** (`charges.apartment_ref`, all agreeing on one, the building still checked; same PR).
+>   6. **(a) A same-reason note with new words within 24 hours is added to the open hand-over**, not dropped: same department and priority, no new labels, no quote email. Repeated words and hand-overs from before the change still skip (fingerprints in `handover_notes`).
+> - **Waiting:**
+>   - **6b, the WhatsApp wording:** Michael says he recorded the details ("רשמתי") and never that he updates the system or passed anything on (#140: "העברתי אותה להנהלה, שמעדכנת את הפרטים במערכת", then "התכוונתי לעדכון הפרטים שלך במערכת שלנו"). Sandbox first; live only on the owner's word, through `check_whatsapp_rules.py` with an epoch bump. The incoming phone agent's twin is owed with it.
+>   - **A test call to prove 1-5 on the debt agent** is paid (a few cents) and waits on the owner's go; `vapi_transfer.py --balance` first.
+> - **The scripts:**
+>   - `n8n_handover_phone.py` patches live "Hand to a person" (4 nodes; it refuses unless the decision code matches base `4743fb238faf6bdb`; `--restore` puts `local/n8n-handover-live-03dec-before-phone.json` back). **Never run `n8n_handover.py --apply` plain:** live also carries the quote nodes from `n8n_handover_quote.py`.
+>   - `n8n_voice_note.py --apply` refuses unless live "Hand to a person" knows `phone`. Its snapshot from before is `local/n8n-voicenote-live-03dec-before-phone.json` (no `--restore`; put it back by hand).
+> - **Rollback:** reverting PR #47 alone sends every call back to the Voice inbox, whatever n8n holds; then the two n8n snapshots, the voice note first. Revert PR #46 for 4-5, and `vapi_sync.py debt` / `vapi_set_voice.py` from the previous commit for 1-2.
+> - **The realtime sync (answered in chat):** OXS has no webhooks, and our copy refreshes at 00:00 and 15:00 Israel. Three steps: look up on the spot what is missing (done today for a debt call's flat), run the sync every hour in the day (it fits OXS's 1,000 calls an hour per key), and ask OXS for webhooks. Writing a new tenant into OXS needs a tenants key with full access and Yariv's go.
+> - **Still not proven from the call:** the choppy start (model 0.7 s and voice 0.6 s a turn; four stalls of about 0.15 s, none where she lost the sentence).
 >
 > **3 Dec, LIVE 12:52:07 UTC (WhatsApp epoch 119; PR #45, main `33213a8`): BEFORE ANY TICKET, THE PAYMENT TICKET INCLUDED, MICHAEL NAMES THE BUILDING AND FLAT AND OPENS ONLY ON A YES** (Yariv on #135: "אני צריך בקשה שהבוט ישאל מה הכתובת של הבניין"; the owner: "the bot should always ask for the address", then, after their own sandbox chat, "it worked, push it live"; WORKLOG 3 Dec).
 > - **What it does:** before a ticket, short questions one at a time (what and where, the flat or the common parts; since when and how often only when it matters; a photo if they have one). Then Michael asks whether to open it and names the building and flat he will record, even when the tenant already gave them, a recognised sender too. If they are missing he asks for them in that question. He opens only on a yes.
