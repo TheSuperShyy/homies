@@ -11,6 +11,28 @@ conversation that produced it.
 
 ## 2026-12-03
 
+### Homies' reports on a test debt call (#142) and on #140, read only (the owner, with the call's dashboard row and three staff messages: "please check this out and let me know"), 13:45-14:45 UTC
+- **The reports:** a staff member's test debt call to a sample flat she created in OXS (choppy at the start; asked for a card link and was told the office would send it; no ticket in OXS; "גבי/גביש" for "גבייה"; hung up on her mid-sentence; the bank details sent afterwards never reached her). Another staff member on #140: the bot said it was entering a new tenant's details and did not, and nothing syncs to OXS.
+- **The call** (14:11:10-14:13:02 UTC, 112 s; Vapi `01a23c3e-acdf-7000-96bd-5e91a294a203`, debt agent `4bc03b57`, gpt-5.6-sol at minimal on the fast tier):
+  - `send_payment_link` {unit 30}: `sent:false, reason apartment_unknown`, reference 255-1467-26. OXS's flat 30 has id `6b117741…`, created 14:05:53 UTC. Our `apartments` for the building hold 1-29.
+  - 255-1467-26 (payment, voice, open) has `oxs_ref` null. `send_payment_link`'s `oxsMirror(...)` passes no `type`/`via`, so `oxsMirrorAllowed` returns false for any number off `OXS_MIRROR_PHONES`, and `OXS_MIRROR_TYPES` (every type, payment included, since 24 Nov) never applies. Payment tickets since 24 Nov: 3 voice ones resolved (by design not mirrored), #135's WhatsApp one mirrored, and this one missed.
+  - `transfer_to_human` {bank_transfer} paged Collections in #142 (Voice inbox 2). A staff member posted the account details there at 14:23:07 UTC and resolved it at 14:23:11 UTC. Nothing there reaches a caller.
+  - The words: the model's own text has "מצוות הגבי", "מצוות הגביש שלה", "תודה שהקדשתי" and "חכה 2º". The tool's description gives the hand-over sentence in English. "2º" stands for "שנייה" on 7 lines in 6 calls since 16 Nov (the 2 Dec real calls included).
+  - The end: `transfer_to_human`'s description says "Close the call after calling it". The answer to "לאיזה נציג?" ended "תודה, יום טוב ולהתראות", and `endedReason` is `assistant-said-end-call-phrase`. The phrases are יום טוב, ולהתראות and two English ones; the caller was cut off mid-sentence.
+  - The start: turn latencies were model 0.7, voice 0.64, transcriber 0.37 and endpointing 0.51 s on average. `call.driftDetected` fired on all four audio streams at once at 23.1, 67.8, 74.0 and 89.8 s (drift 104-159 ms), but not during 30-40 s, the sentence she could not hear. `presignedPcapUrl` holds SIP only (209 packets). Not settled; the recording is Vapi's copy.
+- **#140** (WhatsApp, 11:20-11:35 UTC):
+  - `notify_team` move at 11:20:45: paged Management.
+  - `notify_team` move again at 11:33:43, with flat, name and phone. "Hand to a person" run 229419: `skip: already noted (move) within the last 24h`. The bot's "רשמתי את כל הפרטים והוספתי אותם לבקשה שלך" therefore reached no note.
+  - At 11:35 the bot said it meant updating her details in our system. Nothing writes tenants into OXS (the tenants module answers our keys 403, CONTEXT 1 Dec). A staff member registered her by hand at 14:18 UTC.
+- **Proposed, not made:**
+  - the goodbye only once the tenant is done;
+  - the Hebrew sentence in the tool text, and a "2º" → "שנייה" voice replacement;
+  - `type: "payment", via: "voice"` in that mirror call;
+  - a missing flat fetched from OXS on the spot;
+  - a phone hand-over opened in the tenant's WhatsApp chat;
+  - a same-reason note within 24 h added to the hand-over, not dropped, and the bot's wording.
+- Nothing written anywhere: Vapi, Chatwoot, n8n, Supabase and OXS were read only.
+
 ### An update for Yariv, drafted in chat (the owner: "give me a quick message to yariv like hey i have updated the chatbots following your feedbacks from these and that"), 13:31 UTC
 - Hebrew, in the shape of the 18-19 Nov updates, with the English under it: `local/yariv/2026-12-03-update.txt`. Nothing sent.
 - The bot's list, all from his feedback and all live:
