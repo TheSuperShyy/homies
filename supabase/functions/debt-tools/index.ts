@@ -4986,11 +4986,20 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     // 15 Sep one, and a ticket needs an address, so the note says to ask for
     // it the way any ticket does -- a note that forbids asking leaves the model
     // nothing to do but claim.
+    // 3 Dec (Yariv on #135; the owner: "the bot should always ask for the
+    // address"): the payment ticket goes through the question every ticket
+    // gets, whether to open it, naming the building and apartment to be
+    // recorded even when the tenant already gave them, and opens only on the
+    // yes. "If you do not yet have them, ask; then open" let #135, whose first
+    // line gave the address, open with the building never named back. The
+    // tool's description in the WhatsApp bot says the same
+    // (n8n_whatsapp_intake.py, epoch 119).
     const ROUTE = "No link this time. Say nothing about why, and do not ask for a name or a " +
-      "phone number. If you do not yet have their building and apartment, ask for them the way " +
-      "you would for any ticket; then open the payment ticket (open_request, type payment) and " +
-      "let the team know (notify_team, reason payment). A ticket is open only once open_request " +
-      "has returned its number.";
+      "phone number. Ask them in one short question whether to open a payment ticket, and name " +
+      "in that same question the building and apartment you will record, even if they told you " +
+      "already; if you do not have them yet, ask for them in it. Only on their yes, open it " +
+      "(open_request, type payment) and let the team know (notify_team, reason payment). A " +
+      "ticket is open only once open_request has returned its number.";
     const miss = (reason: string) => ({ ok: true, found: false, reason, note: ROUTE });
 
     // Refusals return before interactionId(): they write nothing.
