@@ -2088,13 +2088,24 @@ type LinkHit =
 async function oxsLinkFor(
   r: { id: string; building: string | null; oxs_ref: string | null },
   unit: string,
+  chargeIds: string[] = [],
 ): Promise<LinkHit> {
   const { data: b } = await db.from("buildings").select("id").eq("address", r.building ?? "").maybeSingle();
-  if (!b || !unit) return { ok: false, reason: "apartment_unknown" };
-  const { data: flats } = await db.from("apartments").select("id,number").eq("building_id", b.id);
-  const hits = (flats ?? []).filter((f: any) => String(f.number ?? "").trim() === unit);
-  if (hits.length !== 1) return { ok: false, reason: "apartment_unknown" };
-  const apartmentId = String(hits[0].id);
+  let apartmentId: string | null = null;
+  if (b && unit) {
+    const { data: flats } = await db.from("apartments").select("id,number").eq("building_id", b.id);
+    const hits = (flats ?? []).filter((f: any) => String(f.number ?? "").trim() === unit);
+    if (hits.length === 1) apartmentId = String(hits[0].id);
+  }
+  // 3 Dec (Homies' report on a test debt call): the flat was opened in OXS six
+  // minutes before the call, and our copy of buildings and flats is refreshed
+  // twice a day, so the link was refused as apartment_unknown although the
+  // call's own debt rows named the flat. A debt call's charges carry the flat's
+  // OXS id (044's apartment_ref, written by the debt sync at the press), so
+  // when our copy has no single flat by that number the link is asked for by
+  // that id. The chat bot passes no charges and is unchanged.
+  if (!apartmentId && chargeIds.length) apartmentId = await apartmentOfCharges(chargeIds);
+  if (!apartmentId) return { ok: false, reason: "apartment_unknown" };
 
   const { data: prior } = await db.from("payment_links").select("link,payer_id")
     .eq("resident_id", r.id).eq("apartment_id", apartmentId).not("link", "is", null)
@@ -2130,7 +2141,9 @@ async function oxsLinkFor(
   }
   const links: any[] = Array.isArray(d?.data?.links) ? d.data.links : [];
   if (!links.length) return { ok: false, reason: "no_active_payer" };
-  if (d.data?.buildingId && String(d.data.buildingId) !== String(b.id)) {
+  // A flat found by its id alone, in a building our copy does not hold yet, has
+  // nothing to be compared with; the id came from OXS's own debt for this call.
+  if (b && d.data?.buildingId && String(d.data.buildingId) !== String(b.id)) {
     console.error("payment link building mismatch", apartmentId);
     return { ok: false, reason: "apartment_unknown" };
   }
@@ -2139,6 +2152,17 @@ async function oxsLinkFor(
     ?? (links.length === 1 ? links[0] : null);
   if (!pick?.link) return { ok: false, reason: "unavailable" };
   return { ok: true, link: String(pick.link), apartmentId, payerId: pick.payerId ? String(pick.payerId) : null, reused: false };
+}
+
+/** The one OXS flat id these charges carry (044's apartment_ref); null when none or several. */
+async function apartmentOfCharges(chargeIds: string[]): Promise<string | null> {
+  const { data, error } = await db.from("charges").select("apartment_ref").in("id", chargeIds);
+  if (error) {
+    console.error("charges apartment_ref read failed", error.message);
+    return null;
+  }
+  const refs = [...new Set((data ?? []).map((c: any) => String(c.apartment_ref ?? "").trim()).filter(Boolean))];
+  return refs.length === 1 ? refs[0] : null;
 }
 
 /** "יולי 2026", oldest first, each month once. */
@@ -2710,12 +2734,21 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
       // oxsReportedBy() matches the reporter on that exact string, and a
       // near-miss there costs the name on the call.
       // Never for a probe (10 Nov): a test of this tool must not write into OXS.
+      //
+      // 3 Dec (Homies' report on a test debt call, then the owner: "go ahead and
+      // fix all of them"): this call passed no type, and since 24 Nov the mirror
+      // admits any reporter by type alone (OXS_MIRROR_TYPES, every type), so a
+      // call with none was left out unless the number was on the old phone list.
+      // It now passes what the row is (payment), the channel, the tenant's name
+      // and the number to call back, as open_request does.
       if (!sent && !isProbeCall(ctx.callId)) {
         const m = await matchBuilding(r.building);
         if (m.status === "found") {
           await oxsMirror(String(m.building.id), description, unit || null,
                           String(t.reference), String(t.id), String(r.phone),
-                          unit || null, String(m.building.address));
+                          unit || null, String(m.building.address),
+                          String(r.full_name ?? "").trim() || null, String(r.phone),
+                          "payment", channel(ctx));
         } else {
           console.log("payment link ticket not mirrored: building", m.status, t.reference);
         }
@@ -2744,7 +2777,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     // A probe may ask for the template although the window is open, so the path
     // a debt call takes can be proven on a phone that wrote to us today.
     const forceTemplate = isProbeCall(ctx.callId) && args?.force_template === true;
-    const got = await oxsLinkFor(r, unit);
+    const got = await oxsLinkFor(r, unit, t.charges.map((c) => String(c.charge_id)));
     sw.lap("link");
     if (!got.ok) {
       row.note = got.reason;
