@@ -26,9 +26,14 @@ appended to.
 >   - The health watch emails `handover-unpaged` if a hand-over is still unpaged 10 minutes into office hours.
 >   - The ticker's error workflow is "Homies — Bot error alert".
 > - **The team will notice:** hand-over labels now stay until a person replies in the chat. Until now they went a minute after the bot's reply.
-> - **Not done (not asked):** the 5 dropped ones were not re-paged.
+> - **The 5 dropped ones were not re-paged (not asked).** As of 11:55 UTC on 3 Dec:
+>   - #128, #132 and #134 have a person's reply and are resolved. #136 was resolved with no reply in the chat.
+>   - **#135 is still open with no person's reply.** The ticker and the watch can't see it, because the old sweep took its labels at 09:00 on 3 Dec.
 >   - #135 is our 255-1463-26, OXS **255-31026-26** (מלכי ישראל 11, flat 3). Its tenant is not on file (the building has been in OXS since 1 Dec) and still waits for Collections.
-> - **Not tested live end to end** (a hand-over would page Homies' staff). The first real one shows in the ticker's runs: `Read the messages`, then `Waiting for a person?`.
+> - **Proven live on 3 Dec, in office hours:** #140 (11:21 UTC) and #141 (11:39 UTC) were each handed to Management and paged at once.
+>   - Chatwoot set `waiting_since` back to 0 after the bot's replies. Both still carried their labels at 11:56 UTC, and the deployed rules decide nothing (they wait for a person). The old code would have cleared them within a minute.
+>   - 104 ticker runs and 21 watch runs since the apply, all successful. The watch had nothing to email.
+> - **Not seen yet:** a 09:00 sweep with the new code. The first is Sunday 6 Dec, 09:00 Israel (07:00 UTC). It shows in the ticker's runs as `Hand to a person`.
 >
 > **2 Dec, LIVE (PR #40, main `ecfad30`, function v178): the line above a debt call's payment link is written by Gemini 3.1 Pro, with GPT-6.1 Terra as the cheaper fallback** (the owner: "change it to gemini 3.1 pro too and add a fallback of a cheaper model like gpt 6 terra"). It only runs when the tenant's 24-hour window is open; otherwise the template goes. The old `gemini-2.5-flash` is no longer served by OpenRouter, so the line had been missing (link alone). Proven by 8 tests with a stand-in for OpenRouter (no credits spent); the first real proof is a debt call to a tenant who wrote in the last 24 hours, where the function's log says `whatsapp line written by …`. `feature/chatbot` carries the three files; it still lacks main's calling-hours files from #37/#38 (dialer.ts, the dashboard's dialer rules and their tests).
 >

@@ -11,6 +11,24 @@ conversation that produced it.
 
 ## 2026-12-03
 
+### Checked live, read only (the owner: "so everything is live and fixed?"), 11:53-12:00 UTC
+- **The sweep fix is running.**
+  - "Homies — Chatwoot handback" is active, last saved 10:10:45 UTC, and carries the new nodes. It has run 104 times since, all successful.
+  - "Homies — Bot health watch" is active, last saved 10:13:56 UTC. It has run 21 times since, all successful, and found nothing to email.
+- **First real hand-overs since the fix:** #140 (11:21:27 UTC) and #141 (11:39:14 UTC), both reason `move`, sent to Management.
+  - Each was paged at the hand-over (a note at the same second, `handover_paged_at` set).
+  - Chatwoot set `waiting_since` back to 0 after the bot's replies, the condition that made the old code call them served.
+  - Both still carried `handover` and `handover-management` at 11:56 UTC, with no person's reply.
+  - The deployed `waitingDecision`, run on their real threads, returns null (waiting for a person). 34 ticker runs read their messages and paged nobody again.
+- **The 5 dropped on 1-2 Dec:**
+  - #128, #132 and #134 have a person's public reply after `handover_at` and are resolved. #134's came at 08:58 UTC today.
+  - #136 is resolved, with no reply in the chat.
+  - **#135 is still open: no person's reply, no labels.** The ticker and the watch only read labelled hand-overs, so it waits on Collections by hand.
+- **The day filter:** GitHub's newest production record for homies-dashboard is `6015b06` (PR #44), status success at 10:46:28 UTC. `/dialer` answers 307 to `/login`. Not seen signed in.
+  - The Vercel token in `.env` gets 403 on this project, so the alias couldn't be checked through Vercel's API.
+- **Not seen yet:** a 09:00 sweep on the new code. The next office-hours morning is Sunday 6 Dec.
+- Nothing was written anywhere. HANDOVER updated.
+
 ### LIVE: the Dialer has a day filter (the owner, with a screenshot of /dialer: "i noticed we dont have a day filter on the dashboard so we cant see how many we called yesterday"), 10:30-10:47 UTC
 - **What staff see on /dialer:** a row above the cards: Today, Yesterday, and a date box for any earlier day (Apply).
   - The cards count that day's calls: Called (today / yesterday / on 2 Dec), Answered, No answer, counted as today's always were (sent to ring that day; picked up or not).
