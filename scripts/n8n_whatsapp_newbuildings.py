@@ -31,7 +31,10 @@ THE WORDS. The sample is Homies' own reply, which the prompt does not quote (sam
 live's Send and its "Reply usable?" guards on 1 Dec (no model): the sample's own way of saying what the details
 are for passes in the singular ("ואני אדאג לעדכן את הפרטים במערכת, לשלוח לך קישור לאפליקציה של הבניין ולעדכן
 אותך כמשתמש בחניה"), so the line describes it that way. "אעדכן אותך" is cut by Send's promise list, and "כדי
-שאוכל" is sent back by the clerk guard; the line uses neither. The sample's plural (שלכם, אתכם) becomes "his and
+שאוכל" is sent back by the clerk guard; the line uses neither.
+3 Dec (#140, n8n_whatsapp_recorded.py; Homies: the bot says it recorded the details, never that it updates
+the system): what the details are for is said without Michael doing it ("כדי לעדכן", no longer "שתדאג לעדכן"),
+and they are recorded in a request, not "in the system". The sample's plural (שלכם, אתכם) becomes "his and
 whoever lives with him", the owner's address rule.
 
 WHAT CHANGES (the same in the sandbox and on live):
@@ -60,17 +63,19 @@ SNAPSHOT = os.path.join(W.ROOT, "local", "n8n-whatsapp-live-before-newbuildings.
 DOC = os.path.join(W.ROOT, "docs", "features", "11-whatsapp-bot", "prompt.md")
 KEY_RE = re.compile(r"^=\{\{ \$json\.to \}\}-(\d+)$")
 
-ANCHOR = ("- **מה שנרשם במערכת, ולא נגמר בצ'אט:** מסמכים, כניסה לדירה ויציאה ממנה והחלפת דיירים, חוזים, הצעות "
-          "מחיר. הסדרי תשלום, ותשלום שלא יצא לו קישור, נרשמים גם כקריאת שירות וגם כהערה.")
+# 3 Dec: the bullet's body only, so the line lands after it whether the heading says "מה שנרשם במערכת" (live
+# today) or "מה שנרשם כבקשה" (n8n_whatsapp_recorded.py): the two go live in either order.
+ANCHOR = ("מסמכים, כניסה לדירה ויציאה ממנה והחלפת דיירים, חוזים, הצעות מחיר. הסדרי תשלום, ותשלום שלא יצא לו "
+          "קישור, נרשמים גם כקריאת שירות וגם כהערה.")
 
 NEW_BUILDINGS_HE = (
     "- **האלוף נחמיה תמרי 2 ו-4, רמת גן:** שני בניינים חדשים שנכנסו לניהול שלנו בסוף נובמבר, והדיירים שלהם נכנסים "
     "עכשיו לדירות. גם החניה וגם האפליקציה של הבניין שם עוברות דרכנו. וזאת החלטה של ההנהלה: דייר משני הבניינים "
     "האלה, בכל פנייה חוץ ממקרה חירום וגז, מתבקש ממך פעם אחת בשיחה, בהודעה אחת, לשלוח את הפרטים המלאים: השמות "
     "המלאים שלו ושל מי שגר איתו בדירה, מספר טלפון, כתובת מייל ותאריך המסירה של הדירה. כאן, בשונה מפרט שחסר לך "
-    "לקריאה, אתה כן אומר לו בשביל מה הם: שתדאג לעדכן את הפרטים שלו במערכת, לשלוח לו קישור לאפליקציה של הבניין "
+    "לקריאה, אתה כן אומר לו בשביל מה הם: כדי לעדכן את הפרטים שלו במערכת, לשלוח לו קישור לאפליקציה של הבניין "
     "ולעדכן אותו כמשתמש בחניה. עניין אחר שהוא כתב עליו, תקלה או תשלום, מטופל קודם, כמו אצל כל דייר, והבקשה הזאת "
-    "באה אחריו. כשהפרטים מגיעים, אתה רושם אותם במערכת עם הכלי שיש לך לזה, כמו כל כניסה לדירה, עם הבניין והדירה, "
+    "באה אחריו. כשהפרטים מגיעים, אתה רושם אותם בבקשה עם הכלי שיש לך לזה, כמו כל כניסה לדירה, עם הבניין והדירה, "
     "ואומר לו שרשמת אותם.")
 
 PROMPT_EDITS = ((ANCHOR, ANCHOR + "\n" + NEW_BUILDINGS_HE),)
