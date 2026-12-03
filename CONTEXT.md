@@ -1478,10 +1478,16 @@ confidence floor, unmatched beats guessed, because a ticket on a confidently
 wrong building reads correct and sends a van to the wrong street. Added
 13 Aug.
 
-**That mirror runs twice a day since 1 Dec (the owner: "make the sync run
-automatically twice a day"; PR #39, main 8b4e64f).** `oxs-sync.yml` runs
-`oxs_buildings_sync.py --quiet --apply` first, at 00:00 and 15:00 Israel, then
-the residents and the requests. A buildings failure does not stop those two, and
+**That mirror runs every hour since 3 Dec (the owner: "lets do every hour so
+the bot is up to date"; PR #48, main 33252bb), after twice a day from 1 Dec (PR
+#39).** `oxs-sync.yml` runs `oxs_buildings_sync.py --quiet --apply` first, at
+minute 17 of every hour, then the residents and the requests. GitHub's cron only
+asks for that hour (runs started 2.5 to 13.5 hours late on 2-3 Dec). The run
+that lands on the hour is a pg_cron job calling workflow_dispatch, which waits
+on a dispatch token (HANDOVER).
+- **OXS fields are not always strings.** From 2 Dec one building's `number`
+  came as a number. `.strip()` on it stopped the tenant import in three runs in
+  a row, and nothing was written. Read OXS fields through `str()`. A buildings failure does not stop those two, and
 the end gate goes red. Until then only a run by hand refreshed `buildings` and
 `apartments`. So a building new in OXS had its tenants in `residents` while
 every address tool answered that it is not ours (`number_not_on_street`). On

@@ -11,6 +11,27 @@ conversation that produced it.
 
 ## 2026-12-03
 
+### LIVE 17:37 UTC (PR #48, main 33252bb): the OXS sync runs every hour, and the tenant import works again (the owner: "ok lets do every hour so the bot is up to date"), 17:15-17:50 UTC
+
+- **Found first: the tenant import had been failing since 2 Dec.**
+  - The Residents step failed in each of the last three real runs: 46872243943 (2 Dec 11:32 UTC), 46932670771 (2 Dec 17:16 UTC) and 47140108203 (3 Dec 15:34 UTC).
+  - One building's `number` comes from OXS as a number, and `.strip()` raised `AttributeError` at building ~181 of 188.
+  - The import writes only after the walk, so no tenants were written after 1 Dec. That's why the bot's list of tenants was behind.
+  - The fix calls `str()` first, for street, number and city.
+- **The schedule:** one cron, `17 * * * *`, replaces the four daylight-saving crons. The `decide` job is gone, because every hour is right at any offset. The /sync page's duration test still holds, since every run is now a real import. Comments in `oxs_buildings_sync.py` and `oxs-requests.yml` were updated to match.
+- **GitHub's cron is best-effort here.**
+  - 3 Dec's 15:00 Israel run started 2.5 hours late. 2 Dec's started 4.3 and 13.5 hours late.
+  - `oxs-requests.yml`'s */15 delivered 1 to 4 runs a day from 19 Nov to 2 Dec.
+  - So an hourly cron asks for the hour; it doesn't promise it.
+- **The reliable timer is Supabase's.** pg_cron, pg_net and Vault are installed, and `oxs-debts-sync` (*/10) ran 144 of 144 times in 24 hours, all succeeded. A pg_cron job calling the workflow's dispatch endpoint would start the sync on the hour.
+- **That needs a GitHub token, and none exists.**
+  - `GITHUB_DISPATCH_TOKEN` was never set in Vercel (HANDOVER's table of missing variables), and none is in `.env`.
+  - It has to be a fine-grained token made on TheSuperShyy, the repo's owner, with Actions read and write on homies only. ClixTeam579 is a collaborator, and a fine-grained token can't reach a repo its account doesn't own.
+  - Waiting on the owner.
+- **feature/chatbot took main's files, unchanged** (9fef8da). debt-tools `index.ts` had stayed at #45 after this afternoon's #46 and #47; I checked that the branch had no newer changes in any of the five files first.
+- **Dates:** the owner's machine shows 4 Dec (Philippines). The repo's notes are UTC, so this evening's "4 Dec" in CONTEXT, HANDOVER, WORKLOG and memory became 3 Dec.
+- **The run started by hand on main:** 47164585306, started 17:37:51 UTC. Result: pending, added below when it ends.
+
 ### Is everything on the #142 and #140 feedback fixed? Answered in chat (the owner: "so is everything fixed? on these feedback")
 
 - **Live:** the goodbye, "גבייה", the card link with its OXS ticket, the hand-over opening in the caller's WhatsApp chat, and later details reaching staff (6a).
