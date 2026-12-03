@@ -26,6 +26,12 @@ WHAT CHANGES (the same in the sandbox and on live):
                  used to be named only after the ticket opened. A lift's details come before the ticket, not after.
   open_request   called once the picture is there, the place confirmed and the yes given, not "as soon as" what
                  and where are known; the recognised sender's apartment is confirmed, never asked for.
+  get_payment_link (3 Dec, Yariv on #135: "אני צריך בקשה שהבוט ישאל מה הכתובת של הבניין"; the owner: "the bot
+                 should always ask for the address") with no link: the payment ticket goes through the same
+                 question, naming the building and flat even when the tenant already gave them, and opens only on
+                 the yes. It used to say "if you do not yet have their building and apartment, ask ...; then open
+                 the payment ticket", so #135 (address in its first line) was never asked, and on 1 Dec the sandbox
+                 opened one with no yes. The function's note says the same (sandbox_function.py PAY_ROUTE_NEW).
   Memory         epoch 118 -> 119 on live; a new memory round in the sandbox.
 Not changed: emergencies and gas (no ticket at all), the lift company's line, Send and every guard.
 
@@ -99,7 +105,17 @@ OPEN_JSON_EDITS = (
      "the answer: confirm it with them in the question whether to open, never ask for it as if unknown, and send it."),
 )
 
-CHANGED = ["Answer the resident", "open_request"]
+PAYLINK_EDITS = (
+    ("The ticket route is unchanged: if you do not yet have their building and apartment, ask for them the way you "
+     "would for any ticket; then open the payment ticket (open_request, type payment) and leave a note (notify_team, "
+     "reason payment).",
+     "The route is a payment ticket, through the question every ticket gets: ask them in one short question whether "
+     "to open it, and name in that same question the building and apartment you will record, even if they told you "
+     "already; if you do not have them yet, ask for them in it. Only on their yes, open it (open_request, type "
+     "payment) and leave a note (notify_team, reason payment)."),
+)
+
+CHANGED = ["Answer the resident", "open_request", "get_payment_link"]
 
 
 def edit_text(text, edits):
@@ -117,6 +133,8 @@ def intake(wf):
     p = by["open_request"]["parameters"]
     p["toolDescription"] = edit_text(p["toolDescription"], OPEN_EDITS)
     p["jsonBody"] = edit_text(p["jsonBody"], OPEN_JSON_EDITS)
+    pay = by["get_payment_link"]["parameters"]
+    pay["toolDescription"] = edit_text(pay["toolDescription"], PAYLINK_EDITS)
     return out
 
 

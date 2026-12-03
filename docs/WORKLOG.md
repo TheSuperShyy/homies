@@ -11,6 +11,37 @@ conversation that produced it.
 
 ## 2026-12-03
 
+### Yariv's address ask (#135): the payment ticket asks with the building and flat, in the sandbox only (the owner: "what about the bug yariv caught like the bot should always ask for the address"), 12:10-12:25 UTC
+- **The ask:** Yariv's item 1 on #135, from the 3 Dec screenshot: "אני צריך בקשה שהבוט ישאל מה הכתובת של הבניין".
+  - The 09:20 reading ("the bot had the address from the first message, so it did not ask") describes what happened.
+  - The owner calls it a bug: the bot should always ask for the address.
+- **#135, read again (read only):** the tenant's first line gave "11 מלכי ישראל apartment 3".
+  - The bot's question was "תרצה שאפתח על זה קריאה כדי שצוות הגבייה יוכל לסדר את זה מולך?", with no address.
+  - After the ticket it said "על דירה 3 בבניין" and never named the building. Our record: מלכי ישראל 11, תל אביב - יפו.
+- **Already built, not live:** the 29 Nov intake fix confirms the building and flat in the question whether to open, for every tenant.
+  - Live is still on epoch 118, and the carrier's dry run applies cleanly.
+- **Why it would not have caught #135: the payment path.**
+  - `get_payment_link`'s description and its no-link note (`ROUTE` in debt-tools) both said "if you do not yet have their building and apartment, ask ...; then open the payment ticket".
+  - The 1 Dec sandbox run, with the intake fix on, opened a payment ticket at once: no yes, no building named.
+- **The change, sandbox only:**
+  - `n8n_whatsapp_intake.py`, `PAYLINK_EDITS`, in get_payment_link's description: ask in one short question whether to open it, and name in that same question the building and apartment you will record, even if they told you already; ask for them there if missing; open only on their yes.
+    - `CHANGED` now lists get_payment_link. The tools fingerprint moves 37d512e861f8 -> 09a99c6d4bb6.
+  - `sandbox_function.py`, `APP_EDITS` = `PAY_ROUTE_NEW`: the same words in the function's note (362 -> 480 characters). Live's `debt-tools/index.ts` is untouched.
+- **Sandbox, 12:15-12:20 UTC:**
+  - Rebuilt from live with `--with n8n_whatsapp_intake,n8n_whatsapp_newbuildings --fresh-memory`: memory round 62; bot `SI4iUJJnLG5ghY6n`, router `OLzT4Y7dXWYSpfXg`, handover `OnvgKPLYGGwsqY2G`, all active.
+  - `debt-tools-sandbox` v24. The probe passed. Asked as the unknown persona, it returns `number_not_on_file` with the new note.
+  - `sandbox_fingerprint.py --compare local/sandbox/before-03dec.json`: live system unchanged.
+  - The chat page is up on 127.0.0.1:8765.
+- **The gate on the candidate (free):**
+  - 744 of 745 cases pass. The replay of 1,730 past messages changes nothing.
+  - Three pins move: the prompt, open_request, get_payment_link.
+  - The one failing case, "prompt: a service call only after his yes, asked briefly before any ticket", pins the sentence the 29 Nov prompt edit rewrites. It needs the new wording at the live step; the yes rule itself stays.
+- **The Claude check:** one scenario, #135 replayed as a free resident on the candidate (`scripts/wa_qa_payaddr.json`, run dir `local/wa-qa-payaddr-cand`). Its result was pending at the time of writing.
+  - A first player was stopped before it played, when the tool description's copy turned up.
+- **The live step, after the owner's approval:** as in the 29 Nov entry, plus the yes case reworded, three new fingerprints, and the function's note into `debt-tools/index.ts` through a PR to main (then `APP_EDITS = []`).
+  - The phone line's twin is owed only on the owner's word.
+- **Spend:** none on the AI wallet. Nothing live changed. CONTEXT has the lesson under "How a WhatsApp change ships".
+
 ### Checked live, read only (the owner: "so everything is live and fixed?"), 11:53-12:00 UTC
 - **The sweep fix is running.**
   - "Homies — Chatwoot handback" is active, last saved 10:10:45 UTC, and carries the new nodes. It has run 104 times since, all successful.

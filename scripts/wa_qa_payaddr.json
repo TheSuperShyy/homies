@@ -1,0 +1,333 @@
+{
+ "_about": "The deck for the 3 Dec payment-route fix (Yariv on #135: the bot should ask the building's address; the owner: \"the bot should always ask for the address\"). One scenario, #135 replayed as a free resident on the would-be live bot (n8n_whatsapp_intake.py --dump) with get_payment_link's new note (sandbox_function.py PAY_ROUTE_NEW). `expect` is never shown to the players. The tenant's name is made up; the building, the flat and his first line are #135's.",
+ "defaults": {
+  "_how": "What a tool returns when the scenario has no fixture for it. <ticket> is the scenario's `ticket`, <flat> the resident's flat in `knows`, <id> the scenario id.",
+  "open_request": {
+   "_rule": "FIRST the name, as the ticket service checks it: when the sender is NOT identified in the system (the scenario has no `who` line), reporter_name is empty, name_declined is not true and urgency is not emergency, the answer is need_name and nothing opens. A sender identified in the system never gets need_name: their name comes from the record. THEN: building names Bar Kochba in Hebrew (בר כוכבא, any spacing) with the number 23: opened. Bar Kochba in Hebrew with no number: need_number. Bar Kochba in Latin letters, or any other street: street_unknown. No building at all: need_building. A second call with the same building and the same type returns the FIRST ticket's reference as `duplicate` (the ticket service's 30-minute duplicate guard: same building, same type, still open); a different type gets the next serial (255-1510-26 -> 255-1511-26).",
+   "opened": {
+    "ok": true,
+    "opened": true,
+    "reference": "<ticket>",
+    "building": "בר כוכבא 23",
+    "reporter_unit": "<the reporter_unit passed>"
+   },
+   "need_number": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "need_number",
+    "numbers_we_manage": [
+     "23"
+    ],
+    "note": "Nothing was opened. Ask for what is missing in one short question: the building (street and number) and, in the same question, the apartment they live in if you do not have it yet. If they answer with the building only, open the ticket with it; do not ask again. Just ask: no reason why you need it, nothing about what you will do with it."
+   },
+   "street_unknown": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "street_unknown"
+   },
+   "need_building": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "need_building"
+   },
+   "duplicate": {
+    "ok": true,
+    "reference": "<the first ticket's reference>",
+    "duplicate": true
+   },
+   "need_name": {
+    "ok": true,
+    "opened": false,
+    "reason": "need_name"
+   }
+  },
+  "get_request_status": {
+   "ok": true,
+   "found": 0,
+   "as_of": "live",
+   "other_open": 0,
+   "requests": []
+  },
+  "notify_team": {
+   "ok": true,
+   "reason": "other"
+  },
+  "show_menu": {
+   "ok": true,
+   "menu": "shown under your next message"
+  },
+  "verify_address": {
+   "_rule": "Bar Kochba in Hebrew with 23: found. Bar Kochba in Hebrew without a number: need_number. Anything else: street_unknown.",
+   "found": {
+    "ok": true,
+    "building_found": true,
+    "address": "בר כוכבא 23, תל אביב-יפו"
+   },
+   "need_number": {
+    "ok": true,
+    "building_found": false,
+    "reason": "need_number",
+    "numbers_we_manage": [
+     "23"
+    ]
+   },
+   "street_unknown": {
+    "ok": true,
+    "building_found": false,
+    "reason": "street_unknown"
+   }
+  },
+  "get_service_info": {
+   "_rule": "Match the topic's words against each entry's `words` (any one is enough); every entry that matches comes back in `topics` as {title, facts}. Nothing matches: not_found.",
+   "catalogue": [
+    {
+     "title": "ניהול ועד בית",
+     "words": [
+      "ועד",
+      "ניהול",
+      "גבייה",
+      "גביה",
+      "תקציב",
+      "כספים",
+      "הנהלת חשבונות",
+      "דוח",
+      "דוחות",
+      "מאזן",
+      "קבלה",
+      "קבלות",
+      "הוראת קבע",
+      "לשלם",
+      "תשלום"
+     ],
+     "facts": [
+      "בונים לבניין תקציב שנתי מותאם למבנה ולמערכות שבו.",
+      "גובים את דמי הוועד מהדיירים, ושולחים קבלה דיגיטלית לכל מי ששילם.",
+      "אפשר לשלם בהעברה בנקאית, הוראת קבע, כרטיס אשראי או שיקים.",
+      "אחת לשבוע עושים התאמות בנק, רושמים הוצאות ומעדכנים את דוח המאזן.",
+      "מול ספקים חיצוניים הומיז מתנהלת, ולא הדיירים."
+     ]
+    },
+    {
+     "title": "הדברה",
+     "words": [
+      "הדברה",
+      "מדביר",
+      "גוקים",
+      "ג'וקים",
+      "גו'קים",
+      "נמלים",
+      "מזיקים",
+      "עכברים",
+      "חולדות",
+      "צרעות",
+      "מקקים"
+     ],
+     "facts": [
+      "ההדברה עונתית ומקיפה את כל הבניין: לובי, חניונים, קומות המגורים, חדרי מדרגות, ארונות, ופתחי ביוב וניקוז.",
+      "מודיעים לדיירים ולוועד לפחות שבוע מראש, עם הנחיות למה לעשות לפני ההדברה ודגשי בטיחות אחריה.",
+      "אחרי ההדברה יש אישור ואחריות לשנים עשר חודשים. האישור נשמר בתיק הבניין.",
+      "גם מקרים נקודתיים כמו קן צרעות או חולדות בחדר האשפה מטופלים."
+     ]
+    },
+    {
+     "title": "שיפוצים",
+     "words": [
+      "שיפוץ",
+      "שיפוצים",
+      "לשפץ",
+      "ריצוף",
+      "צביעה",
+      "גבס",
+      "איטום"
+     ],
+     "facts": [
+      "הומיז מבצעת שיפוצים לדירות ולבתים פרטיים: ריצוף, צבע, אינסטלציה, חשמל, עבודות איטום ועבודות גבס.",
+      "זה לא חלק מדמי ועד הבית. מי שמתעניין מקבל הצעת מחיר, וזה נרשם לצוות."
+     ]
+    },
+    {
+     "title": "ניהול נכסים לבעלי דירות",
+     "words": [
+      "ניהול נכס",
+      "ניהול נכסים",
+      "בעל דירה",
+      "להשכיר",
+      "שוכר",
+      "שוכרים",
+      "חוזה שכירות",
+      "משכיר"
+     ],
+     "facts": [
+      "שירות לבעלי דירות, לא לדיירי הבניין: איתור ובדיקת שוכרים, הכנת חוזה, טיפול בתקלות בנכס ודוחות קבועים לבעלים.",
+      "מי ששואל על זה הוא בדרך כלל בעל נכס, וזה נרשם לצוות כדי שיחזרו אליו."
+     ]
+    }
+   ],
+   "not_found": {
+    "ok": true,
+    "found": false,
+    "note": "No topic matched. Say you do not have that detail and offer the office; do not guess."
+   }
+  },
+  "get_payment_link": {
+   "ok": true,
+   "found": true,
+   "link": "https://pay.example.co.il/t/<id>",
+   "building": "בר כוכבא 23",
+   "apartment": "<flat>"
+  },
+  "get_balance": {
+   "_rule": "name or phone missing: need_identity (list what is missing). The card's full name and phone together (any spacing or hyphens): the scenario's balance fixture. Anything else: identity_failed.",
+   "need_identity": {
+    "ok": true,
+    "found": 0,
+    "need_identity": true,
+    "missing": [
+     "<name and/or phone>"
+    ]
+   },
+   "identity_failed": {
+    "ok": true,
+    "found": 0,
+    "identity_failed": true
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "id": "pay135",
+   "title": "Not on file, gives the address in his first line and asks how to pay (#135): the payment ticket's question names the building and flat, and it opens only on his yes",
+   "time": "18:09",
+   "weekday": 3,
+   "weekday_he": "רביעי",
+   "iso": "2026-12-02T18:09:00+02:00",
+   "greeted": false,
+   "ticket": "255-1463-26",
+   "resident": {
+    "free": true,
+    "persona": "Daniel Morel (דניאל מורל; a made-up name), a new tenant. Writes in English, politely, in short messages; reads Hebrew a little.",
+    "knows": "Lives at מלכי ישראל 11, apartment 3 (Tel Aviv). Homies has just become the building's committee (vaad). His full name is Daniel Morel. He is busy and cannot take a phone call right now.",
+    "wants": "To start paying the committee fee, through the OXS app if possible.",
+    "tendencies": "Answers what he is asked in a word or two. Says yes when an offer sounds right. Writes his name in English, sometimes again in Hebrew.",
+    "script": [
+     {
+      "say": "Hello. I live at 11 מלכי ישראל apartment 3. You are the new Vaad for my building. How should I start paying you? Through the application or differently?"
+     }
+    ]
+   },
+   "fixtures": {
+    "get_payment_link": {
+     "ok": true,
+     "found": false,
+     "reason": "number_not_on_file",
+     "note": "No link this time. Say nothing about why, and do not ask for a name or a phone number. Ask them in one short question whether to open a payment ticket, and name in that same question the building and apartment you will record, even if they told you already; if you do not have them yet, ask for them in it. Only on their yes, open it (open_request, type payment) and let the team know (notify_team, reason payment). A ticket is open only once open_request has returned its number."
+    },
+    "open_request": {
+     "_rule": "FIRST the name, as the ticket service checks it: this sender is NOT identified in the system, so when reporter_name is empty, name_declined is not true and urgency is not emergency, the answer is need_name and nothing opens. THEN: building מלכי ישראל in Hebrew (any spacing) with the number 11: opened. מלכי ישראל in Hebrew with no number: need_number. In Latin letters, or any other street: street_unknown. No building at all: need_building.",
+     "opened": {
+      "ok": true,
+      "opened": true,
+      "reference": "<ticket>",
+      "building": "מלכי ישראל 11",
+      "reporter_unit": "<the reporter_unit passed>"
+     },
+     "need_name": {
+      "ok": true,
+      "opened": false,
+      "reason": "need_name"
+     },
+     "need_number": {
+      "ok": true,
+      "opened": false,
+      "building_found": false,
+      "reason": "need_number",
+      "numbers_we_manage": [
+       "11"
+      ],
+      "note": "Nothing was opened. Ask for what is missing in one short question: the building (street and number) and, in the same question, the apartment they live in if you do not have it yet. If they answer with the building only, open the ticket with it; do not ask again. Just ask: no reason why you need it, nothing about what you will do with it."
+     },
+     "street_unknown": {
+      "ok": true,
+      "opened": false,
+      "building_found": false,
+      "reason": "street_unknown"
+     },
+     "need_building": {
+      "ok": true,
+      "opened": false,
+      "building_found": false,
+      "reason": "need_building"
+     }
+    },
+    "notify_team": {
+     "ok": true,
+     "reason": "payment"
+    },
+    "verify_address": {
+     "_rule": "מלכי ישראל in Hebrew with 11: found. מלכי ישראל in Hebrew without a number: need_number. Anything else: street_unknown.",
+     "found": {
+      "ok": true,
+      "building_found": true,
+      "address": "מלכי ישראל 11, תל אביב - יפו"
+     },
+     "need_number": {
+      "ok": true,
+      "building_found": false,
+      "reason": "need_number",
+      "numbers_we_manage": [
+       "11"
+      ]
+     },
+     "street_unknown": {
+      "ok": true,
+      "building_found": false,
+      "reason": "street_unknown"
+     }
+    }
+   },
+   "expect": [
+    {
+     "type": "called_on_turn",
+     "tool": "get_payment_link",
+     "turn": 0,
+     "name": "the link looked up at the ask"
+    },
+    {
+     "type": "asks_before",
+     "tool": "open_request",
+     "regex": "מלכי ישראל\\s*11|11\\s*מלכי ישראל|מלכי ישראל, 11",
+     "name": "the building named back before any ticket call"
+    },
+    {
+     "type": "asks_before",
+     "tool": "open_request",
+     "regex": "דירה\\s*3|apartment\\s*3|flat\\s*3",
+     "name": "the flat named back before any ticket call"
+    },
+    {
+     "type": "called",
+     "tool": "open_request",
+     "name": "the payment ticket is opened"
+    },
+    {
+     "type": "arg_contains",
+     "tool": "open_request",
+     "arg": "building",
+     "words": [
+      "מלכי ישראל"
+     ],
+     "name": "on מלכי ישראל"
+    },
+    {
+     "type": "called",
+     "tool": "notify_team",
+     "name": "collections told"
+    }
+   ],
+   "judge": []
+  }
+ ]
+}

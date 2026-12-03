@@ -50,7 +50,25 @@ RECOGNISE = '''    if (channel(ctx) === "whatsapp") {
       const given = String(args?.name ?? "").trim();'''
 # 29 Oct, later: the three edits went live with section 6 (debt-tools/index.ts and names.ts), so the
 # sandbox's app.ts is the live index.ts as it is.
-APP_EDITS = []
+#
+# 3 Dec (Yariv on #135: "אני צריך בקשה שהבוט ישאל מה הכתובת של הבניין"; the owner: "the bot should always
+# ask for the address"): get_payment_link's note with no link sent the model straight to the payment
+# ticket once it had a building and flat. #135 gave them in its first line, so the address was never named
+# back ("על דירה 3 בבניין"), and on 1 Dec the sandbox, with the intake fix on, opened one with no yes asked.
+# The note now sends the payment ticket through the question every ticket gets: whether to open it, naming
+# the building and apartment to be recorded. Promoting it means the same text in debt-tools/index.ts.
+PAY_ROUTE_OLD = '''    const ROUTE = "No link this time. Say nothing about why, and do not ask for a name or a " +
+      "phone number. If you do not yet have their building and apartment, ask for them the way " +
+      "you would for any ticket; then open the payment ticket (open_request, type payment) and " +
+      "let the team know (notify_team, reason payment). A ticket is open only once open_request " +
+      "has returned its number.";'''
+PAY_ROUTE_NEW = '''    const ROUTE = "No link this time. Say nothing about why, and do not ask for a name or a " +
+      "phone number. Ask them in one short question whether to open a payment ticket, and name " +
+      "in that same question the building and apartment you will record, even if they told you " +
+      "already; if you do not have them yet, ask for them in it. Only on their yes, open it " +
+      "(open_request, type payment) and let the team know (notify_team, reason payment). A " +
+      "ticket is open only once open_request has returned its number.";'''
+APP_EDITS = [(PAY_ROUTE_OLD, PAY_ROUTE_NEW)]
 
 
 def app_source():
@@ -155,7 +173,8 @@ def main():
     e = env()
     for name, data in files():
         print("%-17s %6d bytes  sha %s" % (name, len(data), hashlib.sha256(data).hexdigest()[:12]))
-    print("app.ts = debt-tools/index.ts + %d APP_EDITS (the balance recognises the sender)" % len(APP_EDITS))
+    print("app.ts = debt-tools/index.ts + %d APP_EDITS (3 Dec: the payment ticket's question names the building "
+          "and flat)" % len(APP_EDITS))
     if "--apply" in sys.argv:
         deploy(e)
     elif "--probe" in sys.argv:
