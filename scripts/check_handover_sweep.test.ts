@@ -8,9 +8,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const RULES = readFileSync(new URL("./n8n_handover_rules.js", import.meta.url), "utf8");
-const SCRIPT = readFileSync(new URL("./n8n_handback_escalate.py", import.meta.url), "utf8");
-const SUBWORKFLOW = readFileSync(new URL("./n8n_handover.py", import.meta.url), "utf8");
+// A Windows checkout has CRLF line endings; the checks below read lines, so they read LF.
+const read = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const RULES = read("./n8n_handover_rules.js");
+const SCRIPT = read("./n8n_handback_escalate.py");
+const SUBWORKFLOW = read("./n8n_handover.py");
 
 const R = new Function(`${RULES}
 return { israelClock, inOfficeHours, isOpenHandover, stampMs, personAnswered, waitingDecision,
