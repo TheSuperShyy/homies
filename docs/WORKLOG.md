@@ -9,6 +9,20 @@ conversation that produced it.
 
 ---
 
+## 2026-12-04
+
+### Is everything on the #142 and #140 feedback fixed? Answered in chat (the owner: "so is everything fixed? on these feedback")
+
+- **Live:** the goodbye, "גבייה", the card link with its OXS ticket, the hand-over opening in the caller's WhatsApp chat, and later details reaching staff (6a).
+- **In the sandbox, waiting on "push it live":** 6b, "רשמתי" and never "updating your details".
+- **Not fixed:**
+  - The choppy start. The call's timings show no cause; a paid test call would.
+  - A new tenant written into OXS. It needs an OXS tenants key with write access and Yariv's go.
+  - The bank-transfer hand-over still opens no OXS ticket.
+- **Point 5 found, not fixed:** October and November were said while OXS shows October to December. The call reads OXS's `totalDebt` (late months, without this one) by design since 25 Nov, and `get_balance` leaves this month out on our own calls. I first said 30 minutes. It is about 1-2 hours and changes what a debtor is asked to pay, so it waits on the owner's word (HANDOVER, CONTEXT).
+
+---
+
 ## 2026-12-03
 
 ### The six fixes from #142 and #140 (the owner: "go ahead and fix all of them\n\nbtw how can we solve the issue in the realtime sync"), 15:04-16:00 UTC: five live, the WhatsApp wording in the sandbox
