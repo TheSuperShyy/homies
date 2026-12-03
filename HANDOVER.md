@@ -18,7 +18,11 @@ appended to.
 >   - Memory round 62, with the intake fix and the 1 Dec new-buildings line; `debt-tools-sandbox` v24.
 >   - Live unchanged (fingerprint `local/sandbox/before-03dec.json`).
 >   - Chat on http://127.0.0.1:8765 as the unknown number, with #135's line: "Hello. I live at 11 מלכי ישראל apartment 3. You are the new Vaad for my building. How should I start paying you?"
-> - **Checked:** the gate on the candidate passes 744 of 745, and the replay changes nothing. The Claude check (one scenario, `scripts/wa_qa_payaddr.json`) was pending when this was written.
+> - **Checked:**
+>   - The gate on the candidate passes 744 of 745, and the replay changes nothing.
+>   - The Claude check (one scenario, `scripts/wa_qa_payaddr.json`) passes 6 of 6. Michael's first reply ends "לפתוח לך אותה על מלכי ישראל 11, דירה 3?", and he opens only on the yes.
+>   - Its one flag, `question-after-goodbye`, is the grader's regex taking "Thank you. So how do I pay?" for a goodbye.
+>   - Not yet seen on Gemini: that is the owner's sandbox chat, or a scripted sandbox run of #135 (about $0.25 for its 4-5 turns, on the owner's go; 1 Dec's 3 turns cost $0.17).
 > - **The live step, after approval:**
 >   1. `n8n_whatsapp_intake.py --doc`; `MEMORY_EPOCH` 119 and the three new fingerprints (prompt, open_request, get_payment_link) in `n8n_whatsapp.py`.
 >   2. In `check_whatsapp_rules.js`, the case "a service call only after his yes, asked briefly before any ticket" gets the intake's new wording (it pins the sentence the intake rewrites; the rule stays).

@@ -11,7 +11,7 @@ conversation that produced it.
 
 ## 2026-12-03
 
-### Yariv's address ask (#135): the payment ticket asks with the building and flat, in the sandbox only (the owner: "what about the bug yariv caught like the bot should always ask for the address"), 12:10-12:25 UTC
+### Yariv's address ask (#135): the payment ticket asks with the building and flat, in the sandbox only (the owner: "what about the bug yariv caught like the bot should always ask for the address"), 12:10-12:31 UTC
 - **The ask:** Yariv's item 1 on #135, from the 3 Dec screenshot: "אני צריך בקשה שהבוט ישאל מה הכתובת של הבניין".
   - The 09:20 reading ("the bot had the address from the first message, so it did not ask") describes what happened.
   - The owner calls it a bug: the bot should always ask for the address.
@@ -36,7 +36,11 @@ conversation that produced it.
   - 744 of 745 cases pass. The replay of 1,730 past messages changes nothing.
   - Three pins move: the prompt, open_request, get_payment_link.
   - The one failing case, "prompt: a service call only after his yes, asked briefly before any ticket", pins the sentence the 29 Nov prompt edit rewrites. It needs the new wording at the live step; the yes rule itself stays.
-- **The Claude check:** one scenario, #135 replayed as a free resident on the candidate (`scripts/wa_qa_payaddr.json`, run dir `local/wa-qa-payaddr-cand`). Its result was pending at the time of writing.
+- **The Claude check: 6 of 6 expectations pass.** One scenario, #135 replayed as a free resident on the candidate (`scripts/wa_qa_payaddr.json`, run dir `local/wa-qa-payaddr-cand`), one player, no spend. No reply was guarded or rewritten by the live code.
+  - **Turn 1**, after `number_not_on_file`: "לגבי אפליקציה אין לי מידע כרגע, אבל אפשר לפתוח קריאה כדי להסדיר את התשלום. לפתוח לך אותה על מלכי ישראל 11, דירה 3?"
+  - **On "Yes please":** `open_request` answered `need_name`, then the name opened it: "פתחתי קריאה בנושא התשלום, מספר 255-1463-26, על מלכי ישראל 11 דירה 3". `notify_team` (collections) went after the number.
+  - **One rubric flag, `question-after-goodbye`, is the grader's:** its closing regex (`wa_qa.py` line 896) reads "Thank you. So how do I pay?" as a goodbye because it opens with "Thank you".
+  - Claude played the model, so this checks the wording and the logic, not Gemini's own compliance. Gemini's proof is a sandbox chat.
   - A first player was stopped before it played, when the tool description's copy turned up.
 - **The live step, after the owner's approval:** as in the 29 Nov entry, plus the yes case reworded, three new fingerprints, and the function's note into `debt-tools/index.ts` through a PR to main (then `APP_EDITS = []`).
   - The phone line's twin is owed only on the owner's word.
