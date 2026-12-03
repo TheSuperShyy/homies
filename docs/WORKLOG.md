@@ -11,6 +11,17 @@ conversation that produced it.
 
 ## 2026-12-03
 
+### An update for Yariv, drafted in chat (the owner: "give me a quick message to yariv like hey i have updated the chatbots following your feedbacks from these and that"), 13:31 UTC
+- Hebrew, in the shape of the 18-19 Nov updates, with the English under it: `local/yariv/2026-12-03-update.txt`. Nothing sent.
+- The bot's list, all from his feedback and all live:
+  - the ticket questions and the building and flat named before opening (today);
+  - details and photos into the OXS call (28 Nov, 2 Dec, the older calls' photos too);
+  - the reporting tenant's name on a two-payer flat's call (29 Nov);
+  - this month in the balance (29 Nov).
+- Then the after-hours hand-overs (today): paged at 09:00 on the next working day, and the label stays until someone replies.
+- Left out: the new-buildings line (sandbox only), the phone line, and the Dialer's day filter (the owner's own ask).
+- Status read before it (13:23 UTC): 0 resident turns since the 12:52 apply; the hand-over checker 192 runs and the health watch 39 since the sweep fix, all successful; #135 still open with no staff reply.
+
 ### LIVE: Yariv's address ask (#135) with the 29 Nov ticket questions, WhatsApp epoch 119 and the function's note (the owner, after their own sandbox chat: "it worked, push it live"), 12:50-12:57 UTC
 - **What went live:** the 29 Nov intake fix plus the 3 Dec payment path, as tested in the sandbox.
   - Before a ticket: short questions one at a time, then the question whether to open names the building and flat to be recorded, even when the tenant gave them. It opens only on a yes, and the payment ticket goes through the same question.
