@@ -182,6 +182,56 @@ test("blockOf and todayByPhone: queued or already rang today cannot be ticked ag
   assert.equal(at([call("no_answer", "2026-11-24T22:30:00Z")]), "today");
 });
 
+test("the day filter (3 Dec): only a real day up to today is shown, and its window holds all of it", () => {
+  const today = "2026-12-03";
+  assert.equal(list.pickDay(undefined, today), today);
+  assert.equal(list.pickDay("", today), today);
+  assert.equal(list.pickDay("2026-12-02", today), "2026-12-02");
+  assert.equal(list.pickDay(" 2026-11-26 ", today), "2026-11-26");
+  assert.equal(list.pickDay(today, today), today);
+  // A day still to come is today; so is anything that is not a day (Date() would roll 30 Feb to March).
+  assert.equal(list.pickDay("2026-12-04", today), today);
+  for (const bad of ["2026-02-30", "2026-13-01", "2026-12-2", "yesterday", "2026-12-02T00:00"]) {
+    assert.equal(list.pickDay(bad, today), today, bad);
+  }
+  // Yesterday across a month, a year and a leap day.
+  assert.equal(list.shiftDay("2026-12-01", -1), "2026-11-30");
+  assert.equal(list.shiftDay("2027-01-01", -1), "2026-12-31");
+  assert.equal(list.shiftDay("2028-03-01", -1), "2028-02-29");
+  // The query's window holds the whole Israel day, in winter (UTC+2) and in summer (UTC+3).
+  for (const [d, first, last] of [
+    ["2026-12-02", "2026-12-01T22:00:00Z", "2026-12-02T21:59:59Z"],
+    ["2026-07-15", "2026-07-14T21:00:00Z", "2026-07-15T20:59:59Z"],
+  ]) {
+    assert.equal(list.israelDate(first), d);
+    assert.equal(list.israelDate(new Date(Date.parse(first) - 1000)), list.shiftDay(d, -1));
+    assert.equal(list.israelDate(last), d);
+    assert.equal(list.israelDate(new Date(Date.parse(last) + 1000)), list.shiftDay(d, 1));
+    const w = list.dayWindow(d);
+    assert.ok(Date.parse(w.from) <= Date.parse(first) && Date.parse(last) < Date.parse(w.to), d);
+  }
+});
+
+test("the day filter: the cards count the calls sent to ring on that Israel day, as today's always did", () => {
+  const call = (i: number, status: string, sent_at: string | null) => ({
+    id: String(i), phone: "+972541111111", name: "a", status, why: null, pressed_by: "x@y",
+    pressed_at: sent_at ?? "2026-12-02T08:00:00Z", sent_at, answered_at: null, ended_at: null, outcome: null,
+    interaction_id: null, attempt: 1, amount: 100,
+  });
+  const calls = [
+    call(1, "done", "2026-12-02T12:22:00Z"), call(2, "done", "2026-12-02T13:01:00Z"),
+    call(3, "no_answer", "2026-12-02T09:00:00Z"), call(4, "ringing", "2026-12-02T14:00:00Z"),
+    // Never rang: not counted.
+    call(5, "skipped", null), call(6, "failed", "2026-12-02T10:00:00Z"), call(7, "cancelled", null),
+    call(8, "done", "2026-12-01T21:30:00Z"),      // 23:30 on 1 Dec in Israel
+    call(9, "no_answer", "2026-12-02T22:30:00Z"), // 00:30 on 3 Dec in Israel
+  ];
+  assert.deepEqual(list.dayCounts(calls as any, "2026-12-02"), { called: 4, answered: 2, noAnswer: 1 });
+  assert.deepEqual(list.dayCounts(calls as any, "2026-12-01"), { called: 1, answered: 1, noAnswer: 0 });
+  assert.deepEqual(list.dayCounts(calls as any, "2026-12-03"), { called: 1, answered: 0, noAnswer: 1 });
+  assert.deepEqual(list.dayCounts([], "2026-12-02"), { called: 0, answered: 0, noAnswer: 0 });
+});
+
 test("skipSummary and parseSummary: the press's reasons survive the URL", () => {
   const s = list.skipSummary([{ why: "today" }, { why: "paid" }, { why: "today" }, {}]);
   assert.equal(s, "today:2,paid:1,other:1");

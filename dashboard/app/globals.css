@@ -1567,6 +1567,8 @@ thead .dialcheck { margin: 0; }
 .dialhint { margin: -6px 0 16px; font-size: var(--text-sm); color: var(--text-3); line-height: 1.55; }
 .search.dialtyped { margin-block-end: 6px; }
 .search.dialtyped input { flex: 0 1 260px; }
+/* The day filter (3 Dec): the overview's date row, over the cards it scopes. */
+.dialday { margin-block-end: 14px; }
 /* How many are ticked, on Call selected. */
 .dialcount {
   display: inline-flex; align-items: center; justify-content: center;

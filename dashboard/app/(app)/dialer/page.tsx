@@ -3,10 +3,10 @@ import { redirect } from 'next/navigation';
 import { getLocale, translator, when, type Key, type Locale, type T } from '@/lib/i18n';
 import { shekels } from '@/lib/money';
 import { inCallingHours } from '@/lib/dialer-rules';
-import { board, callNumber, queueCalls, resumeCalls, stopCalls, type OxsSync } from '@/lib/dialer-queue';
+import { board, callNumber, callsAround, queueCalls, resumeCalls, stopCalls, type OxsSync } from '@/lib/dialer-queue';
 import {
-  ACTIVE_STATUSES, MAX_TRIES, RANG_STATUSES, blockOf, israelDate, matches, monthRange, parseSummary,
-  todayByPhone, type DialerCall, type Owing,
+  ACTIVE_STATUSES, MAX_TRIES, blockOf, dayCounts, israelDate, matches, monthRange, parseSummary, pickDay,
+  shiftDay, todayByPhone, type DialerCall, type Owing,
 } from '@/lib/dialer-board';
 import { Pager, pageFrom, pageSlice, perParam, sizeFrom } from '@/components/pager';
 import { PendingButton } from '@/components/pending-button';
@@ -31,8 +31,12 @@ import { IconAlert, IconCheck, IconInbox, IconInfo, IconOpenLink, IconPhoneOut }
 //
 // 26 Nov: the "Test calls" tab is gone (the owner: "remove the test calls its not relevant"). Its page
 // (feature 20) is still in the code at /dialer/test, and lib/sections.ts sends a visitor there to the Dialer.
+//
+// 3 Dec, the day filter (the owner: "we cant see how many we called yesterday"): Today, Yesterday or
+// any earlier date, above the cards. The cards and the calls under the list are that day's; the line,
+// the queue and who may be called stay on now.
 
-type Q = Partial<Record<'month' | 'q' | 'page' | 'per' | 'r' | 'n' | 'k' | 'w' | 'b' | 'p', string>>;
+type Q = Partial<Record<'month' | 'q' | 'page' | 'per' | 'day' | 'r' | 'n' | 'k' | 'w' | 'b' | 'p', string>>;
 
 const OUTCOME_PARAMS = ['r', 'n', 'k', 'w', 'b', 'p'] as const;
 
@@ -253,27 +257,45 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
   const now = new Date();
   const open = inCallingHours(now);
   const day = israelDate(now);
+  // The day the cards and the calls under the list are about (the day filter); `day` stays today.
+  const shown = pickDay(q.day, day);
+  const isToday = shown === day;
+  const yesterday = shiftDay(day, -1);
   const nowText = new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', {
     timeZone: 'Asia/Jerusalem', weekday: 'long', hour: '2-digit', minute: '2-digit',
   }).format(now);
 
-  const { owing, calls, state, oxs, error } = await board();
-  // Today's times as the time alone; anything older keeps its date.
+  const [{ owing, calls, state, oxs, error }, earlier] = await Promise.all([
+    board(), isToday ? null : callsAround(shown),
+  ]);
+  // Times on the day being read as the time alone; anything else keeps its date.
   const clockFmt = new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', {
     timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit',
   });
-  const at = (iso: string | null) => (!iso ? '—'
-    : israelDate(iso) === day ? clockFmt.format(new Date(iso)) : when(iso, locale));
+  const timeOn = (d: string) => (iso: string | null) => (!iso ? '—'
+    : israelDate(iso) === d ? clockFmt.format(new Date(iso)) : when(iso, locale));
+  const at = timeOn(day);
+  const atShown = timeOn(shown);
 
-  // ---- the line and today ------------------------------------------------
+  // ---- the line, and the day being read ----------------------------------
   const active = calls.filter((c) => (ACTIVE_STATUSES as readonly string[]).includes(c.status));
   const onLine = active.find((c) => c.status !== 'waiting') ?? null;
   const waiting = active.filter((c) => c.status === 'waiting').length;
-  const sentToday = calls.filter((c) => c.sent_at && israelDate(c.sent_at) === day
-    && (RANG_STATUSES as readonly string[]).includes(c.status));
-  const answeredToday = sentToday.filter((c) => c.status === 'answered' || c.status === 'done').length;
-  const noAnswerToday = sentToday.filter((c) => c.status === 'no_answer').length;
-  const todays = calls.filter((c) => israelDate(c.pressed_at) === day || active.includes(c));
+  // Today's list keeps a call still on the line from an earlier day; an earlier day's is its own.
+  const dayCalls = isToday
+    ? calls.filter((c) => israelDate(c.pressed_at) === day || active.includes(c))
+    : (earlier?.calls ?? []).filter((c) => israelDate(c.pressed_at) === shown);
+  const counts = dayCounts(isToday ? calls : earlier?.calls ?? [], shown);
+  // "2 Dec" / "2.12", with the year only when it is not this one.
+  const dayText = new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', {
+    timeZone: 'UTC', day: 'numeric', month: locale === 'he' ? 'numeric' : 'short',
+    ...(shown.slice(0, 4) !== day.slice(0, 4) ? { year: 'numeric' as const } : {}),
+  }).format(new Date(`${shown}T12:00:00Z`));
+  const sentLabel = isToday ? t('dial.cardSent')
+    : shown === yesterday ? t('dial.cardSentYesterday') : t('dial.cardSentOn', { day: dayText });
+  const dayHead = isToday ? t('dial.todayHead')
+    : shown === yesterday ? t('dial.yesterdayHead') : t('dial.dayHead', { day: dayText });
+  const dbError = error ?? earlier?.error ?? null;
   const paused = Boolean(state?.paused_at);
   // Why it paused: five in a row that reached nobody, or Tokomni refusing (its answer is on the
   // newest refused row).
@@ -295,7 +317,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
   const totalOwed = rows.reduce((s, r) => s + r.owed, 0);
 
   // Every link and form carries the filters it is not changing, as the Debts page's do.
-  const params = (over: Partial<Record<'month' | 'q' | 'page', string>>) => {
+  const params = (over: Partial<Record<'month' | 'q' | 'page' | 'day', string>>) => {
     const p = new URLSearchParams();
     const m = over.month ?? month;
     if (m !== 'all') p.set('month', m);
@@ -305,9 +327,11 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
     if (per) p.set('per', per);
     const pg = over.page ?? (page > 1 ? String(page) : '');
     if (pg && pg !== '1') p.set('page', pg);
+    const d = over.day ?? shown;
+    if (d !== day) p.set('day', d);
     return p;
   };
-  const href = (over: Partial<Record<'month' | 'q' | 'page', string>>) => {
+  const href = (over: Partial<Record<'month' | 'q' | 'page' | 'day', string>>) => {
     const s = params(over).toString();
     return s ? `/dialer?${s}` : '/dialer';
   };
@@ -328,8 +352,8 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
       </div>
 
       <Outcome t={t} q={q} />
-      {error && (
-        <div className="notice bad" role="alert"><IconAlert /><span>{t('dial.errDb', { why: iso(error) })}</span></div>
+      {dbError && (
+        <div className="notice bad" role="alert"><IconAlert /><span>{t('dial.errDb', { why: iso(dbError) })}</span></div>
       )}
       {!open && (
         <div className="notice info" role="status">
@@ -367,12 +391,36 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
         )}
       </div>
 
+      {/* The day filter. Today and Yesterday are one click; the browser's own calendar reaches any
+          earlier day. A plain GET form, like the search below, carrying the filters it does not change. */}
+      <div className="rangebar dialday">
+        <nav className="seg" aria-label={t('dial.dayNav')}>
+          <Link href={href({ day })} aria-current={isToday ? 'true' : undefined}>{t('dial.dayToday')}</Link>
+          <Link href={href({ day: yesterday })} aria-current={shown === yesterday ? 'true' : undefined}>
+            {t('dial.dayYesterday')}
+          </Link>
+        </nav>
+        <form method="get" action="/dialer" className="rangeform">
+          {month !== 'all' && <input type="hidden" name="month" value={month} />}
+          {search && <input type="hidden" name="q" value={search} />}
+          {perParam(size) && <input type="hidden" name="per" value={perParam(size)!} />}
+          {page > 1 && <input type="hidden" name="page" value={String(page)} />}
+          <label>
+            <span>{t('dial.dayPick')}</span>
+            {/* key: a new day remounts the input, so a Today/Yesterday click is never shown under a stale date. */}
+            <input key={shown} type="date" name="day" defaultValue={shown} max={day} required />
+          </label>
+          <button type="submit" className="btn-nav">{t('range.apply')}</button>
+        </form>
+      </div>
+
       <div className="cards">
+        {/* Waiting is the queue now, so it is shown with today only. */}
         {([
-          ['is-open', t('dial.cardWaiting'), waiting],
-          ['is-progress', t('dial.cardSent'), sentToday.length],
-          ['is-done', t('dial.cardAnswered'), answeredToday],
-          ['is-urgent', t('dial.cardNoAnswer'), noAnswerToday],
+          ...(isToday ? [['is-open', t('dial.cardWaiting'), waiting] as const] : []),
+          ['is-progress', sentLabel, counts.called],
+          ['is-done', t('dial.cardAnswered'), counts.answered],
+          ['is-urgent', t('dial.cardNoAnswer'), counts.noAnswer],
         ] as const).map(([tone, k, v]) => (
           <div className={`card ${tone}`} key={k}>
             <div className="n">{v}</div>
@@ -405,13 +453,14 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
       <form method="get" action="/dialer" className="search">
         {month !== 'all' && <input type="hidden" name="month" value={month} />}
         {perParam(size) && <input type="hidden" name="per" value={perParam(size)!} />}
+        {!isToday && <input type="hidden" name="day" value={shown} />}
         <input name="q" defaultValue={search} dir="auto" aria-label={t('dial.search')} placeholder={t('dial.search')} />
         <button type="submit">{t('calls.searchBtn')}</button>
         {search && <Link href={href({ q: '', page: '1' })} className="muted" style={{ fontSize: 13 }}>{t('calls.clear')}</Link>}
       </form>
 
       <Pager page={page} size={size} total={rows.length} basePath="/dialer"
-             params={{ month: month === 'all' ? undefined : month, q: search || undefined }}
+             params={{ month: month === 'all' ? undefined : month, q: search || undefined, day: isToday ? undefined : shown }}
              unit={t('dial.unit')} t={t} />
 
       <form id="dialer-list" action={call} className="panel">
@@ -504,49 +553,57 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
         <p className="setnote">{t('dial.rules')}</p>
       </form>
 
-      {todays.length > 0 && (
+      {/* Today's list shows once a call is pressed; a day picked by hand always answers, if only "none". */}
+      {(dayCalls.length > 0 || !isToday) && (
         <>
-          <h2>{t('dial.todayHead')}</h2>
+          <h2>{dayHead}</h2>
           <div className="panel">
-            <div className="scrollx">
-              <table className="dialtable">
-                <thead><tr>
-                  <th>{t('col.resident')}</th><th>{t('col.status')}</th>
-                  <th>{t('dial.colPressed')}</th><th>{t('dial.colBy')}</th>
-                  <th><span className="sr-only">{t('dial.colCall')}</span></th>
-                </tr></thead>
-                <tbody>
-                  {todays.slice(0, 100).map((c) => {
-                    const res = resultOf(t, c);
-                    return (
-                      <tr key={c.id}>
-                        <td>
-                          <b><bdi>{c.name || '—'}</bdi></b>
-                          <span className="sub mono"><bdi dir="ltr">{c.phone}</bdi></span>
-                        </td>
-                        <td data-label={t('col.status')}>
-                          <Pill t={t} status={c.status} />
-                          {res.text && <span className="sub">{res.text}</span>}
-                          {res.raw && <span className="sub mono"><bdi dir="ltr">{res.raw}</bdi></span>}
-                        </td>
-                        <td data-label={t('dial.colPressed')}>
-                          <span className="mono">{at(c.pressed_at)}</span>
-                          {c.attempt ? <span className="sub">{t('dial.tryN', { n: c.attempt, max: MAX_TRIES })}</span> : null}
-                        </td>
-                        <td className="muted" data-label={t('dial.colBy')}><bdi>{by(c.pressed_by)}</bdi></td>
-                        <td className="dialact">
-                          {c.interaction_id && (
-                            <Link className="btn-nav" href={`/calls/${c.interaction_id}`}>
-                              <IconOpenLink />{t('dial.openCall')}
-                            </Link>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            {dayCalls.length ? (
+              <div className="scrollx">
+                <table className="dialtable">
+                  <thead><tr>
+                    <th>{t('col.resident')}</th><th>{t('col.status')}</th>
+                    <th>{t('dial.colPressed')}</th><th>{t('dial.colBy')}</th>
+                    <th><span className="sr-only">{t('dial.colCall')}</span></th>
+                  </tr></thead>
+                  <tbody>
+                    {dayCalls.slice(0, 100).map((c) => {
+                      const res = resultOf(t, c);
+                      return (
+                        <tr key={c.id}>
+                          <td>
+                            <b><bdi>{c.name || '—'}</bdi></b>
+                            <span className="sub mono"><bdi dir="ltr">{c.phone}</bdi></span>
+                          </td>
+                          <td data-label={t('col.status')}>
+                            <Pill t={t} status={c.status} />
+                            {res.text && <span className="sub">{res.text}</span>}
+                            {res.raw && <span className="sub mono"><bdi dir="ltr">{res.raw}</bdi></span>}
+                          </td>
+                          <td data-label={t('dial.colPressed')}>
+                            <span className="mono">{atShown(c.pressed_at)}</span>
+                            {c.attempt ? <span className="sub">{t('dial.tryN', { n: c.attempt, max: MAX_TRIES })}</span> : null}
+                          </td>
+                          <td className="muted" data-label={t('dial.colBy')}><bdi>{by(c.pressed_by)}</bdi></td>
+                          <td className="dialact">
+                            {c.interaction_id && (
+                              <Link className="btn-nav" href={`/calls/${c.interaction_id}`}>
+                                <IconOpenLink />{t('dial.openCall')}
+                              </Link>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="empty">
+                <IconInbox />
+                <div>{t('dial.dayEmpty')}</div>
+              </div>
+            )}
           </div>
         </>
       )}

@@ -57,6 +57,55 @@ export function israelDate(at: Date | string): string {
   }).format(d);
 }
 
+// ---- the day filter (3 Dec) ---------------------------------------------------------------------
+// The owner: "we dont have a day filter on the dashboard so we cant see how many we called
+// yesterday". The cards and the calls under the list follow the day in the URL (?day=YYYY-MM-DD);
+// what may be pressed now (blockOf, todayByPhone) stays on today whatever day is shown.
+
+/** YYYY-MM-DD as a real calendar day, or null. Date() rolls 2026-02-30 over to 2 March. */
+function calendarDay(day: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const d = new Date(`${day}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== day ? null : d;
+}
+
+/** The calendar day `n` days from `day` (both YYYY-MM-DD). */
+export function shiftDay(day: string, n: number): string {
+  const d = calendarDay(day);
+  if (!d) return day;
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The day the page shows: the URL's, if it is a real day and not after today; else today. */
+export function pickDay(raw: string | undefined, today: string): string {
+  const s = String(raw ?? '').trim();
+  if (!calendarDay(s)) return today;
+  return s > today ? today : s;
+}
+
+/**
+ * A UTC window holding the whole of one Israel day with room on both sides (Israel is UTC+2 or
+ * UTC+3): the query reads this, and israelDate() then keeps the day's own rows.
+ */
+export function dayWindow(day: string): { from: string; to: string } {
+  return { from: `${shiftDay(day, -1)}T12:00:00Z`, to: `${shiftDay(day, 1)}T12:00:00Z` };
+}
+
+/**
+ * The cards' numbers for one Israel day: the calls sent to ring that day, how many were picked
+ * up (talking or done) and how many were not. Skipped, refused and cancelled rows never rang.
+ */
+export function dayCounts(calls: DialerCall[], day: string): { called: number; answered: number; noAnswer: number } {
+  const rang = calls.filter((c) => c.sent_at && israelDate(c.sent_at) === day
+    && (RANG_STATUSES as readonly string[]).includes(c.status));
+  return {
+    called: rang.length,
+    answered: rang.filter((c) => c.status === 'answered' || c.status === 'done').length,
+    noAnswer: rang.filter((c) => c.status === 'no_answer').length,
+  };
+}
+
 /**
  * Everyone who owes, one row per phone, largest first. `charges` are unpaid ones with an amount;
  * `outcomes` are call_outcomes, newest first (the first per resident is their last call).
