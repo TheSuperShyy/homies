@@ -8,6 +8,17 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **3 Dec, FOUND, not fixed: THE 09:00 SWEEP NEVER PAGES AN AFTER-HOURS HAND-OVER** (WORKLOG 3 Dec, from Homies' questions on #135).
+> - **The cause:** Chatwoot 4.16.2 clears `waiting_since` on the agent bot's replies too, not only on a person's. So the ticker in "Homies — Chatwoot handback" (`n8n_handback_escalate.py`) reads every bot-answered hand-over as `served`. It strips the labels and posts no note, and its handback guard rests on the same field.
+> - **The effect:**
+>   - All 5 after-hours hand-overs so far (#128, #132, #134, #135, #136, 1-2 Dec) were dropped at 09:00 with no note.
+>   - #135 (payment) and #136 (a cleaning quote, management) never got a person's reply.
+>   - In office hours the note goes at once, but the labels go within minutes.
+> - **The fix waits on the owner's go:** "served" = a person's public reply after `handover_at`.
+> - **#135 itself:** our 255-1463-26 is OXS **255-31026-26** (מלכי ישראל 11, flat 3, open).
+>   - The tenant is not a tenant in OXS: the building is new there since 1 Dec, with 6 tenants in our copy and none on flat 3.
+>   - He still waits for Collections.
+>
 > **2 Dec, LIVE (PR #40, main `ecfad30`, function v178): the line above a debt call's payment link is written by Gemini 3.1 Pro, with GPT-6.1 Terra as the cheaper fallback** (the owner: "change it to gemini 3.1 pro too and add a fallback of a cheaper model like gpt 6 terra"). It only runs when the tenant's 24-hour window is open; otherwise the template goes. The old `gemini-2.5-flash` is no longer served by OpenRouter, so the line had been missing (link alone). Proven by 8 tests with a stand-in for OpenRouter (no credits spent); the first real proof is a debt call to a tenant who wrote in the last 24 hours, where the function's log says `whatsapp line written by …`. `feature/chatbot` carries the three files; it still lacks main's calling-hours files from #37/#38 (dialer.ts, the dashboard's dialer rules and their tests).
 >
 > **2 Dec: a Hebrew video for agents is done** (the owner: "how to tag how to navigate and change settings"; WORKLOG 2 Dec).

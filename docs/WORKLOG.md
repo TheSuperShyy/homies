@@ -9,6 +9,35 @@ conversation that produced it.
 
 ---
 
+## 2026-12-03
+
+### Homies' three questions on chat #135 (the owner: a Hebrew message from Homies and a screenshot of #135), read only, 09:20-09:40 UTC
+- **Their questions:**
+  1. "the bot should ask the building's address";
+  2. the bot told the tenant it opened a service call, but they find neither him by phone nor the call by its number in OXS;
+  3. it says it handed to Collections and opened a service call, so where is the referral to the service department?
+- **The chat (2 Dec, 16:09-16:30 UTC, in English):**
+  - The tenant's first message gave the address: "I live at 11 מלכי ישראל apartment 3. You are the new Vaad for my building. How should I start paying you?"
+  - `get_payment_link` answered `number_not_on_file`. Its note says to ask for the building and flat only if they are not known yet, then open the payment ticket and tell the team.
+  - The bot offered "תרצה שאפתח על זה קריאה". The tenant read it as a phone call ("I cannot call right now but if I can pay through the OXS application this is grest").
+  - `open_request` answered `need_name`. Once the name came, it opened **255-1463-26** (type payment, מלכי ישראל 11, flat 3), and `notify_team` sent it to collections. The Hebrew name then added a detail to the same ticket.
+- **1:** the bot had the address from the first message, so it did not ask.
+- **2:**
+  - **The call is in OXS** as **255-31026-26** on מלכי ישראל 11 (building `…b1e82b`): open, created 16:26:22 UTC. Its description carries "(דירה 3) [בוט, סימוכין 255-1463-26]" and the reporter's name and number, and its reporter is "לא ידוע".
+  - Homies searched for our reference. OXS numbers its calls itself.
+  - **The tenant is not on file.** The building was created in OXS on 1 Dec (both of its rows, per their ObjectIds). Our copy of its tenants has 6, none on flat 3, and nobody has his number.
+- **3:** a payment question goes to Collections only. "קריאת שירות" is OXS's name for any call, and this one is type payment.
+- **Found: the 09:00 sweep never pages an after-hours hand-over.**
+  - Chatwoot 4.16.2 clears `waiting_since` on the agent bot's replies too. Seen live: #137 and #87 end on the bot with `waiting_since` 0, and #135 has 0 with no person's reply ever.
+  - So `n8n_handback_escalate.py`'s ticker reads every bot-answered hand-over as answered (`served`). It strips the labels and posts no note. Its handback guard rests on the same field.
+  - **Every after-hours hand-over so far was dropped at 09:00 without a note:** #128, #132, #134, #135 and #136 (1-2 Dec). Nobody ever replied in #135 (payment) or #136 (a short-term-rental cleaning quote, handed to management, now resolved).
+  - In office hours the note goes at once, but the labels go at the next tick (#101, #102, #108, #125: "served" in 2-3 minutes with no person's reply).
+- **Seen, not asked:** the ticket opened without a real yes, since the tenant took "קריאה" for a phone call.
+- **The fix, waiting on the owner's go:** decide "served" by a person's public reply after `handover_at`, not by `waiting_since`.
+- A reply for Homies was drafted in chat (Hebrew, item by item, with the English). Nothing changed.
+
+---
+
 ## 2026-12-02
 
 ### The 12/02 report (in chat, `/reporter`, 23:40 Philippine time), 15:40 UTC
