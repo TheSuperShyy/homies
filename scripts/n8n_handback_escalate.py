@@ -3,7 +3,7 @@
 
     python scripts/n8n_handback_escalate.py              # dry run
     python scripts/n8n_handback_escalate.py --apply      # write it
-    python scripts/n8n_handback_escalate.py --restore    # put the 3 Sep snapshot back
+    python scripts/n8n_handback_escalate.py --restore    # put the 3 Dec snapshot back
 
 WHY
 "Homies — Chatwoot handback" runs every minute and hands a quiet conversation
@@ -14,19 +14,37 @@ a robot". So the ticker gains a second job, and a fence around the first.
 
 WHAT IT CHANGES
 
-  1. `Quiet for 15 minutes?` keeps its rule -- a waiting handover has no User
-     assignee and no bot-off label, so it was never eligible -- but when it
-     DOES hand a served thread back it now also strips the handover labels.
-     A person replied; the wait is over.
+  1. `Quiet for 15 minutes?` keeps its rule, and never touches a conversation
+     that still carries the `handover` label: only the row below can tell that
+     a person answered, and it strips the labels when one has. When it does
+     hand a thread back, the handover labels go with bot-off.
   2. A second row: `Fetch waiting handovers` (open conversations carrying the
-     `handover` label) -> `Waiting for a person?` (in office hours only: never
-     paged -> page; paged 10 min ago and nobody claimed it -> escalate1; paged
-     again 15 min ago at level 1 -> escalate2, and stop) -> `Hand to a person`
-     with that mode. The sub-workflow re-stamps handover_paged_at on every
-     page, so a tick never repeats an action, and a failed stamp re-pages a
-     minute later -- loud, not silent.
+     `handover` label, every page) -> `Handovers to check` (the ones whose
+     answer can change this minute) -> `Read the messages` (each one's latest
+     20) -> `Waiting for a person?` -> `Hand to a person` with the mode:
+       served     a person sent the resident a public reply after the handover,
+                  at any hour: the handover is over and its labels go;
+       page       never paged and nobody answered, in office hours: the 09:00
+                  sweep of everything that arrived out of hours;
+       escalate1  an emergency paged 10 minutes ago that nobody answered;
+       escalate2  15 more at level 1, and stop.
+     The sub-workflow re-stamps handover_paged_at on every page, so a tick
+     never repeats an action, and a failed stamp re-pages a minute later --
+     loud, not silent.
+  3. The workflow's error workflow is "Homies — Bot error alert": a run that
+     fails becomes an email instead of nothing.
 
-The office-hours test lives in the Code node and in the sub-workflow, the same
+3 DEC 2026, THE FIX THIS SCRIPT NOW CARRIES (chat #135)
+"Answered" used to be Chatwoot's `waiting_since` being empty. Chatwoot 4.16.2
+clears it on the agent bot's replies too, and the bot keeps answering while a
+handover waits, so the 09:00 sweep marked every after-hours handover served and
+paged nobody (5 dropped on 1-2 Dec). The rules now live in
+scripts/n8n_handover_rules.js, are pasted into both Code nodes, and are tested
+by scripts/check_handover_sweep.test.ts in CI. The bot health watch runs the
+same file's neverPaged() and emails if a handover is still unpaged 10 minutes
+into office hours.
+
+The office-hours line lives in the rules file and in the sub-workflow, the same
 line in both: Sunday to Thursday, 09:00-17:00 Israel time. Change one, change
 both.
 
@@ -46,9 +64,24 @@ import n8n_handover as H  # noqa: E402
 
 WORKFLOW_ID = "IVNR5iNn7bQS8JgP"
 SNAPSHOT = os.path.join(W.ROOT, "docs", "handover",
-                        "n8n-handback-live-03sep-before-escalation.json")
+                        "n8n-handback-live-03dec-before-sweepfix.json")
+ALERT_WF_NAME = "Homies — Bot error alert"
+CHATWOOT = "https://chat.srv1879140.hstgr.cloud/api/v1/accounts/2"
 ADMIN_CRED = {"httpHeaderAuth": {"id": "1qfgfvxwZ4MsUBBh",
                                  "name": "Chatwoot admin (api_access_token)"}}
+
+# The rules both Code nodes run, and the one line each node adds. The test
+# (scripts/check_handover_sweep.test.ts) reads these two lines out of this file
+# and runs rules + line, so what is tested is what goes live.
+RULES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "n8n_handover_rules.js")
+PICK_CALL = "return handoversToCheck($input.all(), Date.now());"
+WAITING_CALL = "return waitingActions($('Fetch waiting handovers').all(), $input.all(), Date.now());"
+
+
+def rules():
+    # A Windows checkout has CRLF; what goes live is the same either way.
+    return open(RULES_PATH, encoding="utf-8").read().replace("\r\n", "\n").strip("\n")
+
 
 KEEP_OLD = "keep_labels: labels.filter(l => l !== 'bot-off'),"
 KEEP_NEW = ("// A person answered, so the handover is served: its labels go with bot-off.\n"
@@ -58,67 +91,20 @@ KEEP_NEW = ("// A person answered, so the handover is served: its labels go with
 # A handover NOBODY has answered must survive the handback, or the labels the
 # escalation ladder filters on are stripped and the thread goes quiet for good.
 # Someone clicking "assign to me" without replying was enough to trigger it.
-GUARD_OLD = "  if (!assignee && !labels.includes('bot-off')) continue;   // bot already on"
-GUARD_NEW = (GUARD_OLD + "\n"
-             "  // A name on the thread is not an answer. waiting_since is cleared only by\n"
-             "  // a human agent's public reply, so while it is set the handover is still\n"
-             "  // waiting and must keep its labels, its team and its place in the ladder.\n"
-             "  if (labels.includes('handover') && Number(c.waiting_since ?? 0)) continue;")
-
-WAITING = r"""
-// Which handovers are still waiting for a person, and what to do about each.
-// Runs in office hours only: out of hours nobody is paged, and the first tick
-// after 09:00 pages everything that arrived overnight (handover_paged_at empty).
-const tz = 'Asia/Jerusalem';
-const now = DateTime.now().setZone(tz);
-const inHours = [7, 1, 2, 3, 4].includes(now.weekday) && now.hour >= 9 && now.hour < 17;
-const out = [];
-if (!inHours) return out;
-
-for (const c of ($input.first().json.data?.payload ?? [])) {
-  const labels = c.labels ?? [];
-  if (!labels.includes('handover') || c.status !== 'open') continue;
-  // "Claimed" is a person ANSWERING the resident, never a name on the thread:
-  // a rep who clicks "assign to me" and then stays silent has to keep
-  // escalating. Chatwoot clears waiting_since only on a human agent's public
-  // reply -- the bot's own replies never clear it (Message#human_response?
-  // wants a User sender), and a private note never clears it either.
-  // Answering ENDS the handover rather than merely skipping this tick: leave
-  // the labels on and the resident's next message would restart the ladder on
-  // a thread a rep is actively working.
-  if (!Number(c.waiting_since ?? 0)) {
-    out.push({ json: { conv_id: c.id, mode: 'served', phone: c.meta?.sender?.phone_number ?? '',
-                       waiting_minutes: null } });
-    continue;
-  }
-
-  const ca = c.custom_attributes ?? {};
-  const paged = ca.handover_paged_at ? DateTime.fromISO(String(ca.handover_paged_at)) : null;
-  const level = Number(ca.handover_escalation ?? 0);
-  let mode = null;
-  if (!paged || !paged.isValid) {
-    mode = 'page';                                   // arrived out of hours, never paged
-  } else if (String(ca.handover_reason ?? '') !== 'emergency') {
-    // 14 Sep: only an emergency climbs the ladder. Everything else is a note
-    // the bot left for the team while it kept the conversation -- paged once
-    // (or at 09:00), then worked through when the team gets to it. Nobody was
-    // promised a time, and paging Management ten minutes after a dues
-    // question is the workload this exists to cut.
-    continue;
-  } else {
-    const mins = now.diff(paged, 'minutes').minutes;
-    if (level === 0 && mins >= 10) mode = 'escalate1';       // team again + Management
-    else if (level === 1 && mins >= 15) mode = 'escalate2';  // every team; the last step
-  }
-  if (!mode) continue;
-  out.push({ json: {
-    conv_id: c.id, mode,
-    phone: c.meta?.sender?.phone_number ?? '',
-    waiting_minutes: paged && paged.isValid ? Math.round(now.diff(paged, 'minutes').minutes) : null,
-  } });
-}
-return out;
-"""
+GUARD_ANCHOR = "  if (!assignee && !labels.includes('bot-off')) continue;   // bot already on"
+# 3 Sep's guard, live until 3 Dec. Wrong: the bot's own replies clear waiting_since.
+GUARD_3SEP = (GUARD_ANCHOR + "\n"
+              "  // A name on the thread is not an answer. waiting_since is cleared only by\n"
+              "  // a human agent's public reply, so while it is set the handover is still\n"
+              "  // waiting and must keep its labels, its team and its place in the ladder.\n"
+              "  if (labels.includes('handover') && Number(c.waiting_since ?? 0)) continue;")
+GUARD_NEW = (GUARD_ANCHOR + "\n"
+             "  // A handover keeps its labels, its team and its place in the ladder until a\n"
+             "  // person ANSWERS it, and only the row below can tell: it reads the messages\n"
+             "  // and marks it served, which strips the labels. A name on the thread is not\n"
+             "  // an answer, and waiting_since is no sign of one (3 Dec: Chatwoot clears it\n"
+             "  // on the bot's replies too).\n"
+             "  if (labels.includes('handover')) continue;")
 
 
 def wanted_nodes(sub_id):
@@ -127,23 +113,51 @@ def wanted_nodes(sub_id):
         "id": "hb-fetch-waiting", "name": "Fetch waiting handovers",
         "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [240, 660],
         "parameters": {
-            "url": "https://chat.srv1879140.hstgr.cloud/api/v1/accounts/2/conversations",
+            "url": CHATWOOT + "/conversations",
             "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
             "sendQuery": True,
             "queryParameters": {"parameters": [{"name": "status", "value": "open"},
                                                {"name": "labels[]", "value": "handover"}]},
-            "options": {"timeout": 15000},
+            # Chatwoot lists 25 to a page, most recent activity first. Every page,
+            # so a busy weekend's 26th handover is not the one left unpaged.
+            "options": {"timeout": 15000, "pagination": {"pagination": {
+                "paginationMode": "updateAParameterInEachRequest",
+                "parameters": {"parameters": [
+                    {"type": "qs", "name": "page", "value": "={{ $pageCount + 1 }}"}]},
+                "paginationCompleteWhen": "other",
+                "completeExpression": "={{ ($response.body.data?.payload ?? []).length < 25 }}",
+                "limitPagesFetched": True, "maxRequests": 20}}},
         },
         "credentials": ADMIN_CRED,
         "retryOnFail": True, "maxTries": 3, "waitBetweenTries": 3000,
     }
+    pick = {
+        "id": "hb-pick", "name": "Handovers to check", "type": "n8n-nodes-base.code",
+        "typeVersion": 2, "position": [480, 660],
+        "parameters": {"jsCode": rules() + "\n\n" + PICK_CALL},
+    }
+    read = {
+        "id": "hb-read-messages", "name": "Read the messages",
+        "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [720, 660],
+        "parameters": {
+            "url": "=" + CHATWOOT + "/conversations/{{ $json.conv_id }}/messages",
+            "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
+            "options": {"timeout": 15000},
+        },
+        "credentials": ADMIN_CRED,
+        "retryOnFail": True, "maxTries": 3, "waitBetweenTries": 3000,
+        # One unreadable conversation must not stop the others; it is read again
+        # next minute, and the health watch emails if a handover stays unpaged.
+        "onError": "continueRegularOutput",
+    }
     decide = {
         "id": "hb-waiting", "name": "Waiting for a person?", "type": "n8n-nodes-base.code",
-        "typeVersion": 2, "position": [480, 660], "parameters": {"jsCode": WAITING.strip("\n")},
+        "typeVersion": 2, "position": [960, 660],
+        "parameters": {"jsCode": rules() + "\n\n" + WAITING_CALL},
     }
     call = {
         "id": "hb-hand-to-person", "name": "Hand to a person",
-        "type": "n8n-nodes-base.executeWorkflow", "typeVersion": 1.2, "position": [720, 660],
+        "type": "n8n-nodes-base.executeWorkflow", "typeVersion": 1.2, "position": [1200, 660],
         "parameters": {
             "workflowId": {"__rl": True, "value": sub_id, "mode": "id"},
             "workflowInputs": {
@@ -163,18 +177,25 @@ def wanted_nodes(sub_id):
     sticky = {
         "id": "hb-sticky-escalation", "name": "Waiting handovers", "type": "n8n-nodes-base.stickyNote",
         "typeVersion": 1, "position": [240, 840],
-        "parameters": {"width": 700, "height": 160, "color": 4, "content":
+        "parameters": {"width": 1180, "height": 200, "color": 4, "content":
             "### Waiting handovers\n"
-            "Second job, same tick. Open conversations labelled `handover`. A person having "
-            "ANSWERED (Chatwoot cleared `waiting_since`) ends it -> `served`, which strips the "
-            "handover labels. Still waiting: never paged -> page (the 09:00 sweep). Then, for "
-            "an EMERGENCY only (14 Sep): 10 quiet minutes -> escalate1 (team + Management); 15 "
-            "more at level 1 -> escalate2 (every team). Any other reason is a note the bot left "
-            "for the team and is never escalated. Office hours only. A name on the thread is "
-            "NOT an answer -- someone who assigns themselves and stays silent keeps "
-            "escalating, and the row above leaves an unanswered handover alone."},
+            "Second job, same tick. Open conversations labelled `handover`, every page. A person "
+            "ANSWERING (a Chatwoot user's public reply to the resident after the handover) ends it, "
+            "at any hour -> `served`, which strips the handover labels. Not `waiting_since`: "
+            "Chatwoot clears that on the bot's replies too, and that dropped 5 after-hours "
+            "handovers on 1-2 Dec. Still waiting, in office hours: never paged -> page (the "
+            "09:00 sweep). An EMERGENCY only (14 Sep): 10 quiet minutes -> escalate1 (team + "
+            "Management); 15 more -> escalate2 (every team). A name on the thread is NOT an "
+            "answer. Rules: scripts/n8n_handover_rules.js, tested in CI; built by "
+            "scripts/n8n_handback_escalate.py, so edit there."},
     }
-    return [fetch, decide, call, sticky]
+    return [fetch, pick, read, decide, call, sticky]
+
+
+ROW2 = (("Fetch waiting handovers", "Handovers to check"),
+        ("Handovers to check", "Read the messages"),
+        ("Read the messages", "Waiting for a person?"),
+        ("Waiting for a person?", "Hand to a person"))
 
 
 def ensure_link(conns, src, dst, index=0):
@@ -185,6 +206,37 @@ def ensure_link(conns, src, dst, index=0):
         return False
     branches[index].append({"node": dst, "type": "main", "index": 0})
     return True
+
+
+def only_link(conns, src, dst):
+    """src's output goes to dst and nowhere else. True if that changed anything."""
+    want = {"main": [[{"node": dst, "type": "main", "index": 0}]]}
+    if conns.get(src) == want:
+        return False
+    conns[src] = want
+    return True
+
+
+def sync_node(have, want):
+    """Make a live node match the wanted one (its live id is kept). True if it changed."""
+    changed = False
+    for key, value in want.items():
+        if key == "id":
+            continue
+        if json.dumps(have.get(key), sort_keys=True, ensure_ascii=False) != \
+                json.dumps(value, sort_keys=True, ensure_ascii=False):
+            have[key] = value
+            changed = True
+    return changed
+
+
+def alert_workflow_id():
+    for w in W.api("GET", "/api/v1/workflows?limit=250").get("data", []):
+        if w["name"] == ALERT_WF_NAME:
+            if not w.get("active"):
+                sys.exit("%r is not active -- a failing tick would email nobody." % ALERT_WF_NAME)
+            return w["id"]
+    sys.exit("No workflow named %r -- refusing to guess." % ALERT_WF_NAME)
 
 
 def restore():
@@ -224,12 +276,17 @@ def main():
     elif "startsWith('handover')" not in code:
         sys.exit("Anchor missing in `Quiet for 15 minutes?` -- refusing to guess:\n  %s" % KEEP_OLD)
 
-    # 1b. an UNANSWERED handover is never handed back, whoever's name is on it
-    if "waiting_since" not in code:
-        if GUARD_OLD not in code:
-            sys.exit("Anchor missing in `Quiet for 15 minutes?` -- refusing to guess:\n  %s" % GUARD_OLD)
-        code = code.replace(GUARD_OLD, GUARD_NEW, 1)
-        changes.append("Quiet for 15 minutes?: keep an unanswered handover out of the handback")
+    # 1b. a handover is never handed back while it carries its label
+    if GUARD_NEW not in code:
+        if GUARD_3SEP in code:
+            code = code.replace(GUARD_3SEP, GUARD_NEW, 1)
+        elif GUARD_ANCHOR in code and "waiting_since" not in code:
+            code = code.replace(GUARD_ANCHOR, GUARD_NEW, 1)
+        else:
+            sys.exit("Anchor missing in `Quiet for 15 minutes?` -- refusing to guess:\n  %s" % GUARD_ANCHOR)
+        changes.append("Quiet for 15 minutes?: leave every conversation labelled handover to the row below")
+    if "waiting_since" in code.replace(GUARD_NEW, ""):
+        sys.exit("`Quiet for 15 minutes?` still reads waiting_since somewhere -- refusing to guess.")
     by["Quiet for 15 minutes?"]["parameters"]["jsCode"] = code
 
     # 2. the second row
@@ -239,15 +296,20 @@ def main():
             nodes.append(want)
             by[want["name"]] = want
             changes.append("add node %r" % want["name"])
-        elif json.dumps(have.get("parameters"), sort_keys=True, ensure_ascii=False) != \
-                json.dumps(want["parameters"], sort_keys=True, ensure_ascii=False):
-            have["parameters"] = want["parameters"]
+        elif sync_node(have, want):
             changes.append("update node %r" % want["name"])
-    for src, dst in (("Every minute", "Fetch waiting handovers"),
-                     ("Fetch waiting handovers", "Waiting for a person?"),
-                     ("Waiting for a person?", "Hand to a person")):
-        if ensure_link(conns, src, dst):
-            changes.append("wire %s -> %s" % (src, dst))
+    if ensure_link(conns, "Every minute", "Fetch waiting handovers"):
+        changes.append("wire Every minute -> Fetch waiting handovers")
+    for src, dst in ROW2:
+        if only_link(conns, src, dst):
+            changes.append("wire %s -> %s (and nothing else)" % (src, dst))
+
+    # 3. a failing tick is an email
+    settings = dict(live.get("settings") or {})
+    alert_id = alert_workflow_id()
+    if settings.get("errorWorkflow") != alert_id:
+        settings["errorWorkflow"] = alert_id
+        changes.append("settings: error workflow -> %s (%s)" % (ALERT_WF_NAME, alert_id))
 
     print("workflow : %s  (%s, active=%s)" % (live["name"], live["id"], live.get("active")))
     if not changes:
@@ -267,11 +329,11 @@ def main():
         return
 
     W.api("PUT", "/api/v1/workflows/%s" % live["id"], {
-        "name": live["name"], "nodes": nodes, "connections": conns,
-        "settings": live.get("settings", {})})
+        "name": live["name"], "nodes": nodes, "connections": conns, "settings": settings})
     back = W.api("GET", "/api/v1/workflows/%s" % live["id"])
-    print("\nwritten: %d nodes. Connections now:" % len(back["nodes"]))
-    for src in ("Every minute", "Fetch waiting handovers", "Waiting for a person?"):
+    print("\nwritten: %d nodes, active=%s, error workflow %s. Connections now:"
+          % (len(back["nodes"]), back.get("active"), (back.get("settings") or {}).get("errorWorkflow")))
+    for src in ("Every minute",) + tuple(s for s, _ in ROW2):
         print("  %s -> %s" % (src, json.dumps(back["connections"].get(src), ensure_ascii=False)))
     print("Re-run without --apply to confirm it reports nothing to do.")
 
