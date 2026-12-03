@@ -25,7 +25,7 @@ appended to.
 >   - the mirror call passes `payment` / `voice`;
 >   - a flat missing from our copy is fetched from OXS on the spot;
 >   - a phone call's hand-over opens in the tenant's WhatsApp chat (a template first outside 24 h);
->   - a later note in the same hand-over is added, not dropped, and the bot says it passed the details on, not that it updates the system (sandbox first).
+>   - a later note in the same hand-over is added, not dropped, and the bot says "I recorded it" (the one-voice rule: nothing "passed on"), never that it updates the system (sandbox first).
 >
 > **3 Dec, LIVE 12:52:07 UTC (WhatsApp epoch 119; PR #45, main `33213a8`): BEFORE ANY TICKET, THE PAYMENT TICKET INCLUDED, MICHAEL NAMES THE BUILDING AND FLAT AND OPENS ONLY ON A YES** (Yariv on #135: "אני צריך בקשה שהבוט ישאל מה הכתובת של הבניין"; the owner: "the bot should always ask for the address", then, after their own sandbox chat, "it worked, push it live"; WORKLOG 3 Dec).
 > - **What it does:** before a ticket, short questions one at a time (what and where, the flat or the common parts; since when and how often only when it matters; a photo if they have one). Then Michael asks whether to open it and names the building and flat he will record, even when the tenant already gave them, a recognised sender too. If they are missing he asks for them in that question. He opens only on a yes.
