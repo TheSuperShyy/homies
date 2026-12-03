@@ -623,9 +623,12 @@ new decision, made by the owner.
 person ANSWERS.** Added 6 Sep. "Claimed" is never a name on the thread --
 somebody can assign themselves and walk away, which used to stop the
 escalation ladder AND let the 15-minute handback strip the labels the ladder
-filters on, losing a requested handover for good. The signal is Chatwoot's
-`waiting_since`, cleared only by a human agent's public reply (the bot's own
-replies and private notes never clear it); answering fires the ticker's
+filters on, losing a requested handover for good. The signal is the
+person's own public reply: a message from a Chatwoot user, not private, not
+refused, after `handover_at`, read from the conversation's messages (3 Dec,
+`scripts/n8n_handover_rules.js`). Until 3 Dec it was Chatwoot's
+`waiting_since`, which 4.16 also clears on the bot's replies, so the 09:00 sweep
+paged nobody about after-hours hand-overs (#135). Answering fires the ticker's
 `served` mode, which ENDS the handover by removing its labels, because merely
 skipping the tick would let the resident's next message restart the ladder on
 a thread a rep is working. The same rule in one line: **a guard must key on
@@ -6236,25 +6239,29 @@ gitignored; the v5 file we had was rev 1.9).
     - **When a turn has two notes** ("a representative, and I want to pay by transfer" calls notify_team
       with caller_request and bank_transfer), "Let the team know" takes the bank_transfer call, so the
       note still goes to Collections. Any other turn takes the first call, as before.
-    - **A synthetic message (`wa_qa.py live`) cannot prove the labels last:** it never lands in Chatwoot,
-      so `waiting_since` stays 0, and the ticker's served rule takes the handover labels off within a
-      minute. Only a real message from a handset shows them staying.
+    - **A synthetic message (`wa_qa.py live`) cannot prove the labels last:** it never lands in Chatwoot.
+      Only a real message from a handset shows them staying (until 3 Dec the ticker also took them off a
+      minute after the bot's reply; see below).
     - **A WhatsApp turn with a tool costs about $0.11 on OpenRouter** (gemini-3.1-pro-preview, measured
       18 Nov: about 37k tokens in and 3.4k out over the ack model, the answer and the pass after the tool).
     - **Tested on a handset with Grok:** `docs/features/11-whatsapp-bot/grok-bank-transfer-test.md` (rules T1-T9), and in one conversation after a standing order with `grok-standing-order-transfer-test.md`. The third run, on epoch 113 (18 Nov 11:57-12:12 UTC, conversation 97), came out right on both the handset and the staff side.
     - **The memory follows the phone, not the chat** (key `<phone>-<epoch>`, 12 messages), so a resolved chat
       does not make Michael forget an earlier hand-over. That is why the hand-over is called every time it is
       asked (epoch 112, live since 18 Nov 11:27:37 UTC). A repeat is dropped by "Hand to a person" only while
-      the chat still has its `handover` label, which Chatwoot 4.16 lets go a minute after the bot's reply (below),
-      so a later repeat posts a second note to Collections.
+      the chat still has its `handover` label. Since 3 Dec that label stays until a person answers, so a repeat
+      within 24 hours is dropped. Until then it went a minute after the bot's reply, and a later repeat posted a
+      second note.
     - **A transfer ask gets no payment-ack note** (ackhold v1 in "A word first?", epoch 113, live since 18 Nov 11:50:53 UTC):
       the note ("אני בודק את זה...") promised what Michael does not do, and the real answer can take a minute.
       "When?" gets a plain answer (no time, with a representative from collections), with no new note.
 - **Send's first clean-up joins paragraphs:** `.replace(/\s{2,}/g, ' ')` turns a blank line into a space, though a single line break survives. So since 18 Nov (linkline v1) a last step at the very end of Send puts a link back on a line of its own, after every guard.
 - **Chatwoot 4.16 clears a conversation's `waiting_since` on every bot reply** (`Message#clear_waiting_since_on_outgoing_response`,
-  read 18 Nov). The handback ticker's served rule reads 0 as "a person answered", so every handover's `handover`
-  labels come off a minute after Michael answers, and the 10- and 25-minute ladder cannot start. The team and the
-  `bank-transfer` label stay. Not changed; a fix would key the ticker on a person's own reply instead.
+  read 18 Nov), so it never tells whether a person answered. The handback ticker read 0 as "a person answered"
+  until 3 Dec: every handover's labels came off a minute after Michael answered, the ladder could not start, and
+  the 09:00 sweep paged nobody about the 5 after-hours hand-overs of 1-2 Dec (#135). **Fixed 3 Dec** (PRs #42-#43):
+  the ticker reads the messages and counts only a Chatwoot user's public reply after `handover_at`
+  (`scripts/n8n_handover_rules.js`, tested in CI by `check_handover_sweep.test.ts`), and the bot health watch emails
+  if a hand-over is still unpaged 10 minutes into office hours. Never key anything on `waiting_since` again.
 - **No endpoint creates a standing order, even in rev 1.11** (the owner asked, 17 Nov).
   The only standing-order effect in the API is a cancellation:
   `DELETE /apartments/:id/payers/:payerId` ("tenant left") cancels the payer's card

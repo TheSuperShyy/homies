@@ -1,6 +1,6 @@
 # HANDOVER — Homies, everything you need to take over
 
-**Current as of 2026-12-02.** If you have just been told "read the handover",
+**Current as of 2026-12-03.** If you have just been told "read the handover",
 this file plus `CONTEXT.md` is the whole briefing. Read both, then start
 working. Go to `docs/WORKLOG.md` only when you need to know *why* something
 was decided — it is the chronology with full reasoning, newest first.
@@ -8,16 +8,22 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
-> **3 Dec, FOUND, not fixed: THE 09:00 SWEEP NEVER PAGES AN AFTER-HOURS HAND-OVER** (WORKLOG 3 Dec, from Homies' questions on #135).
-> - **The cause:** Chatwoot 4.16.2 clears `waiting_since` on the agent bot's replies too, not only on a person's. So the ticker in "Homies — Chatwoot handback" (`n8n_handback_escalate.py`) reads every bot-answered hand-over as `served`. It strips the labels and posts no note, and its handback guard rests on the same field.
-> - **The effect:**
->   - All 5 after-hours hand-overs so far (#128, #132, #134, #135, #136, 1-2 Dec) were dropped at 09:00 with no note.
->   - #135 (payment) and #136 (a cleaning quote, management) never got a person's reply.
->   - In office hours the note goes at once, but the labels go within minutes.
-> - **The fix waits on the owner's go:** "served" = a person's public reply after `handover_at`.
-> - **#135 itself:** our 255-1463-26 is OXS **255-31026-26** (מלכי ישראל 11, flat 3, open).
->   - The tenant is not a tenant in OXS: the building is new there since 1 Dec, with 6 tenants in our copy and none on flat 3.
->   - He still waits for Collections.
+> **3 Dec, LIVE: THE 09:00 SWEEP PAGES AFTER-HOURS HAND-OVERS AGAIN, AND IS GUARDED** (the owner: "go ahead and fix the sweep make sure it never happens again"; PRs #42-#43, main `6bfe62f`; the ticker applied 10:10:45 UTC, the health watch 10:13:56 UTC; WORKLOG 3 Dec).
+> - **The cause:** Chatwoot 4.16.2 clears `waiting_since` on the agent bot's replies too, and the ticker in "Homies — Chatwoot handback" read 0 as "a person answered".
+>   - All 5 after-hours hand-overs on 1-2 Dec (#128, #132, #134, #135, #136) were marked served at 09:00 with no note.
+>   - CONTEXT had it as "found, not changed" since 18 Nov.
+> - **Now:** answered means a Chatwoot user's public reply, not refused, after `handover_at`, read from the conversation's messages.
+>   - The rules live once in `scripts/n8n_handover_rules.js`, pasted into the ticker's "Handovers to check" and "Waiting for a person?" and into the health watch. Edit there, then re-run `n8n_handback_escalate.py --apply` (through a PR to main) and `n8n_bot_health.py --apply`.
+>   - `served` runs at any hour. `page` and the emergency ladder stay office-hours only.
+>   - Row 1 never hands back a conversation still labelled `handover`.
+> - **Guards:**
+>   - CI runs `scripts/check_handover_sweep.test.ts` (15 cases, as deployed). The old rule fails 7 of them.
+>   - The health watch emails `handover-unpaged` if a hand-over is still unpaged 10 minutes into office hours.
+>   - The ticker's error workflow is "Homies — Bot error alert".
+> - **The team will notice:** hand-over labels now stay until a person replies in the chat. Until now they went a minute after the bot's reply.
+> - **Not done (not asked):** the 5 dropped ones were not re-paged.
+>   - #135 is our 255-1463-26, OXS **255-31026-26** (מלכי ישראל 11, flat 3). Its tenant is not on file (the building has been in OXS since 1 Dec) and still waits for Collections.
+> - **Not tested live end to end** (a hand-over would page Homies' staff). The first real one shows in the ticker's runs: `Read the messages`, then `Waiting for a person?`.
 >
 > **2 Dec, LIVE (PR #40, main `ecfad30`, function v178): the line above a debt call's payment link is written by Gemini 3.1 Pro, with GPT-6.1 Terra as the cheaper fallback** (the owner: "change it to gemini 3.1 pro too and add a fallback of a cheaper model like gpt 6 terra"). It only runs when the tenant's 24-hour window is open; otherwise the template goes. The old `gemini-2.5-flash` is no longer served by OpenRouter, so the line had been missing (link alone). Proven by 8 tests with a stand-in for OpenRouter (no credits spent); the first real proof is a debt call to a tenant who wrote in the last 24 hours, where the function's log says `whatsapp line written by …`. `feature/chatbot` carries the three files; it still lacks main's calling-hours files from #37/#38 (dialer.ts, the dashboard's dialer rules and their tests).
 >

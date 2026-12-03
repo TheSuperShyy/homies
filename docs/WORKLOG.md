@@ -11,6 +11,42 @@ conversation that produced it.
 
 ## 2026-12-03
 
+### LIVE: the 09:00 sweep pages after-hours hand-overs again, and is guarded (the owner: "go ahead and fix the sweep make sure it never happens again"), 09:40-10:30 UTC
+- **The fix (PR #42, main `d08e9a2`; PR #43, main `6bfe62f`, makes its test pass on a Windows checkout):**
+  - `scripts/n8n_handover_rules.js` holds the rules once. A hand-over is answered when a Chatwoot user sends the tenant a public reply, not refused, after `handover_at`. It is never decided by `waiting_since`.
+    - `served` now runs at any hour. `page` and the emergency ladder stay office-hours only, as before.
+    - A hand-over with no `handover_at` stamp can't have an answer placed after it, so it gets paged: loud rather than silent.
+  - **Row 2 of the ticker now reads messages:** Fetch waiting handovers (every page: 25 a page, at most 20 pages) → Handovers to check → Read the messages → Waiting for a person? → Hand to a person.
+    - "Handovers to check" reads only the hand-overs whose answer can change: in office hours, the unpaged ones and emergencies on the ladder; at any hour, anything active in the last 30 minutes (a person's reply is activity).
+    - Reading every hand-over every minute would store about 30 KB a hand-over per run, and n8n keeps successful runs.
+  - **Row 1** ("Quiet for 15 minutes?") never hands back a conversation still labelled `handover`. Only row 2 can see a person's answer, and it strips the labels when one comes.
+    - The 3 Sep guard rested on `waiting_since` too, so "assign to me" without a reply let row 1 hand a waiting hand-over back to the bot.
+  - **The ticker's error workflow** is now "Homies — Bot error alert". It had none, and its error log was empty before the change.
+  - **`--restore`** now puts back the 3 Dec live version (`docs/handover/n8n-handback-live-03dec-before-sweepfix.json`). It is saved without n8n's owner block, which carries an address.
+- **Guards against a repeat:**
+  - **CI:** `scripts/check_handover_sweep.test.ts` has 15 cases, run as deployed (the rules plus each node's line, read out of the script).
+    - With the old `waiting_since` rule swapped in, 7 of them fail, the #135 case among them.
+    - CI passed 158 of 158.
+  - **The bot health watch** (`n8n_bot_health.py`, on feature/chatbot as before) reads the open hand-overs every 5 minutes, every inbox and every page.
+    - It emails `handover-unpaged` if one is still unpaged 10 minutes into office hours, and `handover-read` if they can't be read.
+    - Its state line prints the office-hours reading, so every run proves the rules' Israel clock in n8n's own runtime.
+- **Checked:**
+  - **On #135's real thread** (labels put back as they were before 09:00), the deployed code decides `page` at Thursday 09:00:40, the moment the old code decided `served`. At 08:30 it does nothing.
+  - **Dry runs**, from the worktree and from feature/chatbot, change only row 1's guard, row 2 and the error workflow. "Hand to a person" only moves.
+  - **The ticker:**
+    - No hand-over was open at the apply (10:10:38 UTC), so the apply paged nobody.
+    - Applied 10:10:45 UTC; a re-run reports nothing to do.
+    - Its runs since are all clean. With nothing open, each reads one page and stops at "Handovers to check".
+  - **The watch:**
+    - Applied 10:13:56 UTC. Both workflows are still active, and its static data was kept, so no "watch is on" email.
+    - Its decision code, run locally on made-up reads: an unpaged hand-over is flagged at 09:15 but not at 09:05 or 22:00, and a failed read is flagged.
+  - **Caught before going live:** the watch's pagination block was one level short of n8n's shape. It now uses the ticker's exact block.
+- **Not done (not asked):** the 5 dropped hand-overs (#128, #132, #134, #135, #136) were not re-paged. #135's tenant still waits for Collections (OXS 255-31026-26).
+- **What changes for the team:**
+  - The hand-over labels now stay until a person replies in the chat, so they show in Chatwoot's filters.
+  - A repeat hand-over of the same matter within 24 hours is now dropped, as designed. Until now the labels went a minute after the bot's reply.
+- **Not tested live end to end:** a live hand-over would page Homies' staff. The path with an open hand-over was tested locally on real data and in CI. The first real one will show in the ticker's runs.
+
 ### Homies' three questions on chat #135 (the owner: a Hebrew message from Homies and a screenshot of #135), read only, 09:20-09:40 UTC
 - **Their questions:**
   1. "the bot should ask the building's address";
@@ -33,7 +69,7 @@ conversation that produced it.
   - **Every after-hours hand-over so far was dropped at 09:00 without a note:** #128, #132, #134, #135 and #136 (1-2 Dec). Nobody ever replied in #135 (payment) or #136 (a short-term-rental cleaning quote, handed to management, now resolved).
   - In office hours the note goes at once, but the labels go at the next tick (#101, #102, #108, #125: "served" in 2-3 minutes with no person's reply).
 - **Seen, not asked:** the ticket opened without a real yes, since the tenant took "קריאה" for a phone call.
-- **The fix, waiting on the owner's go:** decide "served" by a person's public reply after `handover_at`, not by `waiting_since`.
+- **The fix, waiting on the owner's go:** decide "served" by a person's public reply after `handover_at`, not by `waiting_since`. (Given after the answer; live 10:10 UTC, above.)
 - A reply for Homies was drafted in chat (Hebrew, item by item, with the English). Nothing changed.
 
 ---

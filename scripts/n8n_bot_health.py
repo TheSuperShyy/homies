@@ -18,6 +18,7 @@ TWO WORKFLOWS on Homies' n8n:
      -> Ask Meta which apps get the messages (our HOMIES app must be one)
      -> Read the latest chats (Chatwoot inbox 1, the 25 most recent)
      -> Read the AI account balance (OpenRouter credits minus usage)
+     -> Read the open hand-overs (Chatwoot, every inbox, every page; 3 Dec)
      -> Decide what to tell (Code, static data) -> Email the alert
    Each read continues on error, so a read that fails is itself a problem to report, not a dead run.
    What counts as a problem:
@@ -28,6 +29,10 @@ TWO WORKFLOWS on Homies' n8n:
    - A tenant whose last message has had no answer for WAIT_MINUTES, in a chat the bot owns: no person
      assigned, no `bot-off` label, not resolved or snoozed (Sort's off switches, CONTEXT 17 Nov).
    - The AI account under LOW_BALANCE dollars, or any of the reads failing.
+   - A hand-over the team was never told about: open, labelled `handover`, no page stamp, 10 minutes or
+     more into office hours (3 Dec, chat #135: the minute ticker read the bot's own replies as a
+     person's answer and paged nobody about 5 after-hours hand-overs). The rule is neverPaged() in
+     scripts/n8n_handover_rules.js, the file the ticker runs too, pasted ahead of "Decide what to tell".
    One email when a problem starts, a reminder every REMIND_HOURS while it lasts, "all clear" when it
    goes. Several at once share one email. The very first run emails "the watch is on" with the state.
 2. "Homies — Bot error alert": Error Trigger -> one email per failing step at most every 30 minutes.
@@ -69,8 +74,24 @@ CW_ADMIN_CRED = ("1qfgfvxwZ4MsUBBh", "Chatwoot admin (api_access_token)")
 OR_CRED_NAME = "Homies OpenRouter balance (Bearer)"
 OR_CRED_VAR = "N8N_OPENROUTER_HEADER_CRED_ID"
 SMTP_CRED_NAME = "Homies Brevo SMTP"
+# The hand-over rules the minute ticker runs (scripts/n8n_handback_escalate.py); "Decide what to tell"
+# uses their neverPaged(). Tested in CI by scripts/check_handover_sweep.test.ts.
+RULES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "n8n_handover_rules.js")
+# Chatwoot lists 25 conversations to a page; read every page, as the ticker does.
+EVERY_PAGE = {"pagination": {"pagination": {
+    "paginationMode": "updateAParameterInEachRequest",
+    "parameters": {"parameters": [{"type": "qs", "name": "page", "value": "={{ $pageCount + 1 }}"}]},
+    "paginationCompleteWhen": "other",
+    "completeExpression": "={{ ($response.body.data?.payload ?? []).length < 25 }}",
+    "limitPagesFetched": True, "maxRequests": 20}}}
 
-DECIDE_JS = r"""// Reads the four checks before it, decides what is wrong now, and writes at most one email per run.
+
+def handover_rules():
+    # A Windows checkout has CRLF; what goes live is the same either way.
+    return open(RULES_PATH, encoding="utf-8").read().replace("\r\n", "\n").strip("\n")
+
+
+DECIDE_JS = r"""// Reads the five checks before it, decides what is wrong now, and writes at most one email per run.
 // Memory between runs is the workflow's static data: the open problems and when each was last emailed.
 const CFG = __CFG__;
 const now = Date.now();
@@ -166,6 +187,26 @@ else {
     'Top it up at openrouter.ai before it reaches $0, or the bot stops answering.');
 }
 
+// 5. Hand-overs the team was never told about. 3 Dec, chat #135: the minute ticker read the bot's own
+// replies as a person's answer and paged nobody about after-hours hand-overs. It pages within a minute
+// in office hours, so one still unpaged 10 minutes in means it is broken again. neverPaged() and
+// conversationsIn() are the ticker's own rules (scripts/n8n_handover_rules.js), pasted above.
+let hoPages;
+try { hoPages = $('Read the open hand-overs').all().map(i => i.json); }
+catch (e) { hoPages = [{ error: { message: 'no output: ' + e.message } }]; }
+const hoFail = hoPages.map(failed).find(Boolean);
+if (hoFail) add('handover-read', "Can't read the open hand-overs", hoFail);
+else {
+  const open = conversationsIn(hoPages.map(json => ({ json })));
+  const unpaged = open.filter(c => neverPaged(c, now)).map(c => c.id);
+  // The office-hours reading runs every time, so the rules' Israel clock is proven in n8n's own runtime.
+  state.handovers = `${open.length} open, ${unpaged.length} never paged; office hours ${inOfficeHours(now) ? 'now' : 'not now'}`;
+  if (unpaged.length) add('handover-unpaged',
+    `${unpaged.length} hand-over${unpaged.length > 1 ? 's' : ''} the team was never told about`,
+    `Chat ${unpaged.map(i => '#' + i).join(', ')}: handed to a person, and no department paged 10 minutes into office hours. `
+    + 'The minute ticker ("Homies — Chatwoot handback") should have done it. Tell the department in Chatwoot by hand, then check the ticker.');
+}
+
 // One email: new problems, reminders, and problems that went away.
 const fresh = [], reminders = [], cleared = [];
 for (const [key, p] of Object.entries(problems)) {
@@ -194,6 +235,7 @@ lines.push('State now:',
   `- Homies' business at Meta: ${state.verified || 'not read'}`,
   `- Chatwoot: ${state.chats || 'not read'}`,
   `- AI account: ${state.ai || 'not read'}`,
+  `- Hand-overs: ${state.handovers || 'not read'}`,
   '', `Checked ${israel(now)} (Israel time). A reminder comes every ${CFG.remindHours} hours while a problem lasts, and an "all clear" when it is fixed.`);
 return [{ json: { subject, text: lines.join('\n') } }];
 """
@@ -286,15 +328,24 @@ def watch(e, pid, or_c, alert_id):
     base = e["CHATWOOT_URL"].strip().rstrip("/")
     cfg = {"chatwootHost": urllib.parse.urlparse(base).netloc, "appId": e["HOMIES_APP_ID"].strip(),
            "waitMinutes": WAIT_MINUTES, "remindHours": REMIND_HOURS, "lowBalance": LOW_BALANCE}
+    # Every inbox (WhatsApp and Voice), every page. Last of the reads: a node after it would run once a page.
+    handovers = http("handovers", "Read the open hand-overs", [1200, 0],
+                     "%s/api/v1/accounts/%s/conversations" % (base, CW_ACCOUNT), "httpHeaderAuth", cw)
+    handovers["parameters"].update({
+        "sendQuery": True,
+        "queryParameters": {"parameters": [{"name": "status", "value": "open"},
+                                           {"name": "labels[]", "value": "handover"}]}})
+    handovers["parameters"]["options"].update(EVERY_PAGE)
     nodes = [
         {"id": "why", "name": "Why this exists", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1,
-         "position": [0, -300], "parameters": {"height": 240, "width": 1660, "content":
+         "position": [0, -300], "parameters": {"height": 240, "width": 1900, "content":
              "## Emails when the WhatsApp bot stops working\n"
              "27-29 Nov Meta refused every reply from 077 (a payment problem) and nobody knew. Every 5 minutes this "
-             "reads 077 at Meta, which apps get its messages, Chatwoot's latest chats and the AI account's balance, "
-             "and emails when something is wrong: once when it starts, every 3 hours while it lasts, and 'all clear' "
-             "when it ends. A failed read is reported too, so the run itself stays green. Built by "
-             "scripts/n8n_bot_health.py, so edit there (feature 25)."}},
+             "reads 077 at Meta, which apps get its messages, Chatwoot's latest chats, the AI account's balance "
+             "and the open hand-overs (3 Dec: one still unpaged 10 minutes into office hours means the minute "
+             "ticker is broken again), and emails when something is wrong: once when it starts, every 3 hours "
+             "while it lasts, and 'all clear' when it ends. A failed read is reported too, so the run itself stays "
+             "green. Built by scripts/n8n_bot_health.py, so edit there (feature 25)."}},
         {"id": "every5", "name": "Every 5 minutes", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2,
          "position": [0, 0], "parameters": {"rule": {"interval": [{"field": "minutes", "minutesInterval": 5}]}}},
         http("meta", "Ask Meta about 077", [240, 0],
@@ -307,13 +358,16 @@ def watch(e, pid, or_c, alert_id):
              % (base, CW_ACCOUNT, CW_INBOX), "httpHeaderAuth", cw),
         http("ai", "Read the AI account balance", [960, 0], "https://openrouter.ai/api/v1/credits",
              "httpHeaderAuth", or_c),
+        handovers,
+        # The rules first: section 5 calls their neverPaged() and conversationsIn().
         {"id": "decide", "name": "Decide what to tell", "type": "n8n-nodes-base.code", "typeVersion": 2,
-         "position": [1200, 0], "parameters": {"jsCode": DECIDE_JS.replace("__CFG__", json.dumps(cfg))}},
-        mail("mail", [1440, 0], e, smtp),
+         "position": [1440, 0], "parameters": {"jsCode": handover_rules() + "\n\n"
+                                               + DECIDE_JS.replace("__CFG__", json.dumps(cfg))}},
+        mail("mail", [1680, 0], e, smtp),
     ]
     link = lambda name: [{"node": name, "type": "main", "index": 0}]  # noqa: E731
     order = ["Every 5 minutes", "Ask Meta about 077", "Ask Meta which apps get the messages", "Read the latest chats",
-             "Read the AI account balance", "Decide what to tell", "Email the alert"]
+             "Read the AI account balance", "Read the open hand-overs", "Decide what to tell", "Email the alert"]
     settings = {"executionOrder": "v1", "timezone": "Asia/Jerusalem"}
     if alert_id:
         settings["errorWorkflow"] = alert_id
