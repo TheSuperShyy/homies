@@ -1,4 +1,4 @@
-# Pull OXS into Supabase every hour (the owner, 4 Dec: "lets do every hour so
+# Pull OXS into Supabase every hour (the owner, 3 Dec: "lets do every hour so
 # the bot is up to date"). Until then it ran at 00:00 and 15:00 Israel.
 #
 # ONE CRON, AT MINUTE 17. Twice a day needed a daylight-saving twin for each run

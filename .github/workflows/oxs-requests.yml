@@ -14,7 +14,7 @@
 # workflows cannot starve each other however they overlap.
 #
 # NO DAYLIGHT-SAVING GUARD HERE, deliberately. `oxs-sync.yml` needed one while it
-# landed at set hours in Jerusalem (until 4 Dec; it is hourly now); an interval
+# landed at set hours in Jerusalem (until 3 Dec; it is hourly now); an interval
 # does not care what time it is. The two-cron trick would be noise.
 #
 # GITHUB CRON IS BEST-EFFORT. Fifteen minutes is what is asked for, not what is
