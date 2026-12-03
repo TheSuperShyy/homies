@@ -11,6 +11,31 @@ conversation that produced it.
 
 ## 2026-12-03
 
+### The 12/03 report (in chat, `/reporter`, 01:45 Philippine time on 4 Dec), 17:45 UTC
+- **The day:** 17:35 Philippine time on 3 Dec to 01:45 on 4 Dec with no long break, so all of it is 12/03's (the 12/02 report closed at 23:43 the night before).
+- **Given:** 9 done bullets and 6 Will lines.
+  - **Done:**
+    - the 09:00 reminder for after-hours hand-overs, fixed and checked;
+    - the Dialer's day filter;
+    - Yariv's building-and-flat question before every ticket;
+    - the debt call's goodbye;
+    - "גבייה" on both phone agents;
+    - the card link with its OXS ticket;
+    - the bank transfer in the caller's WhatsApp chat;
+    - later details reaching the team (6a);
+    - the OXS tenant copy, stopped since 2 Dec, fixed and hourly.
+  - **Will:**
+    - the new buildings' answer and 6b live, once approved;
+    - the current month on the debt call, once approved;
+    - one test call for the debt call fixes and the choppy start;
+    - the hourly refresh made reliable with the key;
+    - the card on the new account;
+    - the 10 tenants left unanswered in the outage.
+- **Left out:**
+  - the read-only answers on #135 and #142 (each folded into its fix);
+  - the update for Yariv (drafted, not sent by us).
+- **Said with it:** the first hourly run (47164585306) was still going.
+
 ### LIVE 17:37 UTC (PR #48, main 33252bb): the OXS sync runs every hour, and the tenant import works again (the owner: "ok lets do every hour so the bot is up to date"), 17:15-17:50 UTC
 
 - **Found first: the tenant import had been failing since 2 Dec.**
