@@ -28,7 +28,9 @@ said it was entering her, and who updates what. The quote's own sentence beside 
 WHAT CHANGES. Those three places say what is recorded: a request. One word or two in each, nothing added:
   - the past-you sentence: "אתה רושם במערכת" -> "אתה רושם עליו בקשה";
   - the closing sentence of that paragraph: "אתה רושם במערכת" -> "אתה רושם כבקשה";
-  - the facts list's heading: "מה שנרשם במערכת" -> "מה שנרשם כבקשה".
+  - the facts list's heading: "מה שנרשם במערכת" -> "מה שנרשם כבקשה";
+  - and quotes out of that bullet, where they stood beside moving in (the owner's sandbox try #129 copied the
+    quote's "passed to the management team" into a move). Quotes keep their own bullet.
 "במערכת" stays wherever the bot really reads the system (a balance, a ticket, a tenant on file) and in the
 notes the bot leaves on a fee or a caretaker. Memory one epoch up on live; a new memory round in the sandbox.
 Not changed: every tool, Send and every guard.
@@ -65,6 +67,12 @@ PROMPT_EDITS = (
      "מה שרק בן אדם בהומי'ז יכול לסיים אתה רושם כבקשה, עם הפרטים, ואז אתה אומר לו שרשמת את זה."),
     ("- **מה שנרשם במערכת, ולא נגמר בצ'אט:**",
      "- **מה שנרשם כבקשה, ולא נגמר בצ'אט:**"),
+    # 3 Dec, 16:19 UTC, the owner's first sandbox try (#129) on the three edits above: "רשמתי את הבקשה שלך
+    # והעברתי אותה לצוות ההנהלה, שמעדכן את הפרטים של הדיירים" (the second try, #131, was clean). That is the
+    # quote's own sentence ("שרשמת אותה והעברת אותה לצוות ההנהלה, שיחזור אליו"), and this bullet was the one
+    # place a quote stood beside moving in. Quotes keep their own bullet ("- **הצעת מחיר:**"); here they go.
+    ("מסמכים, כניסה לדירה ויציאה ממנה והחלפת דיירים, חוזים, הצעות מחיר. הסדרי תשלום",
+     "מסמכים, כניסה לדירה ויציאה ממנה והחלפת דיירים, חוזים. הסדרי תשלום"),
 )
 MARK = PROMPT_EDITS[-1][1]
 CHANGED = ["Answer the resident"]

@@ -63,10 +63,9 @@ SNAPSHOT = os.path.join(W.ROOT, "local", "n8n-whatsapp-live-before-newbuildings.
 DOC = os.path.join(W.ROOT, "docs", "features", "11-whatsapp-bot", "prompt.md")
 KEY_RE = re.compile(r"^=\{\{ \$json\.to \}\}-(\d+)$")
 
-# 3 Dec: the bullet's body only, so the line lands after it whether the heading says "מה שנרשם במערכת" (live
-# today) or "מה שנרשם כבקשה" (n8n_whatsapp_recorded.py): the two go live in either order.
-ANCHOR = ("מסמכים, כניסה לדירה ויציאה ממנה והחלפת דיירים, חוזים, הצעות מחיר. הסדרי תשלום, ותשלום שלא יצא לו "
-          "קישור, נרשמים גם כקריאת שירות וגם כהערה.")
+# 3 Dec: the bullet's last sentence only, so the line lands after it whatever n8n_whatsapp_recorded.py did to
+# the bullet's heading and list: the two go live in either order.
+ANCHOR = "הסדרי תשלום, ותשלום שלא יצא לו קישור, נרשמים גם כקריאת שירות וגם כהערה."
 
 NEW_BUILDINGS_HE = (
     "- **האלוף נחמיה תמרי 2 ו-4, רמת גן:** שני בניינים חדשים שנכנסו לניהול שלנו בסוף נובמבר, והדיירים שלהם נכנסים "
