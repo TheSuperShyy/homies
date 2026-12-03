@@ -230,7 +230,11 @@ TEMPERATURE = 1.0
 # was minted for, and check_memory_epoch() refuses the deploy when the live text
 # has moved and the epoch has not. Same shape as check_greeting(), for the same
 # reason -- two things that must move together, asserted rather than trusted.
-MEMORY_EPOCH = 118
+MEMORY_EPOCH = 119
+# 118 -> 119, 3 Dec (n8n_whatsapp_intake.py): Yariv's ticket questions (29 Nov: what and where, since when or how often
+# when it matters, a photo, then the question whether to open confirms the building and flat, recognised senders too)
+# and his address ask on #135 (3 Dec: the payment ticket goes through that question as well, get_payment_link).
+# Sandbox-tested; the owner: "it worked, push it live".
 # 117 -> 118, 26 Nov (n8n_whatsapp_quote.py): the owner, after the Grok quote run: a price quote is asked about first
 # (what it is for, which items), then recorded, then "passed to the management team, who will get back to you";
 # Send keeps that call-back in a quote turn (promise v9). The email to Management is Hand to a person's.
@@ -853,7 +857,9 @@ MEMORY_TURNS = 12
 # sha256[:12] of the two texts a buffer can contradict. Update BOTH the epoch
 # and the hash it covers, together; check_memory_epoch prints the new value.
 EPOCH_COVERS = {
-    "prompt": "5736a83e9646",   # docs/features/11-whatsapp-bot/prompt.md (26 Nov, later, epoch 118: a price quote is asked
+    "prompt": "0c10c8536828",   # docs/features/11-whatsapp-bot/prompt.md (3 Dec, epoch 119, n8n_whatsapp_intake.py: the
+    # picture before any ticket, and the question whether to open confirms the building and flat). Before: 5736a83e9646
+    # (26 Nov, later, epoch 118: a price quote is asked
     # about first, then recorded and passed to the management team, who will get back). Before: a70004f02b0e (26 Nov,
     # epoch 117: Homies is "חברה לניהול ואחזקת בניינים", Homies' own words, in the first line). Before: 89c2cc1bd0cd (19 Nov, later, epoch 116: cheques' "will
     # write to you here", which Send keeps). Before: 6eceba0a40ef (19 Nov, epoch 115, the link is for paying
@@ -889,7 +895,10 @@ EPOCH_COVERS = {
     # empty note (n8n_whatsapp_procedure.py).
     # 19 Oct: get_request_status is called first, with nothing; the number they
     # write from finds their tickets (n8n_whatsapp_norepeat.py).
-    "tools": "37d512e861f8",  # 26 Nov, later, epoch 118 (n8n_whatsapp_quote.py): notify_team asks about a quote first,
+    "tools": "09a99c6d4bb6",  # 3 Dec, epoch 119 (n8n_whatsapp_intake.py): open_request opens once the picture is there,
+    # the place confirmed and the yes given; get_payment_link's no-link route goes through the same question, naming
+    # the building and flat even when the tenant gave them (Yariv on #135).
+    # Before: 37d512e861f8, 26 Nov, later, epoch 118 (n8n_whatsapp_quote.py): notify_team asks about a quote first,
     # records it with a summary, and says the management team will get back; the quote leaves the at-once list.
     # Before: 75209bb26f32, 19 Nov, later, epoch 116 (n8n_whatsapp_cardwords.py): notify_team's cheques line says
     # "will write to them here"; request_standing_order gives the number also when already recorded.

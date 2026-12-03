@@ -8,28 +8,19 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
-> **3 Dec: YARIV'S ADDRESS ASK (#135) IS IN THE SANDBOX, NOT LIVE; IT WAITS ON THE OWNER** (Yariv: "אני צריך בקשה שהבוט ישאל מה הכתובת של הבניין"; the owner: "the bot should always ask for the address"; WORKLOG 3 Dec).
-> - **What it does:** before any ticket, the payment ticket included, Michael asks whether to open it and names the building and flat he will record, even when the tenant already gave them. If they are missing he asks for them in that question, and he opens only on a yes.
-> - **It rides on the 29 Nov intake fix** (below), which does this for every other ticket. The payment path escaped it: `get_payment_link`'s description and its no-link note both said "if you do not yet have their building and apartment, ask ...; then open the payment ticket". That is how #135 (the address in its first line) got "על דירה 3 בבניין" and no building.
-> - **Where:**
->   - `n8n_whatsapp_intake.py` `PAYLINK_EDITS`, the description. `CHANGED` now has get_payment_link.
->   - `sandbox_function.py` `APP_EDITS` = `PAY_ROUTE_NEW`, the note. Live's `debt-tools/index.ts` still has the old note.
-> - **The sandbox, rebuilt 3 Dec 12:15 UTC:**
->   - Memory round 62, with the intake fix and the 1 Dec new-buildings line; `debt-tools-sandbox` v24.
->   - Live unchanged (fingerprint `local/sandbox/before-03dec.json`).
->   - Chat on http://127.0.0.1:8765 as the unknown number, with #135's line: "Hello. I live at 11 מלכי ישראל apartment 3. You are the new Vaad for my building. How should I start paying you?"
+> **3 Dec, LIVE 12:52:07 UTC (WhatsApp epoch 119; PR #45, main `33213a8`): BEFORE ANY TICKET, THE PAYMENT TICKET INCLUDED, MICHAEL NAMES THE BUILDING AND FLAT AND OPENS ONLY ON A YES** (Yariv on #135: "אני צריך בקשה שהבוט ישאל מה הכתובת של הבניין"; the owner: "the bot should always ask for the address", then, after their own sandbox chat, "it worked, push it live"; WORKLOG 3 Dec).
+> - **What it does:** before a ticket, short questions one at a time (what and where, the flat or the common parts; since when and how often only when it matters; a photo if they have one). Then Michael asks whether to open it and names the building and flat he will record, even when the tenant already gave them, a recognised sender too. If they are missing he asks for them in that question. He opens only on a yes.
+> - **Two halves, both live:**
+>   - The bot: `n8n_whatsapp_intake.py --apply --owner-approved`, 12:52:01-12:52:07 UTC. The prompt, `open_request` and `get_payment_link`'s description changed; memory key -118 → -119. It is the 29 Nov intake fix (below) plus the payment path.
+>   - The function: `get_payment_link`'s no-link note (`ROUTE` in `debt-tools/index.ts`), merged 12:52:14 UTC; main's `deploy-function` green at 12:52:49 UTC.
+> - **The payment path was the gap:** `get_payment_link`'s description and its no-link note both said "if you do not yet have their building and apartment, ask ...; then open the payment ticket". That is how #135 (the address in its first line) got "על דירה 3 בבניין", no building and no yes asked.
 > - **Checked:**
->   - The gate on the candidate passes 744 of 745, and the replay changes nothing.
->   - The Claude check (one scenario, `scripts/wa_qa_payaddr.json`) passes 6 of 6. Michael's first reply ends "לפתוח לך אותה על מלכי ישראל 11, דירה 3?", and he opens only on the yes.
->   - Its one flag, `question-after-goodbye`, is the grader's regex taking "Thank you. So how do I pay?" for a goodbye.
->   - Not yet seen on Gemini: that is the owner's sandbox chat, or a scripted sandbox run of #135 (about $0.25 for its 4-5 turns, on the owner's go; 1 Dec's 3 turns cost $0.17).
-> - **The live step, after approval:**
->   1. `n8n_whatsapp_intake.py --doc`; `MEMORY_EPOCH` 119 and the three new fingerprints (prompt, open_request, get_payment_link) in `n8n_whatsapp.py`.
->   2. In `check_whatsapp_rules.js`, the case "a service call only after his yes, asked briefly before any ticket" gets the intake's new wording (it pins the sentence the intake rewrites; the rule stays).
->   3. The gate (`--dump`, `--candidate F --replay`), `--apply --owner-approved`, the gate on live, `--watch`.
->   4. `PAY_ROUTE_NEW` into `debt-tools/index.ts` through a PR to main (the function deploys itself), then `APP_EDITS = []`.
->
->   If the new-buildings line goes first, the intake's `OLD_KEY` and `EPOCH` move up one. The phone line's twin is owed only on the owner's word.
+>   - Before: the gate on the candidate passed all 745 cases, and the replay of past messages changed nothing. The Claude check (`scripts/wa_qa_payaddr.json`) passed 6 of 6. The owner's own sandbox chat as an unknown number: "it worked".
+>   - After: the gate on live is all green, and the carrier's re-run says "Nothing to do". Every patcher's dry run on live gives the same verdicts as on the candidate. The live function, asked from a number not on file (a path that writes nothing), returns the new note word for word.
+> - **Owed:** `check_whatsapp_rules.py --watch 2026-12-03T12:52` once residents write (0 resident turns by 12:56 UTC), and again the next morning. The phone line's twin only on the owner's word.
+> - **Rollback:** `n8n_whatsapp_intake.py --restore` (its snapshot is live at 12:52:03 UTC, safe while the bot has no later change), then the repo's epoch and pins back; revert PR #45 for the note.
+> - **The sandbox** is still the 3 Dec 12:15 UTC build: live 119 plus the 1 Dec new-buildings line (memory round 62). `sandbox_function.py` has no `APP_EDITS` again. Never `--with n8n_whatsapp_intake` again: it is live, and its anchors are gone.
+> - **#135 itself** is still open with no person's reply (block below).
 >
 > **3 Dec, LIVE: THE DIALER HAS A DAY FILTER** (the owner: "we cant see how many we called yesterday"; PR #44, main `6015b06`, Vercel production 10:46 UTC; WORKLOG 3 Dec).
 > - Above the cards: Today, Yesterday, and a date box for any earlier day. The cards (Called, Answered, No answer) and the calls list under "Who owes" follow `?day=` (an Israel date). Waiting shows with Today only.
@@ -77,14 +68,14 @@ appended to.
 >
 > **1 Dec: HOMIES' FEEDBACK ON NEW BUILDINGS (#128) IS IN THE SANDBOX, NOT LIVE; IT WAITS ON THE OWNER** (the owner: "this is the feedback dont push anything live after editing it"; WORKLOG 1 Dec).
 > - **The ask:** tenants of האלוף נחמיה תמרי 2 and 4 (רמת גן) are answered the way Homies answered #128. The parking and the building's app go through us. The tenant sends the full names, a phone, an email and the flat's handover date, for his details in the system, the building's app link and the parking.
-> - **In the sandbox** (`scripts/n8n_whatsapp_newbuildings.py`, one line in the prompt's facts, +763 characters), beside the 29 Nov intake fix: `n8n_sandbox.py --apply --with n8n_whatsapp_intake,n8n_whatsapp_newbuildings --fresh-memory`, memory round 62 since the 3 Dec rebuild.
+> - **In the sandbox** (`scripts/n8n_whatsapp_newbuildings.py`, one line in the prompt's facts, +763 characters), memory round 62 since the 3 Dec rebuild. The intake fix it sat beside is live since 3 Dec, so a rebuild is `n8n_sandbox.py --apply --with n8n_whatsapp_newbuildings --fresh-memory`.
 >   - The rules gate fails only on the pin (the prompt changed). All 1,719 past replies are unchanged.
 >   - The wording that survives live's guards is checked: "אדאג לעדכן ... לשלוח לך ... ולעדכן אותך" passes, "אעדכן אותך" is cut, and "כדי שאוכל" is sent back.
 >   - **Tested 1 Dec, 11:12-11:16 UTC, $0.17** (`local/sandbox/runs/2026-12-01-newbuildings.md`): #128 replayed as the unknown number.
 >     - The opening got Homies' ask in the bot's words: singular, all four details, what they are for, a question.
 >     - "How do I pay" opened the payment ticket on building 4 (found since the sync) and kept the details pending.
 >     - The details went in one note (move, management), and the reply was "רשמתי". It waits on the owner's approval.
->     - Seen, from the live payment path: the payment ticket opens with no yes, and "עדכנתי את צוות הגבייה שלנו".
+>     - Seen, from the live payment path: the payment ticket opens with no yes (fixed live 3 Dec, epoch 119), and "עדכנתי את צוות הגבייה שלנו".
 >   - **Adding the tenant in OXS itself:** not possible today. OXS's `POST /apartments/:id/payers` exists, but it needs a tenants key with full access and Yariv's go. Checked 1 Dec: all three of our keys get 403 on the tenants module, even to read. See CONTEXT, the tenants module.
 >   - Sandbox copies no longer carry live's error workflow, so a sandbox failure does not email the owner.
 > - **The cause it does not fix: SYNCED, LIVE 1 Dec 10:51:44 UTC on the owner's go.** `buildings` is refreshed only by `python scripts/oxs_buildings_sync.py --apply`, by hand (CONTEXT, 1 Dec).
@@ -97,7 +88,7 @@ appended to.
 >   3. The gate (`--dump`, `--candidate F --replay`, the pins).
 >   4. `--apply --owner-approved`, the gate on live, then `--watch`.
 >
->   The script reads live's epoch. `n8n_whatsapp_intake.py` expects 118, so if this one goes first, the intake's `OLD_KEY` and `EPOCH` move up one. The phone line's twin is owed only on the owner's word.
+>   The script reads live's epoch: with the intake live, it takes live from 119 to 120 (dry run 3 Dec: prompt 0c10c8536828 → a251f63020dd, +763 characters, tools unchanged). The phone line's twin is owed only on the owner's word.
 >
 > **30 Nov, 15:00 UTC: Yariv asked how to arrange Chatwoot's teams into his three departments (Collections and Service, Operations and Suppliers, Management), afraid of deleting something.** Read only: the teams already match, as seated on 25 Nov. Collections and Service is two teams, `collections` and `service`, and its people sit in both. A how-to reply is drafted for the owner to send (15:20 UTC, the owner: "i want something like if they want to add and assign someone to some departments ... or how to add departments"): adding a person, seating, moving or removing them, adding a department. It is `local/yariv/2026-11-30-teams-reply.txt` (Hebrew, with the English). **Corrected 1 Dec, from the video's recording:** a new team's form starts with auto-assignment ticked, so the step is to untick it, and the edit button is a settings icon (two lines), not a gear. **The video of it is done:** `local/chatwoot-video/chatwoot-teams-guide-he.mp4` (2:20, Hebrew, Ayala). **In English too (1 Dec):** `local/chatwoot-video/chatwoot-teams-guide-en.mp4` (2:19, Ayala in English). **Chatwoot's account locale is now `he` on the server** (it was `en` on 24 Nov), so staff without a language of their own now see Hebrew. Nothing changed in Chatwoot. Seen: #22, #23 and #24 have still not confirmed their invites.
 >
@@ -141,14 +132,14 @@ appended to.
 > - Tests and transcripts: `local/sandbox/runs/2026-11-29-balance.md` (about $0.29).
 > - Where its docs landed: this block and the WORKLOG entry in the other session's commit `b4e2df1` (taken from the shared index while staged), CONTEXT and feature 24 in `277b3b1`.
 >
-> **29 Nov: THE TICKET-QUESTIONS FIX IS IN THE SANDBOX, NOT LIVE; IT WAITS ON THE OWNER'S TEST AND APPROVAL** (Yariv on ticket 255-1452-26, via the owner; the owner: sandbox first, live only once approved; WORKLOG 29 Nov).
+> **29 Nov: THE TICKET-QUESTIONS FIX, LIVE SINCE 3 DEC 12:52 UTC WITH THE PAYMENT PATH (epoch 119, the 3 Dec block above)** (Yariv on ticket 255-1452-26, via the owner; the owner: sandbox first, live only once approved; WORKLOG 29 Nov).
 > - **The process from now on (the owner, 29 Nov):** a WhatsApp change is built as one transform, applied to the sandbox copy, tested there, and reaches live only on the owner's approval of that test. `scripts/n8n_whatsapp_intake.py` is the first: `sandbox()` for the copy, `--apply --owner-approved` for live (it refuses without the flag).
 > - **The fix:** before a ticket, short questions one at a time (what and where, the flat or the common parts; when or how often only when it matters; a photo if they have one), then the question whether to open confirms the building and flat. A recognised sender's place is confirmed the same way.
-> - **The sandbox is current:** rebuilt 3 Dec from live epoch 118, with this fix (now with get_payment_link, 3 Dec above) and the 1 Dec new-buildings line on top (memory round 62; `SANDBOX_MEMORY_ROUND` in `.env` is the truth). Chat on http://127.0.0.1:8765 (`python scripts/sandbox_chat.py` if it is not running), writing as Ido, Yariv, אסף or an unknown number. Sandbox tickets are fake (999-9NNNNN-YY) and go nowhere; a sandbox quote emails only our own address. Each reply spends the live AI wallet (about 4 cents, 11 with a tool).
-> - **To refresh it before a test round:** `python scripts/n8n_sandbox.py --apply --with n8n_whatsapp_intake --fresh-memory` and `python scripts/sandbox_function.py --apply`; then `sandbox_fingerprint.py --compare local/sandbox/before-29nov.json`. Never `--section6` again (it is live).
+> - **The sandbox is current:** rebuilt 3 Dec from live epoch 118, with this fix (now live as epoch 119) and the 1 Dec new-buildings line on top (memory round 62; `SANDBOX_MEMORY_ROUND` in `.env` is the truth). Chat on http://127.0.0.1:8765 (`python scripts/sandbox_chat.py` if it is not running), writing as Ido, Yariv, אסף or an unknown number. Sandbox tickets are fake (999-9NNNNN-YY) and go nowhere; a sandbox quote emails only our own address. Each reply spends the live AI wallet (about 4 cents, 11 with a tool).
+> - **To refresh it before a test round:** `sandbox_fingerprint.py --save local/sandbox/before-<date>.json`, then `python scripts/n8n_sandbox.py --apply --with <the carriers under test> --fresh-memory` and `python scripts/sandbox_function.py --apply`, then `--compare` that file. Never `--section6` or `--with n8n_whatsapp_intake` again (both are live).
 > - **Round 1 (29 Nov, about $0.76, `local/sandbox/runs/2026-11-29-intake-round1.md`):** the place is confirmed before every ticket, a photo or recording is invited when it helps and never required, a plain fault gets no "when", and every ticket waits for the yes. "Since when, how often" was asked in neither case where it applies (recurring noise, an intercom that works only sometimes). Next, on the owner's word: that one question made explicit, and a second round of those two chats (about $0.50).
 > - **Round 2 (29 Nov, about $0.46, `local/sandbox/runs/2026-11-29-intake-round2.md`):** "since when, how often" is its own question now, and the recognised-sender passage says recognition saves only who and where he lives; both the recurring noise (recognised) and the intermittent intercom (unknown) then got it before the ticket. The plain fault was not rerun after fix 2: try it first in the owner's own test.
-> - **The live step, after approval:** the full list is in the 3 Dec entry above. Since 3 Dec it moves three pins, not two, rewords one gate case, and has a function half.
+> - **Live 3 Dec, 12:52 UTC,** with the payment path and the function's note (the 3 Dec block above).
 >
 > **LIVE 26 Nov, 12:38:43 UTC: WHATSAPP EPOCH 118: A PRICE QUOTE IS ASKED ABOUT FIRST, THEN PASSED TO THE MANAGEMENT TEAM, AND EMAILED TO THEM** (the owner, after the Grok quote run; WORKLOG 26 Nov).
 > - **The words** (`scripts/n8n_whatsapp_quote.py`): first what the quote is for and what is needed (items, about how many, where), short questions one at a time; then `notify_team` quote with all of it; then "recorded and passed to the management team, who will get back to you about the quote", never when. A quote is now a one-voice exception, like a payment that is not by card. Send's promise v9 keeps the call-back only in a turn whose `notify_team` recorded a quote (after a retry it is cut, the hand-over stays).

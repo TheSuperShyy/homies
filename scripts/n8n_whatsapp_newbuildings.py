@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """Tenants of האלוף נחמיה תמרי 2 and 4 (Ramat Gan) are asked for their details, the way Homies answers them (1 Dec).
 
-    python scripts/n8n_sandbox.py --apply --with n8n_whatsapp_intake,n8n_whatsapp_newbuildings --fresh-memory
-                                                          # into the SANDBOX copy only, beside the intake fix
+    python scripts/n8n_sandbox.py --apply --with n8n_whatsapp_newbuildings --fresh-memory
+                                                          # into the SANDBOX copy only (the intake fix is live since
+                                                          # 3 Dec, epoch 119, so it no longer rides along)
     python scripts/n8n_whatsapp_newbuildings.py           # dry run against live
     python scripts/n8n_whatsapp_newbuildings.py --doc     # write the prompt edit into prompt.md (at the live step)
     python scripts/n8n_whatsapp_newbuildings.py --dump F  # dry run, plus the would-be live workflow in F
@@ -119,7 +120,7 @@ def main():
     if apply and "--owner-approved" not in sys.argv:
         sys.exit("REFUSING: this reaches live only after the owner approves the sandbox run (1 Dec: \"dont push "
                  "anything live after editing it\"). Test it with scripts/n8n_sandbox.py --apply --with "
-                 "n8n_whatsapp_intake,n8n_whatsapp_newbuildings first.")
+                 "n8n_whatsapp_newbuildings first.")
     live = W.api("GET", "/api/v1/workflows/%s" % WORKFLOW_ID)
     by = {n["name"]: n for n in live["nodes"]}
     key = by["Conversation so far"]["parameters"].get("sessionKey") or ""

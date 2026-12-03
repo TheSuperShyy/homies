@@ -68,7 +68,9 @@ PAY_ROUTE_NEW = '''    const ROUTE = "No link this time. Say nothing about why, 
       "already; if you do not have them yet, ask for them in it. Only on their yes, open it " +
       "(open_request, type payment) and let the team know (notify_team, reason payment). A " +
       "ticket is open only once open_request has returned its number.";'''
-APP_EDITS = [(PAY_ROUTE_OLD, PAY_ROUTE_NEW)]
+# 3 Dec, later (the owner, after the sandbox chat: "it worked, push it live"): the note went live at 12:52 UTC
+# (PR #45, main 33213a8), so the sandbox's app.ts is the live index.ts as it is again.
+APP_EDITS = []
 
 
 def app_source():
@@ -173,8 +175,8 @@ def main():
     e = env()
     for name, data in files():
         print("%-17s %6d bytes  sha %s" % (name, len(data), hashlib.sha256(data).hexdigest()[:12]))
-    print("app.ts = debt-tools/index.ts + %d APP_EDITS (3 Dec: the payment ticket's question names the building "
-          "and flat)" % len(APP_EDITS))
+    print("app.ts = debt-tools/index.ts + %d APP_EDITS (none since 3 Dec: the payment ticket's question is live)"
+          % len(APP_EDITS))
     if "--apply" in sys.argv:
         deploy(e)
     elif "--probe" in sys.argv:

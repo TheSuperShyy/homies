@@ -11,6 +11,31 @@ conversation that produced it.
 
 ## 2026-12-03
 
+### LIVE: Yariv's address ask (#135) with the 29 Nov ticket questions, WhatsApp epoch 119 and the function's note (the owner, after their own sandbox chat: "it worked, push it live"), 12:50-12:57 UTC
+- **What went live:** the 29 Nov intake fix plus the 3 Dec payment path, as tested in the sandbox.
+  - Before a ticket: short questions one at a time, then the question whether to open names the building and flat to be recorded, even when the tenant gave them. It opens only on a yes, and the payment ticket goes through the same question.
+  - The 1 Dec new-buildings line was not part of the go and stays in the sandbox.
+- **The repo first:**
+  - `n8n_whatsapp_intake.py --doc`: prompt.md is live's prompt now (0c10c8536828, 28,857 characters).
+  - `MEMORY_EPOCH` 119, with prompt 0c10c8536828 and tools 09a99c6d4bb6.
+  - Three pins re-recorded: the prompt; open_request c4f21e6aa942; get_payment_link b8c3e74a3a64.
+  - The yes case in `check_whatsapp_rules.js` checks the intake's wording. The rule stays.
+- **The gate on the candidate dump, 12:50-12:51 UTC:** all 745 cases pass, and the replay of past messages changes nothing (0, 0, 0). Every patcher's dry run on it: 77 of 91 refuse an older epoch, as on live before.
+- **The bot, 12:52:01-12:52:07 UTC:** `n8n_whatsapp_intake.py --apply --owner-approved` wrote 62 nodes, active. Answer the resident, open_request and get_payment_link are as written; the memory key is -118 → -119.
+  - The restore snapshot `local/n8n-whatsapp-live-before-intake.json` was written at 12:52:03 UTC, just before the write.
+- **The function, PR #45** (`fix/payment-ticket-names-address`, cut from main): `ROUTE` in `debt-tools/index.ts` is the sandbox-tested note (480 characters, checked equal).
+  - Merged 12:52:14 UTC as main `33213a8`. Main's run 47109880870: checks 12:52:39, deploy-function 12:52:49 UTC, both success.
+- **Checked after:**
+  - The gate on live (12:52:28 UTC): all green. The carrier's re-run: "Nothing to do".
+  - Every patcher's dry run on a fresh dump of live gives the same verdicts as on the candidate.
+  - The live function, asked from a number not on file (a refusal path that writes nothing), returns `number_not_on_file` with the new note, word for word.
+  - `--watch 2026-12-03T12:52` at 12:56 UTC: 0 resident turns yet.
+- **Tidied:** the PR's worktree and branch are removed, local and remote.
+  - `feature/chatbot` takes main's `index.ts`, which differed by that hunk alone. `sandbox_function.py` has `APP_EDITS = []` again.
+  - The new-buildings carrier's sandbox command no longer names the intake: the intake's anchors are gone from live, so `once` would stop on them. It still applies to live 119 (dry run: prompt → a251f63020dd, +763 characters, tools unchanged, memory → -120).
+- **Owed:** `--watch` once residents write, and the next morning.
+- **Not done (not asked):** the phone line's twin. #135 itself is still open with no person's reply.
+
 ### Yariv's address ask (#135): the payment ticket asks with the building and flat, in the sandbox only (the owner: "what about the bug yariv caught like the bot should always ask for the address"), 12:10-12:31 UTC
 - **The ask:** Yariv's item 1 on #135, from the 3 Dec screenshot: "אני צריך בקשה שהבוט ישאל מה הכתובת של הבניין".
   - The 09:20 reading ("the bot had the address from the first message, so it did not ask") describes what happened.

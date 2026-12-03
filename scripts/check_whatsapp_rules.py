@@ -280,7 +280,12 @@ PINS = {
     # to the management team, who will get back to you", never when; Send keeps that call-back in a quote turn
     # (promise v9). Checked by the cases (10 new: the call-back stays only after a quote note, "soon" is still
     # cut) and the replay (nothing changed); no Claude round: Gemini's questions are the owner's Grok rerun to show.
-    'Answer the resident / system': '5736a83e9646',
+    # 3 Dec (n8n_whatsapp_intake.py, epoch 119): Yariv's ticket questions (29 Nov) and his address ask on #135 (3 Dec).
+    # Before any ticket, short questions one at a time (what and where; since when or how often only when it matters;
+    # a photo if they have one), then the question whether to open confirms the building and flat, recognised senders
+    # too. Sandbox rounds 1-2 (29 Nov, Gemini, $1.22), the Claude round on #135 (scripts/wa_qa_payaddr.json, 6/6), the
+    # owner's own sandbox chat, and the replay (nothing changed). The owner: "it worked, push it live".
+    'Answer the resident / system': '0c10c8536828',
     'Could not answer / input': 'd9c06797ffa6',
     'Could not answer / system': '88ff96885ec3',
     # 5 Oct evening: the note's words are unchanged; HAY_ALT inside it gained
@@ -303,7 +308,7 @@ PINS = {
     'Worth a word? / input': '0d3156ee53a4',
     'Worth a word? / system': 'f5f04e9b3f08',
     'get_balance / tool': '1753e9c90dba',
-    'get_payment_link / tool': 'ace4be7fc6de',   # 19 Nov, epoch 115: card only, no other way offered; 5 Nov, epoch 96: a standing order is not a link; 17 Nov, epoch 110: it is the first answer to one; 18 Nov, epoch 111: a bank transfer is notify_team's
+    'get_payment_link / tool': 'b8c3e74a3a64',   # 3 Dec, epoch 119 (Yariv on #135): with no link, the payment ticket goes through the question whether to open it, naming the building and flat even when given, and opens only on the yes (wa_qa_payaddr.json 6/6; the function's note says the same, PR #45); before: ace4be7fc6de; 19 Nov, epoch 115: card only, no other way offered; 5 Nov, epoch 96: a standing order is not a link; 17 Nov, epoch 110: it is the first answer to one; 18 Nov, epoch 111: a bank transfer is notify_team's
     'request_standing_order / tool': 'd7b6a79585b7',   # 19 Nov, later, epoch 116: the number also when already recorded; 19 Nov, epoch 115: also a standing order from the bank; 5 Nov, epoch 96: new; 9 Nov, epoch 100: collections will phone; 17 Nov, epoch 110: for that call or no link
     # 19 Oct: called first, with nothing; the number they write from finds their
     # tickets; a reference or a building only when it found nothing (norepeat.py).
@@ -321,7 +326,9 @@ PINS = {
     # 11 Nov, night (n8n_whatsapp_lineonly.py, epoch 105): never for an emergency, and urgency has no `emergency`.
     # 11 Nov, later that night (n8n_whatsapp_confirm.py, epoch 106): never without the resident's yes, and never for
     # anything urgent; a lift that is down with nobody inside is a fault, urgency high.
-    'open_request / tool': '6bf840fa6406',
+    # 3 Dec (n8n_whatsapp_intake.py, epoch 119): never without the picture and the yes; the question whether to open
+    # confirms the building and apartment to be recorded, and a recognised sender's apartment is confirmed, never asked.
+    'open_request / tool': 'c4f21e6aa942',
     'show_menu / tool': '427d364be55d',
     'verify_address / tool': '1d0288dbbe17',   # 11 Nov, night (lineonly.py): no "location during an emergency"
 }

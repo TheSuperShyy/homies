@@ -1656,8 +1656,11 @@ function cases(E) {
       () => TA10.indexOf('אם יש מה לפתוח, תפתח עכשיו') === -1 && TA10.indexOf('אם יש מה לפתוח והוא כבר אמר כן, תפתח עכשיו') !== -1, true);
     const PR10 = String((P.code || {}).prompt || '');
     if (PR10) {
+      // 3 Dec (epoch 119, n8n_whatsapp_intake.py): the question comes after the picture, and confirms the place in it.
       expect('prompt: a service call only after his yes, asked briefly before any ticket',
-        () => PR10.indexOf('אבל רק אחרי שהוא אמר שהוא רוצה אותה') !== -1 && PR10.indexOf('לפני כל קריאה אתה שואל אותו בקצרה אם לפתוח אותה') !== -1
+        () => PR10.indexOf('אבל רק אחרי שהוא אמר שהוא רוצה אותה') !== -1 && PR10.indexOf('לפני כל קריאה אתה מבין ממנו את התמונה') !== -1
+          && PR10.indexOf('אתה שואל אותו בקצרה אם לפתוח קריאה, ובאותה שאלה מוודא איתו את המקום') !== -1
+          && PR10.indexOf('מי שכבר ביקש במפורש שתפתח קריאה כבר אמר כן') !== -1
           && PR10.indexOf('וכשיש לך מה קרה, באיזה בניין, והכן שלו, הכלי בא לפני המילים') !== -1, true);
       expect('prompt: an emergency is anything urgent that cannot wait, a big leak and water running in the building included',
         () => PR10.indexOf('מקרה חירום, כלומר כל דבר דחוף שלא יכול לחכות') !== -1 && PR10.indexOf('נזילה גדולה או מים שזורמים בבניין') !== -1, true);
