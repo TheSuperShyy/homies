@@ -10,7 +10,7 @@ appended to.
 
 > **3 Dec, LIVE 17:37 UTC (PR #48, main 33252bb): THE OXS SYNC RUNS EVERY HOUR, AND THE TENANT IMPORT WORKS AGAIN** (the owner: "ok lets do every hour so the bot is up to date"; WORKLOG 3 Dec).
 > - **The tenant import had failed since 2 Dec.** The Residents step failed in each of the last three real runs (2 Dec 11:32 and 17:16 UTC, 3 Dec 15:34 UTC). One building's `number` now comes from OXS as a number, and `.strip()` raised at building ~181 of 188. Nothing is written until the walk ends, so `residents` held 1 Dec's tenants. `oxs_api_import.py` now calls `str()` first, for street, number and city.
-> - **The schedule:** `oxs-sync.yml` has one cron, `17 * * * *`. The daylight-saving twins and the `decide` job are gone. The run started by hand on main is 47164585306 (result: see WORKLOG).
+> - **The schedule:** `oxs-sync.yml` has one cron, `17 * * * *`. The daylight-saving twins and the `decide` job are gone. The run started by hand on main, 47164585306, went green at 17:48:01 UTC with all three steps. It added 71 tenants missing since 1 Dec, for 8,318 from OXS in all.
 > - **GitHub's cron here is best-effort**, so "hourly" is asked for, not promised. On 2-3 Dec runs started 2.5 to 13.5 hours late, and `oxs-requests.yml`'s */15 gets 1 to 4 runs a day.
 > - **A true hourly run is waiting on the owner's token:**
 >   - Supabase's pg_cron is reliable: `oxs-debts-sync` (*/10) ran 144 of 144 times in 24 hours. A pg_cron job at :17 that calls `POST /repos/TheSuperShyy/homies/actions/workflows/oxs-sync.yml/dispatches` through `net.http_post`, with the token in Vault, starts the run on time.

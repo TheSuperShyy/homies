@@ -34,7 +34,7 @@ conversation that produced it.
 - **Left out:**
   - the read-only answers on #135 and #142 (each folded into its fix);
   - the update for Yariv (drafted, not sent by us).
-- **Said with it:** the first hourly run (47164585306) was still going.
+- **Said with it:** the first hourly run (47164585306) was still going. It finished green at 17:48 UTC, confirmed in chat.
 
 ### LIVE 17:37 UTC (PR #48, main 33252bb): the OXS sync runs every hour, and the tenant import works again (the owner: "ok lets do every hour so the bot is up to date"), 17:15-17:50 UTC
 
@@ -55,7 +55,7 @@ conversation that produced it.
   - Waiting on the owner.
 - **feature/chatbot took main's files, unchanged** (9fef8da). debt-tools `index.ts` had stayed at #45 after this afternoon's #46 and #47; I checked that the branch had no newer changes in any of the five files first.
 - **Dates:** the owner's machine shows 4 Dec (Philippines). The repo's notes are UTC, so this evening's "4 Dec" in CONTEXT, HANDOVER, WORKLOG and memory became 3 Dec.
-- **The run started by hand on main:** 47164585306, started 17:37:51 UTC. Result: pending, added below when it ends.
+- **The run started by hand on main:** 47164585306, 17:37:51-17:48:01 UTC, green. All three steps landed. It added 71 tenants OXS had gained since 1 Dec, for 8,318 from OXS in all (the newest at 17:47 UTC).
 
 ### Is everything on the #142 and #140 feedback fixed? Answered in chat (the owner: "so is everything fixed? on these feedback")
 
