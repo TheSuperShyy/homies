@@ -73,7 +73,7 @@ import { sameNameAnyScript } from "./names.ts";
 // OXS's own debt, into our charges (feature 24, 25 Nov). Pure, so Node can test it:
 // scripts/check_oxs_debts.test.ts.
 import {
-  agrees, choosePayer, flatOf, homeFlats, itemsOf, looksWhole, openThisMonth, OXS_BASE, OXS_GAP_MS,
+  agrees, choosePayer, flatOf, homeFlats, isMobile, itemsOf, looksWhole, openThisMonth, OXS_BASE, OXS_GAP_MS,
   RUN_BUDGET_MS, type Flat, type Item,
 } from "./oxsdebts.ts";
 // What a ticket gains after it opens, into its OXS call as notes (28 Nov). Pure, so
@@ -1449,7 +1449,49 @@ function voiceIdentity(callId: string): string {
 type VoiceNote = {
   call_id: string; phone: string; building: string; unit: string; identifier: string; label: string;
   reason: string; department: string; description: string; source: "tool" | "backstop";
+  /** Who called, when known: the name a WhatsApp contact opened for them gets. Not sent to n8n. */
+  name?: string;
 };
+
+/**
+ * The caller's WhatsApp chat with us, for the team to answer them in (3 Dec).
+ *
+ * Homies' report on a test debt call, then the owner: "go ahead and fix all of
+ * them". The tenant asked to pay by bank transfer and was told a collections
+ * representative would contact her with the account details; the hand-over
+ * went into the Voice inbox, where nothing the team types reaches the caller.
+ * So when the caller's number has a WhatsApp chat with us, the hand-over goes
+ * there ("Homies — Voice team note" takes `wa_conv_id`, channel `phone`), and
+ * outside WhatsApp's 24 hours the team sends the approved template
+ * homies_message_he. A chat is OPENED only for an Israeli mobile, which can be
+ * on WhatsApp; any other number (a landline, a number abroad) uses a chat that
+ * already exists, or none, and then the Voice inbox stays, as before. A closed
+ * chat is reopened, as the bot itself does after it answers, because the
+ * team's views and the hand-over ticker read open chats only.
+ */
+async function whatsappChatFor(phone: string, name: string): Promise<number | null> {
+  const p = String(phone ?? "").trim();
+  if (!/^\+\d{8,15}$/.test(p) || TEST_PREFIXES.some((x) => p.startsWith(x))) return null;
+  const admin = Deno.env.get("CHATWOOT_API_TOKEN") ?? "";
+  if (!admin) return null;
+  try {
+    const conv = await chatwootConversationFor(admin, p, name || p, isMobile(p));
+    if (!conv.ok) return null;
+    const meta = await cw(admin, "GET", `/conversations/${conv.convId}`);
+    if (meta.status >= 300) return null;
+    if (meta.j?.status !== "open") {
+      const t = await cw(admin, "POST", `/conversations/${conv.convId}/toggle_status`, { status: "open" });
+      if (t.status >= 300) {
+        console.error("whatsapp hand-over chat not reopened", t.status, conv.convId);
+        return null;
+      }
+    }
+    return conv.convId;
+  } catch (e) {
+    console.error("whatsapp hand-over chat failed", p.slice(-4), String(e).slice(0, 120));
+    return null;
+  }
+}
 
 /** POST the note to n8n. Never throws; true when n8n took it. */
 async function voiceNote(payload: VoiceNote): Promise<boolean> {
@@ -1459,6 +1501,9 @@ async function voiceNote(payload: VoiceNote): Promise<boolean> {
     console.warn("voice note OFF: N8N_VOICE_NOTE_URL / N8N_VOICE_NOTE_SECRET unset", payload.call_id);
     return false;
   }
+  const { name, ...note } = payload;
+  const wa = await whatsappChatFor(payload.phone, String(name ?? "").trim() || payload.label);
+  const body = JSON.stringify(wa ? { ...note, wa_conv_id: wa } : note);
   for (let attempt = 1; attempt <= 2; attempt++) {
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), 3000);
@@ -1467,7 +1512,7 @@ async function voiceNote(payload: VoiceNote): Promise<boolean> {
         method: "POST",
         headers: { "content-type": "application/json", "x-homies-secret": secret,
                    "user-agent": "homies-debt-tools/1.0" },
-        body: JSON.stringify(payload),
+        body,
         signal: ac.signal,
       });
       if (res.ok) return true;
@@ -2288,10 +2333,12 @@ async function cw(token: string, method: string, path: string, body?: unknown) {
  * new one. Admin token throughout -- reading and creating are the desk's
  * business; what gets SAID goes through the bot token in the callers. The
  * conversation-create branch is untested until a resident with no
- * conversation is reached (20 Sep).
+ * conversation is reached (20 Sep). With `create` false (3 Dec, the phone
+ * hand-over for a number that may not be on WhatsApp) nothing is created:
+ * only a contact and a chat that already exist are found.
  */
 async function chatwootConversationFor(
-  admin: string, toE164: string, name: string,
+  admin: string, toE164: string, name: string, create = true,
 ): Promise<{ ok: true; convId: number } | { ok: false; reason: "no_contact" | "no_conversation" }> {
   const digits = toE164.replace(/\D+/g, "");
   const last4 = digits.slice(-4);
@@ -2299,6 +2346,7 @@ async function chatwootConversationFor(
   const s = await cw(admin, "GET", "/contacts/search?q=" + encodeURIComponent(toE164));
   const found = (s.j?.payload ?? []).find((c: any) => String(c?.phone_number ?? "").replace(/\D+/g, "") === digits);
   if (found) contactId = found.id;
+  else if (!create) return { ok: false, reason: "no_contact" };
   else {
     const c = await cw(admin, "POST", "/contacts", { inbox_id: WA_INBOX_ID, name, phone_number: toE164 });
     contactId = c.j?.payload?.contact?.id ?? c.j?.id ?? null;
@@ -2311,6 +2359,7 @@ async function chatwootConversationFor(
   const convs = (cv.j?.payload ?? []).filter((x: any) => x?.inbox_id === WA_INBOX_ID);
   convs.sort((a: any, b: any) => (b?.id ?? 0) - (a?.id ?? 0));
   let convId: number | null = convs[0]?.id ?? null;
+  if (!convId && !create) return { ok: false, reason: "no_conversation" };
   if (!convId) {
     const nc = await cw(admin, "POST", "/conversations",
       { inbox_id: WA_INBOX_ID, contact_id: contactId, source_id: digits, status: "open" });
@@ -4833,6 +4882,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
           department: String(args?.department ?? "").trim(),
           description: ((who ? who + ": " : "") + String(args?.description ?? "").trim()).slice(0, 500),
           source: "tool",
+          name: who ?? "",
         });
       } catch (e) {
         console.error("voice note threw", ctx.callId, String(e));
@@ -4866,6 +4916,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
             + (reason === "bank_transfer" ? "לשלם בהעברה בנקאית" : "לשלם בדרך אחרת מכרטיס אשראי (למשל צ'קים או מזומן)")
             + (owed ? ` את ${owed} ש"ח שנשארו לשלם` : "") + ". זה עלה בשיחת גבייה שלנו.").slice(0, 500),
           source: "tool",
+          name: who ?? "",
         });
       } catch (e) {
         console.error("voice note threw", ctx.callId, String(e));
