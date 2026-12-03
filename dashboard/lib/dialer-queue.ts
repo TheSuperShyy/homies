@@ -2,7 +2,7 @@ import 'server-only';
 import { serverClient } from '@/lib/supabase-server';
 import { e164, inCallingHours, localForm } from '@/lib/dialer-rules';
 import {
-  ACTIVE_STATUSES, groupOwing, skipSummary, type Charge, type DialerCall, type Outcome, type Owing,
+  ACTIVE_STATUSES, dayWindow, groupOwing, skipSummary, type Charge, type DialerCall, type Outcome, type Owing,
 } from '@/lib/dialer-board';
 
 // The real dialer (feature 23, 25 Nov): the page's reads, and the three things a person can do.
@@ -78,6 +78,24 @@ export async function board(): Promise<Board> {
     };
   } catch (e) {
     return { owing: [], calls: [], state: null, oxs: null, error: String((e as Error)?.message ?? e).slice(0, 200) };
+  }
+}
+
+/**
+ * The day filter (3 Dec): the dialer's rows around one earlier Israel day, read on their own
+ * because board() holds only the last day and a half. The page keeps that day's rows with
+ * israelDate(). Never throws.
+ */
+export async function callsAround(day: string): Promise<{ calls: DialerCall[]; error: string | null }> {
+  const { from, to } = dayWindow(day);
+  try {
+    const db = serverClient();
+    const calls = await everyRow<DialerCall>((a, b) => db.from('dialer_calls').select('*')
+      .gte('pressed_at', from).lt('pressed_at', to)
+      .order('pressed_at', { ascending: false }).order('id', { ascending: true }).range(a, b) as any);
+    return { calls, error: null };
+  } catch (e) {
+    return { calls: [], error: String((e as Error)?.message ?? e).slice(0, 200) };
   }
 }
 
