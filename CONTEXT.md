@@ -3592,6 +3592,13 @@ feature-19 copy with `scripts/n8n_sandbox.py --apply --with <carrier> --fresh-me
   "since when, how often" was asked of an unknown number and skipped for a recognised one, who went from "what and
   where" straight to the ticket question. The recognised-sender passage now says what recognition saves (only who
   he is and where he lives); a rule meant for everyone has to say it holds for the recognised too.
+- **A route written into a tool's own texts outvotes the prompt (3 Dec, Yariv on #135: "the bot should ask the
+  building's address").** The intake fix's "confirm the place in the question whether to open" never reached the
+  payment ticket. `get_payment_link`'s description and its no-link note (`ROUTE` in debt-tools) both said "if you do
+  not yet have their building and apartment, ask ...; then open the payment ticket". #135 gave the address in its
+  first line, so nothing was asked and the reply said only "על דירה 3 בבניין", and on 1 Dec the sandbox opened one
+  with no yes. A rule meant for every ticket is checked against every tool text that sends the model to
+  `open_request`: both now send the payment ticket through the same question.
 
 
 27 Sep, after the second regression in a day. Owner: *"we need to make sure
