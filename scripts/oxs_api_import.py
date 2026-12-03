@@ -99,7 +99,9 @@ def fetch_all():
     skipped_nophone = 0
     dupes = 0
     for i, b in enumerate(buildings, 1):
-        addr = f"{b.get('street','').strip()} {b.get('number','').strip()}, {b.get('city','').strip()}"
+        # str() first: OXS has sent a building number as a number since 2 Dec, and .strip() on it
+        # killed the whole import at that building, three runs running (2-3 Dec).
+        addr = f"{str(b.get('street') or '').strip()} {str(b.get('number') or '').strip()}, {str(b.get('city') or '').strip()}"
         data = get(f"/buildings/{b['_id']}/tenants", kg)
         rows = data.get("results", data) if isinstance(data, dict) else data
         for t in rows:
