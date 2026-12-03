@@ -11,6 +11,21 @@ conversation that produced it.
 
 ## 2026-12-03
 
+### LIVE: the Dialer has a day filter (the owner, with a screenshot of /dialer: "i noticed we dont have a day filter on the dashboard so we cant see how many we called yesterday"), 10:30-10:47 UTC
+- **What staff see on /dialer:** a row above the cards: Today, Yesterday, and a date box for any earlier day (Apply).
+  - The cards count that day's calls: Called (today / yesterday / on 2 Dec), Answered, No answer, counted as today's always were (sent to ring that day; picked up or not).
+  - Waiting is the queue now, so it shows with Today only.
+  - The calls list under "Who owes" is that day's ("Yesterday's calls", "Calls on 2 Dec"). A day with no calls says so.
+- **Unchanged:** the line, the queue, Stop/Resume and who may be ticked go by today, whatever day is shown.
+- **How:** `?day=YYYY-MM-DD`, an Israel date; a day still to come, or not a real date, is today.
+  - `dashboard/lib/dialer-board.ts`: `pickDay`, `shiftDay`, `dayWindow`, `dayCounts`; 2 new tests in `scripts/check_dialer_queue.test.ts` (17/17), including an Israel day's edges in winter and summer.
+  - `dashboard/lib/dialer-queue.ts`: `callsAround(day)` reads an earlier day on its own, because `board()` holds only 36 hours.
+  - Every link and form on the page carries the day, as they carry the month and the search.
+- **Where:** PR #44, main `6015b06`. CI passed on the PR and on main; the Vercel preview built; production deploy 10:46:28 UTC.
+- **Checked:** tsc clean; the new row rendered with the dashboard's own CSS in Hebrew and English, dark and light, desk and phone width. Not seen signed in on production (we have no dashboard login of our own).
+- **Yesterday, read only:** 2 Dec: 2 called, 2 answered, 0 no answer (14:22 and 15:01 Israel time; one was the test flat, בר כוכבא 23 flat 1). The dialer has 4 rows ever: 2 on 26 Nov, 2 on 2 Dec. The calls table agrees: the only voice calls since 30 Nov are those 2, both from the dialer.
+- `feature/chatbot` does not carry the page change (its dashboard is behind main's); main is what is live.
+
 ### LIVE: the 09:00 sweep pages after-hours hand-overs again, and is guarded (the owner: "go ahead and fix the sweep make sure it never happens again"), 09:40-10:30 UTC
 - **The fix (PR #42, main `d08e9a2`; PR #43, main `6bfe62f`, makes its test pass on a Windows checkout):**
   - `scripts/n8n_handover_rules.js` holds the rules once. A hand-over is answered when a Chatwoot user sends the tenant a public reply, not refused, after `handover_at`. It is never decided by `waiting_since`.

@@ -8,6 +8,11 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **3 Dec, LIVE: THE DIALER HAS A DAY FILTER** (the owner: "we cant see how many we called yesterday"; PR #44, main `6015b06`, Vercel production 10:46 UTC; WORKLOG 3 Dec).
+> - Above the cards: Today, Yesterday, and a date box for any earlier day. The cards (Called, Answered, No answer) and the calls list under "Who owes" follow `?day=` (an Israel date). Waiting shows with Today only.
+> - Calling is unchanged: the line, the queue, Stop/Resume and who may be ticked go by today.
+> - Yesterday (2 Dec): 2 called, both answered. `feature/chatbot` does not carry the page change; main is live.
+>
 > **3 Dec, LIVE: THE 09:00 SWEEP PAGES AFTER-HOURS HAND-OVERS AGAIN, AND IS GUARDED** (the owner: "go ahead and fix the sweep make sure it never happens again"; PRs #42-#43, main `6bfe62f`; the ticker applied 10:10:45 UTC, the health watch 10:13:56 UTC; WORKLOG 3 Dec).
 > - **The cause:** Chatwoot 4.16.2 clears `waiting_since` on the agent bot's replies too, and the ticker in "Homies — Chatwoot handback" read 0 as "a person answered".
 >   - All 5 after-hours hand-overs on 1-2 Dec (#128, #132, #134, #135, #136) were marked served at 09:00 with no note.
@@ -270,7 +275,7 @@ appended to.
 > - **Chrome:** the top bar's search box and the phone's search, dialer and import icons are gone; Settings stays behind the gear.
 >
 > **LIVE 25 Nov: THE DASHBOARD HAS A REAL DIALER, `/dialer`** (the owner: "we need to have an actual dialer section there not just the dialer test", then "ok build it"; feature 23, `docs/features/23-dialer/`; WORKLOG and CONTEXT 25 Nov).
-> - **What staff see** (the layout redone the same evening, PR #24 `c5196c1`, after the owner's "the design is not good"): the line now (Stop), today's counts, then everyone who owes, one row per phone in five columns (the tenant with a tick box, the building and flats, the amount with "8 months · Jan–Oct 2026", where they stand, Call only when callable), then today's calls. "חייג למסומנים" shows how many are ticked. "חייגן" is in the main menu next to Debts; the test page is the second tab, `/dialer/test`.
+> - **What staff see** (the layout redone the same evening, PR #24 `c5196c1`, after the owner's "the design is not good"): the line now (Stop), the day's counts (today, or the day picked above them since 3 Dec, PR #44), then everyone who owes, one row per phone in five columns (the tenant with a tick box, the building and flats, the amount with "8 months · Jan–Oct 2026", where they stand, Call only when callable), then today's calls. "חייג למסומנים" shows how many are ticked. "חייגן" is in the main menu next to Debts; the test page is the second tab, `/dialer/test`.
 > - **What happens:** debt-tools sends one tenant at a time to Omni's dialer on a 15 s pg_cron tick, only in calling hours and only while 208 is quiet on Vapi. The router marks the lead answered, the end-of-call report marks it done with the agent's outcome. No pickup in 2 minutes is "no answer" and one try. Five in a row that reached nobody, or a Tokomni-side refusal, pause it until Resume.
 > - **Where:** PR #23, `main` `6cb70ec` (Vercel and the function deploy from it). Migration 043 applied by hand; the function's `TOKOMNI_TOKEN` / `TOKOMNI_CAMPAIGN_ID` set and read back by digest (`scripts/dialer_setup.py`).
 > - **Checked:** 88 node tests (13 new), tsc, a production build, and every database path in one rolled-back transaction on the live data. **Proven by a real call on 26 Nov** (WORKLOG 26 Nov). The owner pressed Call on Ido at 09:38:46 UTC: Omni rang, Michael stated the debt, sent the link (delivered), logged `authorized`, said one goodbye and hung up himself. 70 s.

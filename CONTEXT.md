@@ -43,6 +43,7 @@ The user is the builder. The client is Homies.
 - **Every other page sends a signed-in visitor to the Dialer** (the middleware, reading `dashboard/lib/sections.ts`): the overview at `/`, tickets, debts, WhatsApp conversations, search, import. The pages are still in the code, untouched. One comes back only on the owner's word: its path in `SHOWN` and its row in the layout's `NAV`.
 - **Gone from the chrome:** the top bar's search box (it searched what is hidden) and the phone's search, dialer and import icons. Settings stays behind the gear and the name in the corner. The reviewers' pages (`/review`) and the API routes are not affected.
 - **So a change to a hidden page reaches nobody.** Say so before building one.
+- **The Dialer's cards and calls list follow a day filter** (3 Dec, PR #44; the owner: *"we cant see how many we called yesterday"*): Today, Yesterday or any earlier date, `?day=` as an Israel date. Calling itself always goes by today.
 
 **The debt figures are OXS's own, never our estimate (25 Nov; the owner: *"i need it to be accurate"*).** Feature 24, PR #26.
 - On the Dialer, in the debt agent's figures and in every balance answer, the amount is OXS's `totalDebt`: overdue without this month, every year, with special payments.
