@@ -85,6 +85,9 @@ const REF9 = 'אני רק העוזר הדיגיטלי ואין לי אפשרות
 const HOTS10 = 'לקריאות דחופות ואירועי חירום בבקשה תתקשר בדחיפות למוקד הטלפוני שלנו - 077-6687949.';
 const REF10 = 'אני רק העוזר הדיגיטלי, ' + HOTS10;
 const DV0 = dangerV((P.code || {}).send_body);
+// 3 Dec, night (n8n_whatsapp_recorded.py, Send's recorded v1): "passed it to the team" goes too, so the older promise
+// cases that kept "העברתי את זה לצוות" read the new answer where Send carries it, and the old one where it does not.
+const RECV = String((P.code || {}).send_body || '').indexOf("const rcv = 'recorded v") !== -1;
 const HOTS = DV0 >= 10 ? HOTS10 : (DV0 >= 9 ? HOTS9 : HOTS7);
 const HOTA = DV0 >= 10 ? REF10 : (DV0 >= 9 ? REF9 : HOTS7);
 // 11 Nov, evening (n8n_whatsapp_line.py): Send's line step, the same way. 0 where there is none.
@@ -406,8 +409,10 @@ function cases(E) {
   same('v3: the tenant\'s own want stays ("שאתה מחכה שיחזרו אליך")',
     'עדכנתי את הצוות שאתה מחכה שיחזרו אליך. יש עוד משהו?');
   same('v3: a wish stays ("אני מקווה שיחזרו אליך בהקדם")', 'אני מקווה שיחזרו אליך בהקדם. יש עוד משהו?');
-  same('v3: "I can\'t promise that…" is honest and stays',
-    'אני לא יכול להבטיח שיחזרו אליך היום, אבל העברתי את זה לצוות. יש עוד משהו?');
+  expect('v3: "I can\'t promise that…" is honest and stays' + (RECV ? ' (and, recorded v1, ", אבל העברתי את זה לצוות" goes)' : ''),
+    say({ reply: 'אני לא יכול להבטיח שיחזרו אליך היום, אבל העברתי את זה לצוות. יש עוד משהו?', said: 'question' }),
+    RECV ? 'אני לא יכול להבטיח שיחזרו אליך היום. יש עוד משהו?'
+      : 'אני לא יכול להבטיח שיחזרו אליך היום, אבל העברתי את זה לצוות. יש עוד משהו?');
   same('v3: a negated visit is not a promise', 'לצערי הטכנאי לא יגיע היום. אפשר לעזור בעוד משהו?');
   expect('v3: after "will be handled", the time alone goes',
     say({ reply: 'הם קיבלו את הקריאה ויטפלו בה בהקדם. יש עוד משהו?', said: 'when?' }),
@@ -417,9 +422,9 @@ function cases(E) {
   expect('v3: "במהירות האפשרית" is a time too',
     say({ reply: 'פתחתי לך קריאה 255-1347-26. הצוות שלנו יטפל בזה במהירות האפשרית. יש עוד משהו?', said: 'lift' }),
     'פתחתי לך קריאה 255-1347-26. הצוות שלנו יטפל בזה. יש עוד משהו?');
-  expect('v3: "העברתי את זה לצוות שיחזור אליך" is the team that will call: still cut',
+  expect('v3: "העברתי את זה לצוות שיחזור אליך" is the team that will call: still cut' + (RECV ? ' (recorded v1: the hand-over goes too)' : ''),
     say({ reply: 'העברתי את זה לצוות שיחזור אליך היום. יש עוד משהו?', said: 'question' }),
-    'העברתי את זה לצוות. יש עוד משהו?');
+    RECV ? 'יש עוד משהו?' : 'העברתי את זה לצוות. יש עוד משהו?');
   expect('v3: a ש clause after a comma is a relative clause: still a promise',
     say({ reply: 'עדכנתי את הצוות שלנו, שיחזור אליך בהקדם. יש עוד משהו?', said: 'question' }),
     'עדכנתי את הצוות שלנו. יש עוד משהו?');
@@ -750,6 +755,76 @@ function cases(E) {
     ]) {
       expect('untouched: ' + same.slice(0, 40), say({ reply: same, said }), same);
     }
+  }
+
+  // 3 Dec, night (scripts/n8n_whatsapp_recorded.py, Send's recorded v1; #140 and 16 sandbox tries): Michael says he
+  // recorded the request, never that he or anyone updates, enters or registers the tenant, and nothing is passed on.
+  // Three prompt wordings did not hold Gemini to it, so Send takes the clause out. Each slip below is a real reply
+  // (names out); each "stays" is checked against the same Send without recorded v1, so only this step is judged.
+  if (RECV) {
+    console.log(NL + '--- Send: "I recorded it", never "I / we / they update you" or "passed it to management" (3 Dec, #140) ---');
+    const ob = (o) => JSON.stringify([{ results: [{ toolCallId: 'wa', result: JSON.stringify(o) }] }]);
+    const note = (reason) => [{ action: { tool: 'notify_team', toolInput: { reason } }, observation: ob({ ok: true, reason }) }];
+    const sb = String(P.code.send_body);
+    const a = sb.indexOf("body.content = (() => { const rcv = 'recorded v");
+    const b = sb.indexOf("body.content = (() => { const sv = 'slang v");
+    const E0 = (a !== -1 && b > a) ? build(Object.assign({}, P.code, { send_body: sb.slice(0, a) + sb.slice(b) })) : null;
+    const cut = (name, reply, want, steps) => expect(name, say({ reply, said: 'question', steps: steps || note('move') }), want);
+    cut('#140: "והעברתי אותה להנהלה, שמעדכנת את הפרטים במערכת" and "כדי שאוכל להכניס אותך" go, the rest stays',
+      'רשמתי את הבקשה שלך והעברתי אותה להנהלה, שמעדכנת את הפרטים במערכת. תוכלי בבקשה להגיד לי באיזו דירה את גרה? ואם תרצי, זה הזמן לשלוח לי גם את מספר הטלפון שלך ואת השם המלא כדי שאוכל להכניס אותך כמו שצריך.',
+      'רשמתי את הבקשה שלך. תוכלי בבקשה להגיד לי באיזו דירה את גרה? ואם תרצי, זה הזמן לשלוח לי גם את מספר הטלפון שלך ואת השם המלא.');
+    cut('#140: "התכוונתי לעדכון הפרטים שלך במערכת" goes whole',
+      'התכוונתי לעדכון הפרטים שלך במערכת שלנו כדיירת החדשה בדירה. לגבי קבוצת וואטסאפ של הבניין, אין לי את המידע הזה כרגע. יש עוד משהו שאוכל לעשות בשבילך היום?',
+      'לגבי קבוצת וואטסאפ של הבניין, אין לי את המידע הזה כרגע. יש עוד משהו שאוכל לעשות בשבילך היום?');
+    cut('#129 (the owner\'s sandbox try): "והעברתי אותה לצוות ההנהלה, שמעדכן את הפרטים של הדיירים" goes',
+      'רשמתי את הבקשה שלך והעברתי אותה לצוות ההנהלה, שמעדכן את הפרטים של הדיירים. ממתי נכנסת לדירה?',
+      'רשמתי את הבקשה שלך. ממתי נכנסת לדירה?');
+    cut('sandbox: "כדי שאוכל להתקדם עם העדכון," before the question goes',
+      'רשמתי את הבקשה שלך להירשם בוועד הבית ולהסדיר את החניה. כדי שאוכל להתקדם עם העדכון, תוכלי בבקשה לכתוב לי באיזו דירה את גרה?',
+      'רשמתי את הבקשה שלך להירשם בוועד הבית ולהסדיר את החניה. תוכלי בבקשה לכתוב לי באיזו דירה את גרה?');
+    cut('sandbox: "כדי שאוכל להשלים את הרישום," goes',
+      'רשמתי את הבקשה שלך להירשם לוועד הבית ולהסדיר את החניה. כדי שאוכל להשלים את הרישום, תוכלי בבקשה לכתוב לי באיזו דירה את גרה?',
+      'רשמתי את הבקשה שלך להירשם לוועד הבית ולהסדיר את החניה. תוכלי בבקשה לכתוב לי באיזו דירה את גרה?');
+    cut('sandbox: "כדי לעדכן אותך במערכת" hung on "רשמתי" goes',
+      'רשמתי את הבקשה שלך כדי לעדכן אותך במערכת ולהסדיר את נושא החניה. באיזו דירה את גרה?',
+      'רשמתי את הבקשה שלך. באיזו דירה את גרה?');
+    cut('sandbox: "כדי שנסדיר את זה" (we) goes',
+      'רשמתי את הבקשה שלך כדי שנסדיר את זה. תוכלי בבקשה לכתוב לי את שמך המלא ואת מספר הדירה?',
+      'רשמתי את הבקשה שלך. תוכלי בבקשה לכתוב לי את שמך המלא ואת מספר הדירה?');
+    cut('sandbox: "והעברתי אותה לצוות ההנהלה שלנו" and "כדי שהם יוכלו לטפל בזה," go',
+      'רשמתי את הבקשה שלך והעברתי אותה לצוות ההנהלה שלנו. כדי שהם יוכלו לטפל בזה, תוכלי בבקשה לכתוב לי באיזו דירה את גרה?',
+      'רשמתי את הבקשה שלך. תוכלי בבקשה לכתוב לי באיזו דירה את גרה?');
+    cut('a real reply: ", והצוות שלנו יעדכן את כל הפרטים אצלנו" goes with its subject, up to the emoji',
+      'קיבלתי את החוזה, והצוות שלנו יעדכן את כל הפרטים אצלנו 🙏 יש עוד משהו שאוכל לעזור בו בינתיים?',
+      'קיבלתי את החוזה 🙏 יש עוד משהו שאוכל לעזור בו בינתיים?');
+    cut('a real reply: ", אבל העברתי לצוות …" goes from its comma, "I can\'t promise when" stays',
+      'אני לא יכול להבטיח מתי בדיוק יחזרו אליך, אבל העברתי לצוות את הבקשה הדחופה שלך. יש משהו נוסף שאוכל לעזור לך בו?',
+      'אני לא יכול להבטיח מתי בדיוק יחזרו אליך. יש משהו נוסף שאוכל לעזור לך בו?', []);
+    cut('an old reply: "ואעביר לצוות" goes from the offer',
+      'נשמע לא נעים. רוצה שאפתח על זה קריאה ואעביר לצוות?', 'נשמע לא נעים. רוצה שאפתח על זה קריאה?', []);
+    cut('an old reply: "כדי שנסדר את זה" goes, up to the emoji',
+      'הגעת למקום הנכון, ואני איתך כדי שנסדר את זה 😊 מה קרה?', 'הגעת למקום הנכון, ואני איתך 😊 מה קרה?', []);
+    const stays = (name, o) => expect(name + ': recorded v1 changes nothing',
+      () => E0 ? content(E, Object.assign({ said: 'question' }, o)) === content(E0, Object.assign({ said: 'question' }, o)) : 'no Send without recorded v1', true);
+    stays('the bank-transfer hand-over to collections',
+      { reply: 'העברתי אותך לנציג מצוות הגבייה שיכתוב לך כאן. יש עוד משהו שאוכל לעזור בו?', steps: note('bank_transfer') });
+    stays('the quote, this turn: "רשמתי אותה והעברתי אותה לצוות ההנהלה"',
+      { reply: 'רשמתי את הבקשה להצעת מחיר על החלפת האינטרקום והעברתי אותה לצוות ההנהלה, שיחזור אליך לגבי ההצעה. יש עוד משהו?', steps: note('quote') });
+    stays('the quote, a later turn (the quote is in the last messages)',
+      { reply: 'העברתי אותה לצוות ההנהלה, והם יחזרו אליך לגבי ההצעה. יש עוד משהו?', steps: [],
+        rows: [{ direction: 'outbound', body: 'רשמתי את הבקשה להצעת מחיר והעברתי אותה לצוות ההנהלה.' }] });
+    stays('the new-buildings line: what the details are for, said without Michael doing it',
+      { reply: 'אשמח שתשלח לי את השמות המלאים שלך ושל מי שגר איתך בדירה, מספר טלפון, כתובת מייל ותאריך המסירה של הדירה, כדי לעדכן את הפרטים שלך במערכת, לשלוח לך קישור לאפליקציה של הבניין ולעדכן אותך כמשתמש בחניה. באיזו דירה אתה גר?' });
+    stays('"רשמתי אצלנו את הבקשה שלך לרישום כדיירת חדשה" (the request\'s content)',
+      { reply: 'רשמתי אצלנו את הבקשה שלך לרישום כדיירת חדשה ולהסדרת החניה. באיזו דירה את גרה?' });
+    stays('"כדי שאוכל להשלים את הבקשה" (the request, not the tenant)',
+      { reply: 'רק כדי שאוכל להשלים את הבקשה, תוכלי להגיד לי באיזו דירה את גרה?' });
+    stays('"כדי שאוכל לבדוק" (clerk v2 lets it through)', { reply: 'כדי שאוכל לבדוק את זה במערכת, באיזו דירה אתה גר?', steps: [] });
+    stays('"רק מעדכן אותך ש…" (letting them know)', { reply: 'רק מעדכן אותך שהקריאה עדיין פתוחה. יש עוד משהו?', steps: [] });
+    stays('"עדכנתי את הפרטים בקריאה" (a ticket, add_request_detail)', { reply: 'עדכנתי את הפרטים בקריאה שלך, מספר 123-4567-89. יש עוד משהו?', steps: [] });
+    stays('"העברתי לך את הקישור" (to them, not to a team)', { reply: 'העברתי לך את הקישור לתשלום למעלה. יש עוד משהו?', steps: [] });
+    stays('"מה מספר הרכב שצריך לעדכן בחניה?" (no one doing it)', { reply: 'רשמתי את הבקשה שלך. מה מספר הרכב שצריך לעדכן בחניה?' });
+    stays('"כדי שתוכל לעדכן את הפרטים באפליקציה" (they do it)', { reply: 'כדי שתוכל לעדכן את הפרטים באפליקציה, צריך להתחבר עם מספר הטלפון שלך. יש עוד משהו?', steps: [] });
   }
 
   // 8 Nov, later (scripts/n8n_whatsapp_retest5.py, the tester's fifth run, C5 R2, execution 164670): after the
@@ -1243,15 +1318,15 @@ function cases(E) {
   expect('promise v2: "נעדכן אותך" goes, the ticket stays',
     say({ reply: 'פתחתי לך קריאה מספר 255-1339-26. נעדכן אותך כשיהיה משהו חדש. אפשר לעזור בעוד משהו?', said: 'lights' }),
     'פתחתי לך קריאה מספר 255-1339-26. אפשר לעזור בעוד משהו?');
-  expect('promise v2: "בדרך אלייך" goes with its clause',
+  expect('promise v2: "בדרך אלייך" goes with its clause' + (RECV ? ' (recorded v1: the hand-over goes too)' : ''),
     say({ reply: 'העברתי את זה לצוות שלנו, והם בדרך אלייך. יש עוד משהו?', said: 'help' }),
-    'העברתי את זה לצוות שלנו. יש עוד משהו?');
+    RECV ? 'יש עוד משהו?' : 'העברתי את זה לצוות שלנו. יש עוד משהו?');
   expect('promise v2: "ונשלח אליך טכנאי" is cut at its ו',
     say({ reply: 'פתחתי לך קריאה 255-1339-26 ונשלח אליך טכנאי. יש עוד משהו?', said: 'lift' }),
     'פתחתי לך קריאה 255-1339-26. יש עוד משהו?');
-  expect('promise v2: "יגיע אלייך היום" goes',
+  expect('promise v2: "יגיע אלייך היום" goes' + (RECV ? ' (recorded v1: the hand-over goes too)' : ''),
     say({ reply: 'העברתי את זה לצוות. מישהו מהצוות יגיע אלייך היום. יש עוד משהו?', said: 'help' }),
-    'העברתי את זה לצוות. יש עוד משהו?');
+    RECV ? 'יש עוד משהו?' : 'העברתי את זה לצוות. יש עוד משהו?');
   const FEM = 'איזה מעצבן. תוכלי לכתוב לי באיזה בניין ובאיזו דירה?';
   expect('a feminine reply with nothing to remove: byte-identical', say({ reply: FEM, said: 'אני צריכה עזרה' }), FEM);
   const tn = (output, steps) => () => E.teamNote({ output }, turn({ steps }).$);

@@ -33,7 +33,25 @@ WHAT CHANGES. Those three places say what is recorded: a request. One word or tw
     quote's "passed to the management team" into a move). Quotes keep their own bullet.
 "במערכת" stays wherever the bot really reads the system (a balance, a ticket, a tenant on file) and in the
 notes the bot leaves on a fee or a caretaker. Memory one epoch up on live; a new memory round in the sandbox.
-Not changed: every tool, Send and every guard.
+Not changed: every tool and every guard.
+
+AND IN CODE (3 Dec, night; Send's recorded v1, scripts/n8n_whatsapp_recorded_send.js). Three wording tries did
+not hold Gemini to it: 8 sandbox tries of #140's first line on v2 slipped in 3 (and 2 near it), 8 on v3 in 5.
+Almost every slip was a clause hung on "רשמתי את הבקשה" or on the question that follows it. So Send, the step
+every reply goes out through, takes out of the reply (the way voice v4 takes "כדי שידעו" out):
+  - a purpose clause in which Michael, "we" or "they" update, enter or register the tenant or their details
+    ("כדי שאוכל לעדכן את הפרטים", "כדי שאוכל להכניס אותך", "כדי שאוכל להשלים את הרישום / להתקדם עם העדכון",
+    "כדי שנסדיר / שנסדר", "כדי שהם יוכלו"), and "כדי לעדכן אותך" when it hangs on "רשמתי" (his own act);
+  - a sentence's part in which someone updates or enters them ("שמעדכנת את הפרטים במערכת", "הכנסתי אותך",
+    "לעדכון הפרטים שלך במערכת");
+  - "(ו)העברתי אותה לצוות ההנהלה / להנהלה" and the like, with what hangs on it.
+Never cut: the bank-transfer hand-over to collections and the quote's "רשמתי אותה והעברתי אותה לצוות ההנהלה"
+(a notify_team of quote or bank_transfer this turn, or a quote or collections in the reply or the last four
+messages); "כדי לעדכן את הפרטים שלך במערכת" said as what the details are for (the new-buildings line); "כדי
+שאוכל לבדוק"; "מעדכן אותך ש…" (letting him know); "עדכנתי את הפרטים בקריאה"; a ticket number, a link, our line.
+A sentence left with under two words, or only a lead-in, goes whole; a reply that would be left empty is sent as
+written. Tested on all 16 sandbox replies, #129 and #140 (every slip gone, the rest of each reply kept word for
+word) and on 20 sentences that must not change; check_whatsapp_rules.py carries them as cases.
 
 The sandbox carries n8n_whatsapp_newbuildings too (1 Dec, not live). Its line told the bot to say that it
 would see to the tenant's details being updated in the system; it now says what the details are for without
@@ -79,7 +97,15 @@ PROMPT_EDITS = (
      "מסמכים, כניסה לדירה ויציאה ממנה והחלפת דיירים, חוזים. הסדרי תשלום"),
 )
 MARK = PROMPT_EDITS[-1][1]
-CHANGED = ["Answer the resident"]
+
+# Send's recorded v1: one line of JavaScript, inserted just before slang v1, so after voice v4 (which has already
+# made "כדי שנוכל" into "כדי שאוכל") and manager v2. No "}}" in it: n8n would read that as the expression's end.
+SEND_JS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "n8n_whatsapp_recorded_send.js")
+SEND_BLOCK = io.open(SEND_JS, encoding="utf-8").read().strip()
+SEND_ANCHOR = "body.content = (() => { const sv = 'slang v1';"
+SEND_MARK = "const rcv = 'recorded v1'"
+assert "}}" not in SEND_BLOCK and "\n" not in SEND_BLOCK and SEND_BLOCK.startswith("body.content = (() => { " + SEND_MARK)
+CHANGED = ["Answer the resident", "Send"]
 
 
 def edit_text(text, edits):
@@ -89,12 +115,15 @@ def edit_text(text, edits):
 
 
 def recorded(wf):
-    """The workflow (live, or a sandbox copy of it) with the three edits. Not memory."""
+    """The workflow (live, or a sandbox copy of it) with the prompt edits and Send's recorded v1. Not memory."""
     out = copy.deepcopy(wf)
     by = {n["name"]: n for n in out["nodes"]}
     opts = by["Answer the resident"]["parameters"]["options"]
     if MARK not in opts["systemMessage"]:
         opts["systemMessage"] = edit_text(opts["systemMessage"], PROMPT_EDITS)
+    send = by["Send"]["parameters"]
+    if SEND_MARK not in send["jsonBody"]:
+        send["jsonBody"] = once(send["jsonBody"], SEND_ANCHOR, SEND_BLOCK + " " + SEND_ANCHOR)
     return out
 
 
