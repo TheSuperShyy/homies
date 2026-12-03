@@ -6,7 +6,7 @@
     python scripts/oxs_buildings_sync.py --json PATH  # also dump the raw fetch
     python scripts/oxs_buildings_sync.py --apply --quiet   # counts only: what CI runs
 
-TWICE A DAY SINCE 1 DEC (.github/workflows/oxs-sync.yml, before the residents).
+TWICE A DAY SINCE 1 DEC, EVERY HOUR SINCE 3 DEC (.github/workflows/oxs-sync.yml, before the residents).
 It used to be run by hand, so a building new in OXS had its tenants in
 `residents` while every address tool in debt-tools answered "not ours":
 האלוף נחמיה תמרי 2 and 4 from 23 Nov to 1 Dec (chat #128), 11 buildings in all.
@@ -282,7 +282,7 @@ def main():
     p.add_argument("--json", metavar="PATH", help="dump the raw fetch here too")
     # --quiet EXISTS FOR CI AND IS NOT COSMETIC, like oxs_api_import.py's. This
     # repository is PUBLIC, and so are its Actions logs; without it a scheduled
-    # run prints Homies' buildings by address twice a day. The workflow always
+    # run prints Homies' buildings by address every hour. The workflow always
     # passes it; a human at a terminal never needs to.
     p.add_argument("--quiet", action="store_true",
                    help="counts only, no addresses or flat labels. Required in CI.")

@@ -13,9 +13,9 @@
 # uses `OXS_KEY_REQUESTS` while the sweep uses `OXS_KEY_GENERAL`, so the two
 # workflows cannot starve each other however they overlap.
 #
-# NO DAYLIGHT-SAVING GUARD HERE, deliberately. `oxs-sync.yml` needs one because
-# it must land at a particular hour in Jerusalem; an interval does not care what
-# time it is. The two-cron trick would be noise.
+# NO DAYLIGHT-SAVING GUARD HERE, deliberately. `oxs-sync.yml` needed one while it
+# landed at set hours in Jerusalem (until 3 Dec; it is hourly now); an interval
+# does not care what time it is. The two-cron trick would be noise.
 #
 # GITHUB CRON IS BEST-EFFORT. Fifteen minutes is what is asked for, not what is
 # promised — the scheduler has been observed 51 minutes late on this repository.

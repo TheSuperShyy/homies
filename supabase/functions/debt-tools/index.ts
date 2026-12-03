@@ -73,7 +73,7 @@ import { sameNameAnyScript } from "./names.ts";
 // OXS's own debt, into our charges (feature 24, 25 Nov). Pure, so Node can test it:
 // scripts/check_oxs_debts.test.ts.
 import {
-  agrees, choosePayer, flatOf, homeFlats, itemsOf, looksWhole, openThisMonth, OXS_BASE, OXS_GAP_MS,
+  agrees, choosePayer, flatOf, homeFlats, isMobile, itemsOf, looksWhole, openThisMonth, OXS_BASE, OXS_GAP_MS,
   RUN_BUDGET_MS, type Flat, type Item,
 } from "./oxsdebts.ts";
 // What a ticket gains after it opens, into its OXS call as notes (28 Nov). Pure, so
@@ -1449,7 +1449,49 @@ function voiceIdentity(callId: string): string {
 type VoiceNote = {
   call_id: string; phone: string; building: string; unit: string; identifier: string; label: string;
   reason: string; department: string; description: string; source: "tool" | "backstop";
+  /** Who called, when known: the name a WhatsApp contact opened for them gets. Not sent to n8n. */
+  name?: string;
 };
+
+/**
+ * The caller's WhatsApp chat with us, for the team to answer them in (3 Dec).
+ *
+ * Homies' report on a test debt call, then the owner: "go ahead and fix all of
+ * them". The tenant asked to pay by bank transfer and was told a collections
+ * representative would contact her with the account details; the hand-over
+ * went into the Voice inbox, where nothing the team types reaches the caller.
+ * So when the caller's number has a WhatsApp chat with us, the hand-over goes
+ * there ("Homies — Voice team note" takes `wa_conv_id`, channel `phone`), and
+ * outside WhatsApp's 24 hours the team sends the approved template
+ * homies_message_he. A chat is OPENED only for an Israeli mobile, which can be
+ * on WhatsApp; any other number (a landline, a number abroad) uses a chat that
+ * already exists, or none, and then the Voice inbox stays, as before. A closed
+ * chat is reopened, as the bot itself does after it answers, because the
+ * team's views and the hand-over ticker read open chats only.
+ */
+async function whatsappChatFor(phone: string, name: string): Promise<number | null> {
+  const p = String(phone ?? "").trim();
+  if (!/^\+\d{8,15}$/.test(p) || TEST_PREFIXES.some((x) => p.startsWith(x))) return null;
+  const admin = Deno.env.get("CHATWOOT_API_TOKEN") ?? "";
+  if (!admin) return null;
+  try {
+    const conv = await chatwootConversationFor(admin, p, name || p, isMobile(p));
+    if (!conv.ok) return null;
+    const meta = await cw(admin, "GET", `/conversations/${conv.convId}`);
+    if (meta.status >= 300) return null;
+    if (meta.j?.status !== "open") {
+      const t = await cw(admin, "POST", `/conversations/${conv.convId}/toggle_status`, { status: "open" });
+      if (t.status >= 300) {
+        console.error("whatsapp hand-over chat not reopened", t.status, conv.convId);
+        return null;
+      }
+    }
+    return conv.convId;
+  } catch (e) {
+    console.error("whatsapp hand-over chat failed", p.slice(-4), String(e).slice(0, 120));
+    return null;
+  }
+}
 
 /** POST the note to n8n. Never throws; true when n8n took it. */
 async function voiceNote(payload: VoiceNote): Promise<boolean> {
@@ -1459,6 +1501,9 @@ async function voiceNote(payload: VoiceNote): Promise<boolean> {
     console.warn("voice note OFF: N8N_VOICE_NOTE_URL / N8N_VOICE_NOTE_SECRET unset", payload.call_id);
     return false;
   }
+  const { name, ...note } = payload;
+  const wa = await whatsappChatFor(payload.phone, String(name ?? "").trim() || payload.label);
+  const body = JSON.stringify(wa ? { ...note, wa_conv_id: wa } : note);
   for (let attempt = 1; attempt <= 2; attempt++) {
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(), 3000);
@@ -1467,7 +1512,7 @@ async function voiceNote(payload: VoiceNote): Promise<boolean> {
         method: "POST",
         headers: { "content-type": "application/json", "x-homies-secret": secret,
                    "user-agent": "homies-debt-tools/1.0" },
-        body: JSON.stringify(payload),
+        body,
         signal: ac.signal,
       });
       if (res.ok) return true;
@@ -2088,13 +2133,24 @@ type LinkHit =
 async function oxsLinkFor(
   r: { id: string; building: string | null; oxs_ref: string | null },
   unit: string,
+  chargeIds: string[] = [],
 ): Promise<LinkHit> {
   const { data: b } = await db.from("buildings").select("id").eq("address", r.building ?? "").maybeSingle();
-  if (!b || !unit) return { ok: false, reason: "apartment_unknown" };
-  const { data: flats } = await db.from("apartments").select("id,number").eq("building_id", b.id);
-  const hits = (flats ?? []).filter((f: any) => String(f.number ?? "").trim() === unit);
-  if (hits.length !== 1) return { ok: false, reason: "apartment_unknown" };
-  const apartmentId = String(hits[0].id);
+  let apartmentId: string | null = null;
+  if (b && unit) {
+    const { data: flats } = await db.from("apartments").select("id,number").eq("building_id", b.id);
+    const hits = (flats ?? []).filter((f: any) => String(f.number ?? "").trim() === unit);
+    if (hits.length === 1) apartmentId = String(hits[0].id);
+  }
+  // 3 Dec (Homies' report on a test debt call): the flat was opened in OXS six
+  // minutes before the call, and our copy of buildings and flats is refreshed
+  // twice a day, so the link was refused as apartment_unknown although the
+  // call's own debt rows named the flat. A debt call's charges carry the flat's
+  // OXS id (044's apartment_ref, written by the debt sync at the press), so
+  // when our copy has no single flat by that number the link is asked for by
+  // that id. The chat bot passes no charges and is unchanged.
+  if (!apartmentId && chargeIds.length) apartmentId = await apartmentOfCharges(chargeIds);
+  if (!apartmentId) return { ok: false, reason: "apartment_unknown" };
 
   const { data: prior } = await db.from("payment_links").select("link,payer_id")
     .eq("resident_id", r.id).eq("apartment_id", apartmentId).not("link", "is", null)
@@ -2130,7 +2186,9 @@ async function oxsLinkFor(
   }
   const links: any[] = Array.isArray(d?.data?.links) ? d.data.links : [];
   if (!links.length) return { ok: false, reason: "no_active_payer" };
-  if (d.data?.buildingId && String(d.data.buildingId) !== String(b.id)) {
+  // A flat found by its id alone, in a building our copy does not hold yet, has
+  // nothing to be compared with; the id came from OXS's own debt for this call.
+  if (b && d.data?.buildingId && String(d.data.buildingId) !== String(b.id)) {
     console.error("payment link building mismatch", apartmentId);
     return { ok: false, reason: "apartment_unknown" };
   }
@@ -2139,6 +2197,17 @@ async function oxsLinkFor(
     ?? (links.length === 1 ? links[0] : null);
   if (!pick?.link) return { ok: false, reason: "unavailable" };
   return { ok: true, link: String(pick.link), apartmentId, payerId: pick.payerId ? String(pick.payerId) : null, reused: false };
+}
+
+/** The one OXS flat id these charges carry (044's apartment_ref); null when none or several. */
+async function apartmentOfCharges(chargeIds: string[]): Promise<string | null> {
+  const { data, error } = await db.from("charges").select("apartment_ref").in("id", chargeIds);
+  if (error) {
+    console.error("charges apartment_ref read failed", error.message);
+    return null;
+  }
+  const refs = [...new Set((data ?? []).map((c: any) => String(c.apartment_ref ?? "").trim()).filter(Boolean))];
+  return refs.length === 1 ? refs[0] : null;
 }
 
 /** "יולי 2026", oldest first, each month once. */
@@ -2264,10 +2333,12 @@ async function cw(token: string, method: string, path: string, body?: unknown) {
  * new one. Admin token throughout -- reading and creating are the desk's
  * business; what gets SAID goes through the bot token in the callers. The
  * conversation-create branch is untested until a resident with no
- * conversation is reached (20 Sep).
+ * conversation is reached (20 Sep). With `create` false (3 Dec, the phone
+ * hand-over for a number that may not be on WhatsApp) nothing is created:
+ * only a contact and a chat that already exist are found.
  */
 async function chatwootConversationFor(
-  admin: string, toE164: string, name: string,
+  admin: string, toE164: string, name: string, create = true,
 ): Promise<{ ok: true; convId: number } | { ok: false; reason: "no_contact" | "no_conversation" }> {
   const digits = toE164.replace(/\D+/g, "");
   const last4 = digits.slice(-4);
@@ -2275,6 +2346,7 @@ async function chatwootConversationFor(
   const s = await cw(admin, "GET", "/contacts/search?q=" + encodeURIComponent(toE164));
   const found = (s.j?.payload ?? []).find((c: any) => String(c?.phone_number ?? "").replace(/\D+/g, "") === digits);
   if (found) contactId = found.id;
+  else if (!create) return { ok: false, reason: "no_contact" };
   else {
     const c = await cw(admin, "POST", "/contacts", { inbox_id: WA_INBOX_ID, name, phone_number: toE164 });
     contactId = c.j?.payload?.contact?.id ?? c.j?.id ?? null;
@@ -2287,6 +2359,7 @@ async function chatwootConversationFor(
   const convs = (cv.j?.payload ?? []).filter((x: any) => x?.inbox_id === WA_INBOX_ID);
   convs.sort((a: any, b: any) => (b?.id ?? 0) - (a?.id ?? 0));
   let convId: number | null = convs[0]?.id ?? null;
+  if (!convId && !create) return { ok: false, reason: "no_conversation" };
   if (!convId) {
     const nc = await cw(admin, "POST", "/conversations",
       { inbox_id: WA_INBOX_ID, contact_id: contactId, source_id: digits, status: "open" });
@@ -2710,12 +2783,21 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
       // oxsReportedBy() matches the reporter on that exact string, and a
       // near-miss there costs the name on the call.
       // Never for a probe (10 Nov): a test of this tool must not write into OXS.
+      //
+      // 3 Dec (Homies' report on a test debt call, then the owner: "go ahead and
+      // fix all of them"): this call passed no type, and since 24 Nov the mirror
+      // admits any reporter by type alone (OXS_MIRROR_TYPES, every type), so a
+      // call with none was left out unless the number was on the old phone list.
+      // It now passes what the row is (payment), the channel, the tenant's name
+      // and the number to call back, as open_request does.
       if (!sent && !isProbeCall(ctx.callId)) {
         const m = await matchBuilding(r.building);
         if (m.status === "found") {
           await oxsMirror(String(m.building.id), description, unit || null,
                           String(t.reference), String(t.id), String(r.phone),
-                          unit || null, String(m.building.address));
+                          unit || null, String(m.building.address),
+                          String(r.full_name ?? "").trim() || null, String(r.phone),
+                          "payment", channel(ctx));
         } else {
           console.log("payment link ticket not mirrored: building", m.status, t.reference);
         }
@@ -2744,7 +2826,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     // A probe may ask for the template although the window is open, so the path
     // a debt call takes can be proven on a phone that wrote to us today.
     const forceTemplate = isProbeCall(ctx.callId) && args?.force_template === true;
-    const got = await oxsLinkFor(r, unit);
+    const got = await oxsLinkFor(r, unit, t.charges.map((c) => String(c.charge_id)));
     sw.lap("link");
     if (!got.ok) {
       row.note = got.reason;
@@ -4800,6 +4882,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
           department: String(args?.department ?? "").trim(),
           description: ((who ? who + ": " : "") + String(args?.description ?? "").trim()).slice(0, 500),
           source: "tool",
+          name: who ?? "",
         });
       } catch (e) {
         console.error("voice note threw", ctx.callId, String(e));
@@ -4833,6 +4916,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
             + (reason === "bank_transfer" ? "לשלם בהעברה בנקאית" : "לשלם בדרך אחרת מכרטיס אשראי (למשל צ'קים או מזומן)")
             + (owed ? ` את ${owed} ש"ח שנשארו לשלם` : "") + ". זה עלה בשיחת גבייה שלנו.").slice(0, 500),
           source: "tool",
+          name: who ?? "",
         });
       } catch (e) {
         console.error("voice note threw", ctx.callId, String(e));
