@@ -285,7 +285,13 @@ PINS = {
     # a photo if they have one), then the question whether to open confirms the building and flat, recognised senders
     # too. Sandbox rounds 1-2 (29 Nov, Gemini, $1.22), the Claude round on #135 (scripts/wa_qa_payaddr.json, 6/6), the
     # owner's own sandbox chat, and the replay (nothing changed). The owner: "it worked, push it live".
-    'Answer the resident / system': '0c10c8536828',
+    # 3 Dec, evening (n8n_whatsapp_newbuildings.py, epoch 120; the owner: "push live"): one line in the facts,
+    # Homies' answer for the new buildings (#128). Sandbox-tested 1 Dec ($0.17) and in every sandbox build since;
+    # the line is the sandbox's word for word. Prompt only: Send and the tools are unchanged.
+    # 3 Dec, evening (n8n_whatsapp_recorded.py, epoch 121; the owner: "push live"): #140's words, 6b. Four edits:
+    # "במערכת" -> "כבקשה" where a request only a person can finish is recorded, and quotes out of the moves bullet
+    # (v2). Sandbox: the owner's try on v1 (#129), 8 tries on v2; Send's recorded v1 does the rest in code (cases above).
+    'Answer the resident / system': '6daf6df4850c',
     'Could not answer / input': 'd9c06797ffa6',
     'Could not answer / system': '88ff96885ec3',
     # 5 Oct evening: the note's words are unchanged; HAY_ALT inside it gained

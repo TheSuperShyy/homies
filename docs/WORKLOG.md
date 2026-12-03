@@ -11,6 +11,29 @@ conversation that produced it.
 
 ## 2026-12-03
 
+### LIVE 17:52-17:55 UTC, WhatsApp epochs 120 and 121: the new buildings' answer (#128) and #140's words (6b) (the owner: "push live"), 17:48-18:05 UTC
+- **Read as both:** the 12/03 report's first Will line put them together ("the WhatsApp assistant's answer for new buildings and its fix for saying it entered a tenant's details"), and the sandbox carried both. The last 8-try sandbox run (~$0.45) was skipped: the owner went straight to live.
+- **Two rounds, because each carrier bumps the epoch itself:**
+  - **Round 1, new buildings:**
+    - `--doc` wrote the line into prompt.md.
+    - The dry run on live 119 gave prompt 0c10c8536828 -> 03b347284eae (+760 characters) and tools unchanged. The added line (759 characters) is the sandbox's word for word.
+    - `MEMORY_EPOCH` 120 and the prompt pin re-recorded.
+    - The gate on the candidate with the replay: all green, with 0, 0 and 0 changed.
+    - Applied 17:52:27-17:52:34 UTC: 62 nodes, active. The gate on live: all green. A re-run: "Nothing to do".
+  - **Round 2, 6b:**
+    - `--doc` wrote 4 edits.
+    - The dry run on live 120 gave prompt -> 6daf6df4850c (equal to the sandbox's) and Send's recorded v1 block (identical to the sandbox's). Tools unchanged.
+    - `MEMORY_EPOCH` 121 and the pin re-recorded.
+    - The gate on the candidate: 769 cases, all green.
+    - The replay: 33 of 1,783 past replies change through Send, and nothing broken. Compared with the 16:58 review (34 then), the 14 earlier results were the intermediate code's fragments. Each is now a clean sentence, or (4) a quote or bank-transfer hand-over sent as written, by design.
+    - Applied 17:55:06-17:55:12 UTC. The gate on live: 769, all green. Both carriers: "Nothing to do".
+- **`--watch 2026-12-03T17:52`** (17:58 UTC): 0 resident turns yet.
+- **Snapshots** for a restore, newest first: `local/n8n-whatsapp-live-before-recorded.json` (live 120) and `local/n8n-whatsapp-live-before-newbuildings.json` (live 119).
+- **Owed:**
+  - `--watch` once residents write, and the next morning.
+  - The incoming phone agent's twin of 6b.
+  - The new buildings' twin on the phone line only on the owner's word.
+
 ### The 12/03 report (in chat, `/reporter`, 01:45 Philippine time on 4 Dec), 17:45 UTC
 - **The day:** 17:35 Philippine time on 3 Dec to 01:45 on 4 Dec with no long break, so all of it is 12/03's (the 12/02 report closed at 23:43 the night before).
 - **Given:** 9 done bullets and 6 Will lines.

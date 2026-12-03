@@ -230,7 +230,13 @@ TEMPERATURE = 1.0
 # was minted for, and check_memory_epoch() refuses the deploy when the live text
 # has moved and the epoch has not. Same shape as check_greeting(), for the same
 # reason -- two things that must move together, asserted rather than trusted.
-MEMORY_EPOCH = 119
+MEMORY_EPOCH = 121
+# 120 -> 121, 3 Dec, evening (n8n_whatsapp_recorded.py; the owner: "push live"): #140's words. A request only a
+# person can finish is recorded as a request ("רשמתי"), never "in the system"; quotes out of the moves bullet; and
+# Send's recorded v1 cuts "I / we / they update or enter you" and "passed it to management".
+# 119 -> 120, 3 Dec, evening (n8n_whatsapp_newbuildings.py; the owner: "push live"): Homies' answer for tenants of
+# the new buildings (#128, 1 Dec): the parking and the building's app go through us, and the tenant sends the names,
+# a phone, an email and the handover date, which are recorded as a request. One line in the prompt's facts.
 # 118 -> 119, 3 Dec (n8n_whatsapp_intake.py): Yariv's ticket questions (29 Nov: what and where, since when or how often
 # when it matters, a photo, then the question whether to open confirms the building and flat, recognised senders too)
 # and his address ask on #135 (3 Dec: the payment ticket goes through that question as well, get_payment_link).
@@ -857,7 +863,9 @@ MEMORY_TURNS = 12
 # sha256[:12] of the two texts a buffer can contradict. Update BOTH the epoch
 # and the hash it covers, together; check_memory_epoch prints the new value.
 EPOCH_COVERS = {
-    "prompt": "0c10c8536828",   # docs/features/11-whatsapp-bot/prompt.md (3 Dec, epoch 119, n8n_whatsapp_intake.py: the
+    "prompt": "6daf6df4850c",   # docs/features/11-whatsapp-bot/prompt.md (3 Dec, evening, epoch 121,
+    # n8n_whatsapp_recorded.py: a request is recorded as a request, #140). Before: 03b347284eae (epoch 120,
+    # n8n_whatsapp_newbuildings.py: the new buildings' line, #128). Before: 0c10c8536828 (3 Dec, epoch 119, n8n_whatsapp_intake.py: the
     # picture before any ticket, and the question whether to open confirms the building and flat). Before: 5736a83e9646
     # (26 Nov, later, epoch 118: a price quote is asked
     # about first, then recorded and passed to the management team, who will get back). Before: a70004f02b0e (26 Nov,
