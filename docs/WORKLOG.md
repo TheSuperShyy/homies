@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-04
 
+### An update for Yariv, drafted in chat (the owner: "ok draft a message to yariv that everything has been fixed"), 08:55-09:10 UTC
+- Hebrew with the English under it: `local/yariv/2026-12-04-update.txt`. Nothing sent.
+- What it says, all live since 3 Dec: the debt call's link goes out for a flat just added in OXS (found by the call's own charges), and a ticket opens in OXS when it doesn't; "גבייה" said right; no hang-up mid-call; a bank-transfer ask reaches the team in the tenant's WhatsApp chat; the WhatsApp bot says it recorded the request, never that it updates a tenant's details.
+- Left out, since not fixed: the choppy start, December on the debt call, new tenants written into OXS, and this morning's double ticket. "Every hour" left out too, as GitHub had not started the hourly sync since last night.
+- Then shorter (the owner: "make it human and short"): one line of what we did, one paragraph per channel, the reasons and the 6a detail dropped.
+
 ### Phone tickets reach OXS, proven with one test ticket; a WhatsApp fault went into OXS twice (the owner: "make sure the tickets are going in the oxs"), 08:20-08:50 UTC
 - **The gate:** `oxs_mirror_list.py --every-tenant` (dry run) reads "ON for every type; the mirror's key is present". The live `OXS_MIRROR_TYPES` digest is `.env`'s list, `payment` included, for every channel.
 - **The code:** every ticket path passes its type and channel to `oxsMirror`.
