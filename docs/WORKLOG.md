@@ -9,6 +9,40 @@ conversation that produced it.
 
 ---
 
+## 2026-12-04
+
+### Homies' two latest test debt calls replayed on the live debt agent and voiced with Cartesia (the owner: "hey have you test the voice agent using cartesia?", then "go run it using cartesia following the same script as the recent calls they have done"), 07:35-08:15 UTC
+- **Asked first:** no Cartesia test had been run on the 3 Dec debt-call fixes. Only "גבייה" had been ear-tested. Price given: about 2,500 characters on Homies' Cartesia account. The owner said go.
+- **The calls replayed:** the two latest Dialer test calls with a conversation.
+  - **3 Dec 14:11 UTC (#142):** the card link, then a bank transfer, cut off on the goodbye.
+  - **2 Dec 13:01 UTC:** the card link, then the office email, spelled and sent on WhatsApp.
+  - The 2 Dec 12:22 UTC call had no caller words. Vapi's calls were read only (`GET /call`).
+- **How:** `scripts/voice_qa_debt_replay.json`. Each caller card has a `script`: the real call's speech-to-text lines in order, with names and phone digits as stand-ins.
+  - `voice_qa.py bundle` read the live debt agent (updated 3 Dec 15:55:23 UTC; gpt-5.6-sol, reasoning minimal) into `local/voice-tests/2026-12-04-debt-replay`.
+  - One Claude player per call played the model and the caller (PLAYER.md, plus the end-call phrases and endCall).
+  - The tool answers are the deployed function's notes (`paylink.ts`). transfer_to_human and log_call_outcome answer "Success.", as on both real calls.
+  - Flat 30 of אבטליון 4 has been in `apartments` since 3 Dec 15:39 UTC (read only), so its link goes out today.
+- **3 Dec replay:**
+  - The link went out ("בדרך אלייך בוואטסאפ").
+  - The bank transfer went to "נציג מצוות הגבייה", followed by "יש עוד משהו?".
+  - "לאיזה נציג?" was answered and the call went on.
+  - The account details were not made up.
+  - Goodbye came only after "לא זהו תודה רבה" (log_call_outcome transferred/bank_transfer, then endCall).
+  - Masculine until "שומעת", then feminine, as the record has no gender.
+  - PLAYER.md's 8-turn cap stopped the first pass before her last answer. The same player added the ending.
+- **2 Dec replay:**
+  - The link went out on his yes.
+  - The email was said once. "שלח בוואטסאפ ותאייק" got send_email_address and the spelling in one turn, then "יש עוד משהו?".
+  - Michael closed on "לא". The player skipped script lines 8-9, already answered.
+- **Voiced** with `voice_qa_audio.py`: Michael on Homies' account (live voice `ba765d50`, sonic-3.5, the masculine dictionary, the 33 replacements, the same 33 as live), the callers on ours.
+  - Homies' account: 1,366 + 1,278 = 2,644 characters. Ours: 233 + 193 = 426.
+- **Heard back** with faster-whisper large-v3-turbo:
+  - "גבייה" right all 3 times (the real call had "הגבי" / "הגביש שלה").
+  - The email's letters are said.
+  - "איתְּךָ" / "איתָּךְ" came back as "אותך" three times (0:15, 1:05, 1:24): it could be the speech-to-text or the voice; flagged on the page.
+- **Page:** `local/voice-tests/2026-12-04-debt-replay/audio/index.html`, opened for the owner (built by a scratchpad script). No artifact, no OpenRouter, nothing dialled.
+- **Still owed:** a real test call, the owner's go, a few cents. It is the only test of the choppy start, the OXS payment ticket and the hand-over in the caller's WhatsApp chat.
+
 ## 2026-12-03
 
 ### LIVE 17:52-17:55 UTC, WhatsApp epochs 120 and 121: the new buildings' answer (#128) and #140's words (6b) (the owner: "push live"), 17:48-18:05 UTC

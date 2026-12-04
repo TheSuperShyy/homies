@@ -4676,6 +4676,13 @@ example, gender and all.
 
 **The 16 Nov reason-first script has a local test page:** `local/voice-tests/2026-11-16-page/index.html`. Four calls (yes, no, busy, driving) from `voice_qa_debt_flow.json` and `voice_qa_debt_busy.json`, played on the 11:24 prompt. Since 16 Nov `voice_qa_audio.py` voices a woman's test call with the feminine dictionary, as a live call to her is.
 
+**A staff member's test call is replayed with their own lines (4 Dec; the owner: "go run it using cartesia following the same script as the recent calls they have done").**
+- **The deck:** `scripts/voice_qa_debt_replay.json`. Each caller card carries a `script`, the real call's speech-to-text lines in order, read from Vapi's `GET /call/{id}` `messages`. Names and phone digits are stand-ins, because the repo is public.
+- **The player** says the lines in order. A line Michael has already answered is skipped.
+- **The tools:** the fixtures are the deployed function's own notes. An async tool answers "Success.", which is all the model gets on a real call.
+- **The cap:** PLAYER.md stops a call at 8 caller turns, which can end a replay before its ending. Resume the same player for the ending.
+- **The page:** `local/voice-tests/2026-12-04-debt-replay/audio/index.html` lists what each call checks and what the real call did. Check the replay's audio with local speech-to-text before saying how a word sounds.
+
 **Two more ordinary calls, on a page of their own, "Busy and Driving Calls"** (https://claude.ai/artifact/4ouCqujnyAEVFSEURP4q4K; 15 Nov, the owner's "busy but still say [yes]" and "a no saying they are driving"): `voice_qa_debt_busy.json`, played on the 12:44 prompt and voiced into `local/voice-tests/2026-11-15-debt-busy/audio/`. Like the main test page, it is out of date whenever the debt prompt changes, until it is played again. A busy tenant hears "I'll keep it short", gives the minute and takes the link. A driving one hears no money at all, only "drive safely, when suits you better?". The played tenants get tool answers from `voice_qa.debt_tool`, the deployed function's shapes, never from the player's guess.
 
 **A callback time said on a debt call is recorded nowhere.** Since 16 Nov the prompt asks for no callback slot on a no and offers the WhatsApp link instead, so the gap shrinks to a tenant who asks for a call later himself. The prompt has no callback outcome, and no tool takes a time. "When suits you better?" is answered, and the time either becomes a promise to pay (Ido's "a week", the real call of 13 Nov) or is only said back ("so we'll talk tomorrow morning", the played driving call of 15 Nov, logged office_to_contact). Nothing schedules the call it promises. It stays open in HANDOVER until the owner decides it.

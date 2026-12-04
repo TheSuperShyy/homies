@@ -1,6 +1,6 @@
 # HANDOVER — Homies, everything you need to take over
 
-**Current as of 2026-12-03.** If you have just been told "read the handover",
+**Current as of 2026-12-04.** If you have just been told "read the handover",
 this file plus `CONTEXT.md` is the whole briefing. Read both, then start
 working. Go to `docs/WORKLOG.md` only when you need to know *why* something
 was decided — it is the chronology with full reasoning, newest first.
@@ -8,6 +8,19 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **4 Dec, 07:35-08:15 UTC: HOMIES' TWO LATEST TEST DEBT CALLS REPLAYED ON THE LIVE DEBT AGENT AND VOICED WITH CARTESIA. NOTHING WAS CHANGED.** (The owner: "go run it using cartesia following the same script as the recent calls they have done"; WORKLOG 4 Dec.)
+> - **Replayed:** the 3 Dec call (#142: card link, then bank transfer) and the 2 Dec 13:01 UTC call (card link, then the office email). The caller says the real call's lines in order (`scripts/voice_qa_debt_replay.json`, with a `script` on each card). Claude played the model from the live agent (updated 3 Dec 15:55:23 UTC).
+> - **Heard:**
+>   - The link goes out on both calls.
+>   - The bank transfer goes to "נציג מצוות הגבייה", then "יש עוד משהו?".
+>   - "לאיזה נציג?" no longer ends the call. The goodbye comes only after the tenant's "no".
+>   - The email is said once, then sent on WhatsApp and spelled when asked.
+>   - "גבייה" is heard right 3 of 3 times by our speech-to-text.
+>   - To listen for: "איתך" came back as "אותך" three times; it could be the speech-to-text or the voice.
+> - **Cost:** 2,644 characters on Homies' Cartesia account, 426 on ours. No OpenRouter, nothing dialled.
+> - **Page:** `local/voice-tests/2026-12-04-debt-replay/audio/index.html` (this PC).
+> - **Still owed:** a real test call (paid, a few cents, the owner's go). It is the only test of the choppy start, of the payment ticket reaching OXS, and of the hand-over opening in the caller's WhatsApp chat.
+>
 > **3 Dec, LIVE 17:52-17:55 UTC (WhatsApp epochs 120 and 121): THE NEW BUILDINGS' ANSWER (#128) AND #140'S WORDS (6b)** (the owner: "push live"; WORKLOG 3 Dec).
 > - **Epoch 120, 17:52:34 UTC** (`n8n_whatsapp_newbuildings.py --apply --owner-approved`): the new buildings' line, one line in the prompt's facts (759 characters, the sandbox's word for word). Prompt 0c10c8536828 -> 03b347284eae; tools unchanged.
 > - **Epoch 121, 17:55:12 UTC** (`n8n_whatsapp_recorded.py --apply --owner-approved`): 6b's four prompt edits and Send's recorded v1. Prompt -> 6daf6df4850c, equal to the sandbox's. Send's block is the sandbox's too; tools unchanged (09a99c6d4bb6).
@@ -46,7 +59,7 @@ appended to.
 >   6. **(a) A same-reason note with new words within 24 hours is added to the open hand-over**, not dropped: same department and priority, no new labels, no quote email. Repeated words and hand-overs from before the change still skip (fingerprints in `handover_notes`).
 > - **Waiting:**
 >   - **6b, the WhatsApp wording: LIVE 17:55:12 UTC, epoch 121 (the top block). Its history:** (`n8n_whatsapp_recorded.py`, with the new-buildings line; v2 since 16:24:23 UTC, memory round 64): "במערכת" -> "כבקשה" in the three places a request only a person can finish is recorded, and quotes out of the moves bullet (v2; the sandbox again since 16:33:39 UTC, memory round 66). v1 slipped once in the owner's two tries (#129 copied the quote's "passed to the management team"); v2, 8 tries: 0 passed on, 3 "כדי שאוכל לעדכן את הפרטים"; v3 (the true reason for asking) was worse, 5 of 8, and is out. **Code done, in the sandbox since 16:59:28 UTC (memory round 67): Send's recorded v1** (`scripts/n8n_whatsapp_recorded_send.js`, inserted by the same patcher; not "Reply usable?", because Mend can send a first draft back). It takes out "I / we / they update, enter or register you" and "passed it to management" clauses, never the bank-transfer or quote hand-overs or the new-buildings line's purpose. Free tests: every slip of the 16 sandbox replies, #129 and #140 gone, 20 must-not-change sentences unchanged; 33 of 1,313 real replies change, each read; `check_whatsapp_rules.py` 769 pass on the candidate (only the prompt pin fails, as it must until the live step), 745 on live. **Next: the owner's go on a last 8-try sandbox run (~$0.45; scratchpad `rec_run8.py`)**, then the live step on the owner's yes: `--doc`, epoch 120 and pins in `check_whatsapp_rules.py` (CHANGED is now "Answer the resident" and "Send"), `--candidate --replay`, `--apply --owner-approved`, `--watch`. Michael says he recorded the details ("רשמתי") and never that he updates the system or passed anything on (#140: "העברתי אותה להנהלה, שמעדכנת את הפרטים במערכת", then "התכוונתי לעדכון הפרטים שלך במערכת שלנו"). Sandbox first; live only on the owner's word, through `check_whatsapp_rules.py` with an epoch bump. The incoming phone agent's twin is owed with it.
->   - **A test call to prove 1-5 on the debt agent** is paid (a few cents) and waits on the owner's go; `vapi_transfer.py --balance` first.
+>   - **A test call to prove 1-5 on the debt agent** is paid (a few cents) and waits on the owner's go; `vapi_transfer.py --balance` first. 1, 2 and the link's wording were heard in the 4 Dec Cartesia replay (the top block); 3, 4 and the choppy start need the real call.
 > - **The scripts:**
 >   - `n8n_handover_phone.py` patches live "Hand to a person" (4 nodes; it refuses unless the decision code matches base `4743fb238faf6bdb`; `--restore` puts `local/n8n-handover-live-03dec-before-phone.json` back). **Never run `n8n_handover.py --apply` plain:** live also carries the quote nodes from `n8n_handover_quote.py`.
 >   - `n8n_voice_note.py --apply` refuses unless live "Hand to a person" knows `phone`. Its snapshot from before is `local/n8n-voicenote-live-03dec-before-phone.json` (no `--restore`; put it back by hand).

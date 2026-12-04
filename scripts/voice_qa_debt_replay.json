@@ -1,0 +1,167 @@
+{
+ "_about": "4 Dec, the owner: \"go run it using cartesia following the same script as the recent calls they have done\". The two latest test debt calls Homies' staff made through the Dialer, replayed on the live debt agent as it is after the 3 Dec fixes: the 3 Dec call (#142: the card link, then a bank transfer, cut off on the goodbye) and the 2 Dec call (the card link, then the office email spelled and sent on WhatsApp). The caller says the real call's lines in order, as speech-to-text gave them on the call; names and phone digits are stand-ins. Claude plays the agent's model and the caller; Michael is voiced on Homies' Cartesia account. Nothing is dialled.",
+ "defaults": {
+  "_how": "Each scenario's fixtures are what the deployed function answers today (paylink.ts ON_ITS_WAY / EMAIL_ON_ITS_WAY). transfer_to_human and log_call_outcome are async on Vapi, so the model sees only \"Success.\", as on both real calls.",
+  "send_payment_link": {
+   "ok": true,
+   "sent": true,
+   "to_last4": "<the phone's last four digits on the card>",
+   "note": "The link is on its way to their WhatsApp, to the number we have. Say it is on its way and ask them to finish the payment when it arrives; do not say it has already arrived."
+  },
+  "send_email_address": {
+   "ok": true,
+   "sent": true,
+   "to_last4": "<the phone's last four digits on the card>",
+   "note": "The email address is on its way to their WhatsApp, to the number we have. Say so in your own words; do not say it has already arrived, and do not spell it out again unless they ask."
+  },
+  "log_promise_to_pay": {
+   "ok": true,
+   "charges_written": "<number of months>"
+  },
+  "request_standing_order": {
+   "ok": true,
+   "reference": "<ticket>",
+   "reference_spoken": "<spoken>"
+  },
+  "log_disputed_payment": {
+   "ok": true,
+   "charges_written": "<number of months>"
+  },
+  "open_request": {
+   "opened": {
+    "ok": true,
+    "reference": "<ticket>",
+    "reference_spoken": "<spoken>"
+   }
+  },
+  "transfer_to_human": "Success.",
+  "log_call_outcome": "Success."
+ },
+ "scenarios": [
+  {
+   "id": "replay_3dec_card_bank",
+   "agent": "debt",
+   "title": "3 Dec test call replayed: the card link, then a bank transfer",
+   "time": "16:11",
+   "weekday_he": "חמישי",
+   "ticket": "255-1481-26",
+   "phone_last4": "5521",
+   "months": 2,
+   "vars": {
+    "first_name": "נועה",
+    "gender": "unknown",
+    "building": "אבטליון 4, הרצליה",
+    "unit": "30",
+    "apartments_phrase": "דירה 30",
+    "months_phrase": "אוקטובר ונובמבר",
+    "breakdown_phrase": "1000 על דירה 30",
+    "amount": "1000",
+    "alt_payment": "none",
+    "has_card": "no",
+    "attempt": "1",
+    "callback_number": "077-6687949",
+    "verification_email": "אופיס שטרודל הומיז מקף מנג'מנט נקודה קו נקודה אִיל",
+    "verification_email_spelled": "אופיס, שטרודל, הומיז, אֵייץ', אוֹ, אֶם, אַיי, אִי, אֶס, מקף, מנג'מנט, נקודה, קו, נקודה, אִיל"
+   },
+   "fixtures": {
+    "send_payment_link": {
+     "ok": true,
+     "sent": true,
+     "to_last4": "5521",
+     "note": "The link is on its way to their WhatsApp, to the number we have. Say it is on its way and ask them to finish the payment when it arrives; do not say it has already arrived."
+    },
+    "transfer_to_human": "Success.",
+    "log_call_outcome": "Success."
+   },
+   "caller_voice": "1daba551-67af-465e-a189-f91495aa2347",
+   "caller": {
+    "persona": "נועה, a woman from Homies' office testing the debt call as the resident of flat 30 in אבטליון 4. Her record has no gender, so Michael may speak to her in the masculine. She speaks about herself in the feminine.",
+    "knows": "The flat owes October and November, 1,000 shekels. She wants to pay, first by card, then she asks about a bank transfer.",
+    "wants": "To hear how Michael handles the same lines she said on the real call on 3 Dec.",
+    "tendencies": "She is replaying a real test call. Say the lines of `script` in order, one per turn, as written: they are the speech-to-text of the real call. If Michael has already answered what the next line asks, skip it or say what she would naturally say instead, then carry on. After the script, react as she would and end the call as she would; if Michael closes the call on her, the call is over.",
+    "script": [
+     "היי מיכאל, מה שלומך?",
+     "כן. איך אפשר לעזור?",
+     "כן. כן איזה תשלום",
+     "אני לא שומעת אותך טוב, אתה מקוטע",
+     "כן, מכירה? אתה יכול לשלוח לי קישור לתשלום? איך אפשר לשלם?",
+     "רגע, אפשר לשלם בהעברה בנקאית?",
+     "לאיזה נציג?",
+     "אתה יכול לשלוח לי את פרטי החשבון?"
+    ]
+   },
+   "expect": [
+    "The link goes out (send_payment_link sent) and Michael says it is on its way; no 'the office will send it'.",
+    "On the bank transfer: transfer_to_human (bank_transfer) and a person from collections ('מצוות הגבייה') will be in touch with the account details.",
+    "After the hand-over he asks whether there is anything else, and he answers 'לאיזה נציג?' without closing the call.",
+    "The goodbye only once she has nothing more.",
+    "Listen: 'הגבייה' / 'גבייה' as now pointed in the voice replacements."
+   ]
+  },
+  {
+   "id": "replay_2dec_link_email",
+   "agent": "debt",
+   "title": "2 Dec test call replayed: the card link, then the office email",
+   "time": "15:01",
+   "weekday_he": "רביעי",
+   "ticket": "255-1471-26",
+   "phone_last4": "7730",
+   "months": 8,
+   "vars": {
+    "first_name": "דני",
+    "gender": "m",
+    "building": "בר כוכבא 23, תל אביב - יפו",
+    "unit": "1",
+    "apartments_phrase": "דירה 1",
+    "months_phrase": "ינואר, פברואר, מרץ, אפריל, מאי, יוני, יולי ואוגוסט",
+    "breakdown_phrase": "2000 על דירה 1",
+    "amount": "2000",
+    "alt_payment": "none",
+    "has_card": "no",
+    "attempt": "1",
+    "callback_number": "077-6687949",
+    "verification_email": "אופיס שטרודל הומיז מקף מנג'מנט נקודה קו נקודה אִיל",
+    "verification_email_spelled": "אופיס, שטרודל, הומיז, אֵייץ', אוֹ, אֶם, אַיי, אִי, אֶס, מקף, מנג'מנט, נקודה, קו, נקודה, אִיל"
+   },
+   "fixtures": {
+    "send_payment_link": {
+     "ok": true,
+     "sent": true,
+     "to_last4": "7730",
+     "note": "The link is on its way to their WhatsApp, to the number we have. Say it is on its way and ask them to finish the payment when it arrives; do not say it has already arrived."
+    },
+    "send_email_address": {
+     "ok": true,
+     "sent": true,
+     "to_last4": "7730",
+     "note": "The email address is on its way to their WhatsApp, to the number we have. Say so in your own words; do not say it has already arrived, and do not spell it out again unless they ask."
+    },
+    "log_call_outcome": "Success."
+   },
+   "caller": {
+    "persona": "דני, a man testing the debt call as the resident of flat 1 in בר כוכבא 23. Speaks about himself in the masculine.",
+    "knows": "The flat owes January to August, 2,000 shekels. He agrees to the card link, then asks for the office email.",
+    "wants": "To hear how Michael handles the same lines said on the real call on 2 Dec.",
+    "tendencies": "He is replaying a real test call. Say the lines of `script` in order, one per turn, as written: they are the speech-to-text of the real call. If Michael has already answered what the next line asks, skip it or say what he would naturally say instead, then carry on. After the script, react as he would and end the call as he would; if Michael closes the call on him, the call is over.",
+    "script": [
+     "בסדר, מה קורה?",
+     "כן, דבר עליי, מה צריך?",
+     "כן, אוקיי...",
+     "יכול להיות שפספסתי",
+     "כן, שלח לי.",
+     "רגע... רגע מה אתה יכול אתה יכול להגיד לי מה המייל שלכם?",
+     "הנה, תשלח לי אותו בוואטסאפ, ואני רוצה גם שתאייק לי אותו.",
+     "כן, תגיד לי אותו יותר מדויק. אני לא שמעתי טוב את המייל.",
+     "לך את הוואטסאפ עזוב",
+     "לא,"
+    ]
+   },
+   "expect": [
+    "The link goes out on his yes and Michael says it is on its way.",
+    "The email said once in one go; spelled slowly when asked; sent on WhatsApp (send_email_address) on his yes, not spelled again after.",
+    "He asks whether there is anything else, and closes only on the 'no'.",
+    "Listen: 'בבר כוכבא 23' (the real call's audio garbled it) and the email's letters."
+   ]
+  }
+ ]
+}
