@@ -11,6 +11,15 @@ conversation that produced it.
 
 ## 2026-12-04
 
+### Is everything live? Checked read only and answered in chat (the owner: "so is everything live?"), 09:12-09:20 UTC
+- **Live and unchanged since 3 Dec:**
+  - n8n "WhatsApp bot" updated 17:55:09 UTC (epoch 121's wording), "Hand to a person" 15:41:48 and "Voice team note" 15:43:35, all active.
+  - Vapi debt agent 15:55:23 UTC, incoming agent 15:55:43 UTC.
+  - PRs #46, #47 and #48 merged; CI green on main for each (0d20f5c, d10597a, 33252bb), and main's head is still 33252bb.
+- **Not live:** the incoming phone agent's twin of 6b; the duplicate-ticket lock; the hourly sync on its own (the entry below).
+- **Live but not yet seen on a real call:** the bank-transfer hand-over into the caller's WhatsApp chat, and the link for a flat missing from our copy. Both wait on a paid real test call, on the owner's go.
+- Vapi's API answers 403 to Python's default User-Agent; a named one (as `vapi_sync.py` sends) works.
+
 ### The hourly OXS sync never started on its own; one run started by hand, green (checked before "every hour" went into the Yariv message), 08:50-09:10 UTC
 - **GitHub started none of the 15 hourly runs due since the 3 Dec merge** (18:17 UTC 3 Dec to 08:17 UTC 4 Dec). The cron on main is valid (`17 * * * *`) and the workflow is active. The only OXS sync runs since are the two started by hand: 47164585306 (17:37 UTC 3 Dec) and today's.
 - **The other schedule too:** `oxs-requests.yml` (`*/15 * * * *`) last ran on schedule at 19:04 UTC 3 Dec, and before that about once a day (17:43 UTC 2 Dec; 22:20 and 03:52 UTC 1 Dec). So GitHub's timer barely fires for this repo; it isn't our YAML.
