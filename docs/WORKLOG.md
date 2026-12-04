@@ -11,6 +11,25 @@ conversation that produced it.
 
 ## 2026-12-04
 
+### The 12/04 report (in chat, `/reporter`, 18:40 Philippine time), 10:40 UTC
+- **The day:** 15:35 to 18:40 Philippine time on 4 Dec. The WhatsApp push live at 01:52-01:55 came after the 12/03 report was given (01:45), so it is in this one, flagged as such.
+- **Given:** 7 done bullets and 5 Will lines.
+  - **Done:**
+    - the WhatsApp wording fix (6b) live;
+    - the new buildings' answer live;
+    - the Cartesia replay of the two staff test calls;
+    - tickets proven to reach OXS from the phone;
+    - the hourly refresh found idle overnight and run by hand;
+    - the phone line's twin of 6b;
+    - the double ticket fixed and tested live.
+  - **Will:**
+    - the hourly refresh on time with the key;
+    - one real test call;
+    - the current month on the debt call;
+    - the card on the new account;
+    - the 10 tenants left unanswered in the outage.
+- **Left out:** the update for Yariv (drafted, not sent by us), and the read-only live check (no change).
+
 ### LIVE: the phone line records a request, not the tenant (10:28:54 UTC), and one fault opened twice at once makes one ticket (PR #49, 10:36 UTC) (the owner: "go ahead and fix 2 and 3"), 10:20-10:45 UTC
 - **2. The incoming phone agent's twin of 6b** (`10ae859a`, Yariv's account):
   - The sentence that sends a matter only a person can finish to notify_team (a document, moving in or out, a contract, a quote, the house committee) said "אתה רושם במערכת", the words WhatsApp changed on 3 Dec (#140). Now "אתה רושם כבקשה", as there.
