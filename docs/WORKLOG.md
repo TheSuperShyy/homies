@@ -11,7 +11,35 @@ conversation that produced it.
 
 ## 2026-12-04
 
-### Homies' two latest test debt calls replayed on the live debt agent and voiced with Cartesia (the owner: "hey have you test the voice agent using cartesia?", then "go run it using cartesia following the same script as the recent calls they have done"), 07:35-08:15 UTC
+### Phone tickets reach OXS, proven with one test ticket; a WhatsApp fault went into OXS twice (the owner: "make sure the tickets are going in the oxs"), 08:20-08:50 UTC
+- **The gate:** `oxs_mirror_list.py --every-tenant` (dry run) reads "ON for every type; the mirror's key is present". The live `OXS_MIRROR_TYPES` digest is `.env`'s list, `payment` included, for every channel.
+- **The code:** every ticket path passes its type and channel to `oxsMirror`.
+  - open_request does this on both channels.
+  - The debt call's open payment ticket does it since 3 Dec (PR #46).
+  - Two kinds of ticket stay out of OXS by design:
+    - A payment ticket whose link went out is filed resolved (27 Sep: a finished job in OXS's queue is noise, and OXS takes no status on create).
+    - Standing orders (`oxs_ref = 'standing_order'`) go to collections by email.
+- **Real tickets since 24 Nov** (read only):
+  - Every WhatsApp ticket is in OXS, except the 2 standing orders. The latest are today's, 08:31 UTC.
+  - Phone: 4 payment tickets, none in OXS.
+    - 3 are link-sent ones, resolved by design.
+    - The 4th is #142's open ticket (255-1467-26), the 3 Dec bug.
+  - No phone ticket has been opened since the fix.
+- **Proven live, 08:45:46 UTC:** one `open_request` through the live function, shaped as Vapi sends it (an incoming call to the incoming agent).
+  - **The caller:** no number, the way a withheld or internal number reaches us, so the ticket had to pass the every-tenant type gate and not the phone list. The 3 Dec payment fix relies on the same gate.
+  - **The ticket:** בר כוכבא 23 flat 2, the tester's name, labelled "בדיקת מערכת ... אין צורך בטיפול".
+  - **The result:** our ticket 255-1471-26 (voice, open) got `oxs_ref` 6b127dbc….
+  - **Read back** from OXS (`GET /service-calls?buildingId=`): call 255-31112-26, open, with our reference and "[דיווח: ...]". The reporter is the company, because a caller with no number has no flat of their own on file.
+  - Per the test rule, the ticket stays. A `GET /service-calls/:id` answers 403 to our requests key, so read back by building.
+- **Found: one fault filed twice (255-1469-26 and 255-1470-26, אנה פרנק 25, 08:31:14 UTC, 32 ms apart), both in OXS.** The tenant (conversation 145) had said "כן" to "shall I open it?" and then, 11 s later, "תודה 🙏".
+  - Run 232054 (her "כן") passed "Anything newer?" before the thanks arrived.
+  - Run 232057 (the thanks) merged both into "כן\nתודה 🙏" as the last word, since nothing had been answered yet.
+  - Both runs went to the model at once, and each called open_request (08:31:07 and 08:31:11). The function's 30-minute duplicate check reads before it writes, and both inserts landed at 08:31:14. She got two replies with two numbers.
+  - The only pair like it since September (same number, building and type within 2 minutes).
+- **Not touched:**
+  - The second OXS call (6b127a53fe50…, for 255-1470-26). Removing or closing it is a write in OXS and waits on the owner's word.
+  - The race itself. The fix is a lock around the check and the write in the function (one ticket per tenant, building and type at a time); the bot's own double run is the second half.
+ on the live debt agent and voiced with Cartesia (the owner: "hey have you test the voice agent using cartesia?", then "go run it using cartesia following the same script as the recent calls they have done"), 07:35-08:15 UTC
 - **Asked first:** no Cartesia test had been run on the 3 Dec debt-call fixes. Only "גבייה" had been ear-tested. Price given: about 2,500 characters on Homies' Cartesia account. The owner said go.
 - **The calls replayed:** the two latest Dialer test calls with a conversation.
   - **3 Dec 14:11 UTC (#142):** the card link, then a bank transfer, cut off on the goodbye.

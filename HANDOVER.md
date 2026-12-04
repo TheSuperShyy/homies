@@ -8,6 +8,20 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **4 Dec, 08:20-08:50 UTC: PHONE TICKETS REACH OXS, PROVEN LIVE; ONE WHATSAPP FAULT WENT INTO OXS TWICE** (the owner: "make sure the tickets are going in the oxs"; WORKLOG 4 Dec).
+> - **Proven:**
+>   - The live every-tenant gate admits every type, `payment` included, on every channel (`oxs_mirror_list.py --every-tenant`: "ON for every type").
+>   - One phone ticket through the live function, from a caller with no number, so it went in by type and not by the phone list: 255-1471-26, OXS call 255-31112-26, read back from OXS. It is labelled as a system check (בר כוכבא 23 flat 2) and stays, per the test rule.
+>   - The 3 Dec payment fix uses the same gate. Its own path runs only when a link fails, which has not happened since.
+> - **By design, not in OXS:**
+>   - payment tickets whose link went out (filed resolved);
+>   - standing orders (emailed to collections).
+>   - Every WhatsApp ticket since 24 Nov is in OXS.
+> - **Open: one fault filed twice** (255-1469-26 / 255-1470-26, אנה פרנק 25, 08:31:14 UTC). The tenant's "כן" and her "תודה 🙏" 11 s later each started a full run of the bot. Both ran open_request, and the function's 30-minute duplicate check (read, then write) let both in. She got two numbers, and OXS has two calls.
+>   - The second OXS call (for 255-1470-26) waits on the owner's word: removing or closing it is a write in OXS.
+>   - The fix is not built: a lock around open_request's check and insert, per tenant, building and type. The bot's double run is the other half (sandbox first).
+>   - It is the only pair since September.
+>
 > **4 Dec, 07:35-08:15 UTC: HOMIES' TWO LATEST TEST DEBT CALLS REPLAYED ON THE LIVE DEBT AGENT AND VOICED WITH CARTESIA. NOTHING WAS CHANGED.** (The owner: "go run it using cartesia following the same script as the recent calls they have done"; WORKLOG 4 Dec.)
 > - **Replayed:** the 3 Dec call (#142: card link, then bank transfer) and the 2 Dec 13:01 UTC call (card link, then the office email). The caller says the real call's lines in order (`scripts/voice_qa_debt_replay.json`, with a `script` on each card). Claude played the model from the live agent (updated 3 Dec 15:55:23 UTC).
 > - **Heard:**
@@ -54,7 +68,7 @@ appended to.
 >   1. **The debt agent says goodbye only once the tenant has nothing more:** `transfer_to_human`'s text and the debt prompt (15:55 UTC, `vapi_sync.py debt --keep-voice --apply`, drift 0 after).
 >   2. **"גבייה" is pointed in the voice replacements of both phone agents** (33 replacements; 15:55:23 and 15:55:43 UTC). The ear test gave 3 of 4 right and 1 close, against 0 of 4 for the bare word.
 >   3. **A phone call's hand-over opens in the caller's WhatsApp chat** (debt-tools v182, PR #47, deployed 15:47:35 UTC; "Voice team note" `pduAdXjX1EU7cA6E` 15:43:35 UTC; "Hand to a person" `oB66atFlWwtkSGgN` 15:41:48 UTC). The note says to answer there, with the template `homies_message_he` first outside 24 hours. With no WhatsApp chat to be had (a test prefix, a bad number, Chatwoot failing), the Voice inbox path runs as before. **Not yet seen on a real call: check the first one** (Chatwoot's create path for a number with no chat is unproven in production).
->   4. **The debt call's payment ticket reaches OXS:** the mirror passes `payment` and `voice` (debt-tools v181, PR #46, merged 15:31 UTC).
+>   4. **The debt call's payment ticket reaches OXS:** the mirror passes `payment` and `voice` (debt-tools v181, PR #46, merged 15:31 UTC). The gate it relies on was proven live for phone tickets on 4 Dec (the top block).
 >   5. **A flat missing from our copy is found by the call's own charges** (`charges.apartment_ref`, all agreeing on one, the building still checked; same PR).
 >   6. **(a) A same-reason note with new words within 24 hours is added to the open hand-over**, not dropped: same department and priority, no new labels, no quote email. Repeated words and hand-overs from before the change still skip (fingerprints in `handover_notes`).
 > - **Waiting:**

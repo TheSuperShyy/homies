@@ -136,6 +136,12 @@ The user is the builder. The client is Homies.
   - The every-reporter switch (`OXS_MIRROR_TYPES`) holds all 13 types `open_request` takes, so any reporter's ticket goes in, as the listed numbers' always did. Set by `oxs_mirror_list.py --every-tenant --apply`: one secret, no deploy, read back by digest.
   - Test prefixes (+972599, +9725000000) still never qualify. **Any other test ticket now goes into OXS too**, in the test building or wherever it is filed, so a test that must stay out of OXS uses a test-prefix number.
   - `--every-tenant-off --apply` takes it back to the list alone. (11 Nov had it off: *"ok keep it off for now only the 4 can open a ticket rn"*.)
+  - **To prove the every-tenant gate on the phone (4 Dec):**
+    - Send one `open_request` tool call to the live function with `customer: {}`, `phone_declined: true` and a call id that is neither `probe-` nor `wa:`. With no number it cannot pass the phone list, and no stranger's number gets a notice.
+    - The owner's +63 is on the list, so a test from it proves nothing about the gate.
+    - Label the ticket as a system check, in the test building.
+    - Read it back with `GET /service-calls?buildingId=`: our requests key gets 403 on `GET /service-calls/:id`.
+  - **One fault can reach OXS twice (4 Dec, 255-1469/1470-26).** Two quick messages each start a full run, and open_request's duplicate check reads before it writes. Until a lock is built, check for a same-second pair before assuming a double in OXS is staff's.
 
 **A department's mention must reach a person (11 Nov; the owner: *"make sure when a manager is requested ... it should mention the people on the right department. but the bot is still the same just the chatwoot side changes"*).**
 - **What a manager request does in Chatwoot.** A private note that @mentions a department's team, and another for the matter once the tenant names it. In real runs the model sends the request itself to Management and the matter by its reason (a charge to Collections, a fault to Operations).
