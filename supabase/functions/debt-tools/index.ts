@@ -4245,6 +4245,37 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     // back a reference to somebody else's complaint, with their own never
     // written down. There is no cost on the other side to weigh against that
     // — nobody is dispatched twice for a complaint.
+    //
+    // What a run gets when its ticket already exists: from the guard just
+    // below, or, when two runs pass the guard together, from the lock at the
+    // insert (4 Dec, further down). One answer either way.
+    const foldInto = async (dupeRow: { id: string; reference: string; description: string | null }) => {
+      // A second report of one fault inside the window often carries NEW
+      // FACTS. 27 Aug, live: "תקלה במעלית" came back twenty minutes later as
+      // "נתקעת בין קומות, כבר חודשיים, ביקשתי כמה פעמים" — and the guard
+      // handed back the old reference and dropped all of it, leaving the
+      // ticket as thin as its first phrasing. Same convention as
+      // add_request_detail: append with " | ", never replace, and skip when
+      // the second report carries the same words (a retried webhook does).
+      const fresh = String(args.description).trim();
+      const held = String(dupeRow.description ?? "");
+      if (fresh && !held.includes(fresh)) {
+        await db.from("requests")
+          .update({ description: held ? held + " | " + fresh : fresh })
+          .eq("id", dupeRow.id);
+        // The new facts reach its OXS call too, when it has one (28 Nov).
+        oxsNotesLater(dupeRow.id, ctx);
+      }
+      // 5 Nov, live (execution 155838): with a fresh memory, the bot got
+      // `duplicate: true` back and still wrote "פתחתי קריאה … 255-1391-26",
+      // the 10:39 ticket. Nothing it reads says what `duplicate` means. On
+      // WhatsApp the answer now says it in fields that cannot read as an
+      // opening; the phone agent is untouched (chatbot first, the owner).
+      return withSpoken({
+        ok: true, reference: dupeRow.reference, duplicate: true,
+        ...(channel(ctx) === "whatsapp" ? { already_open: true, opened_now: false } : {}),
+      });
+    };
     if (type !== "complaint") {
     const since = new Date(Date.now() - 30 * 60 * 1000).toISOString();
     let dupeQuery = db
@@ -4271,34 +4302,7 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     // so it gets its own row and its own urgency. Two reports of one emergency
     // still fold together.
     const folds = !(urgency(args?.urgency) === "emergency" && existing?.[0]?.urgency !== "emergency");
-    if (existing && existing.length && folds) {
-      // A second report of one fault inside the window often carries NEW
-      // FACTS. 27 Aug, live: "תקלה במעלית" came back twenty minutes later as
-      // "נתקעת בין קומות, כבר חודשיים, ביקשתי כמה פעמים" — and the guard
-      // handed back the old reference and dropped all of it, leaving the
-      // ticket as thin as its first phrasing. Same convention as
-      // add_request_detail: append with " | ", never replace, and skip when
-      // the second report carries the same words (a retried webhook does).
-      const dupeRow = existing[0];
-      const fresh = String(args.description).trim();
-      const held = String(dupeRow.description ?? "");
-      if (fresh && !held.includes(fresh)) {
-        await db.from("requests")
-          .update({ description: held ? held + " | " + fresh : fresh })
-          .eq("id", dupeRow.id);
-        // The new facts reach its OXS call too, when it has one (28 Nov).
-        oxsNotesLater(dupeRow.id, ctx);
-      }
-      // 5 Nov, live (execution 155838): with a fresh memory, the bot got
-      // `duplicate: true` back and still wrote "פתחתי קריאה … 255-1391-26",
-      // the 10:39 ticket. Nothing it reads says what `duplicate` means. On
-      // WhatsApp the answer now says it in fields that cannot read as an
-      // opening; the phone agent is untouched (chatbot first, the owner).
-      return withSpoken({
-        ok: true, reference: dupeRow.reference, duplicate: true,
-        ...(channel(ctx) === "whatsapp" ? { already_open: true, opened_now: false } : {}),
-      });
-    }
+    if (existing && existing.length && folds) return await foldInto(existing[0]);
     }
 
     // Who this is, when the call did not already say. Outbound we dialled them
@@ -4384,25 +4388,32 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
       return withSpoken({ ok: true, reference: stub.reference, completed_emergency: true });
     }
 
-    const { data, error } = await db
-      .from("requests")
-      .insert({
-        resident_id: residentId,
-        interaction_id: iid,
-        type,
-        description: String(args.description),
-        building,
-        unit,
-        reported_unit: reporterFlat,
-        reported_by_phone: reporterPhone(ctx) ?? givenPhone,
-        reported_by_name: reporterName,
-        urgency: urgency(args?.urgency),
-        opened_via: channel(ctx),
-      })
-      .select("id,reference")
-      .single();
+    // --- The insert, under a lock (4 Dec) -------------------------------------
+    //
+    // The guard above reads; the write comes three lookups later. 4 Dec, live:
+    // "כן" and then "תודה" eleven seconds apart ran the WhatsApp bot twice, the
+    // two runs called this 32 ms apart, both passed the guard, and one lighting
+    // fault became 255-1469-26 and 255-1470-26, two calls in OXS.
+    // open_request_insert (migration 045) takes a lock on the place and kind,
+    // repeats the guard's check and only then writes, so the second run gets
+    // the first run's ticket back, the same answer the guard gives. Nothing
+    // reaches OXS until a row is really new.
+    const { data, error } = await db.rpc("open_request_insert", {
+      p_resident_id: residentId ?? null,
+      p_interaction_id: iid ?? null,
+      p_type: type,
+      p_description: String(args.description),
+      p_building: building,
+      p_unit: unit ?? null,
+      p_reported_unit: reporterFlat ?? null,
+      p_reported_by_phone: reporterPhone(ctx) ?? givenPhone ?? null,
+      p_reported_by_name: reporterName ?? null,
+      p_urgency: urgency(args?.urgency),
+      p_opened_via: channel(ctx),
+    }).single();
 
     if (error) return { ok: false, error: error.message };
+    if (data.duplicate) return await foldInto(data);
 
     // Into OXS as well, when the building resolved — an unresolved voice
     // building has no OXS id to file against and stays ours-only, for a

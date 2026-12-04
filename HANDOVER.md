@@ -8,10 +8,18 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
-> **4 Dec, 09:04 UTC: THE HOURLY OXS SYNC HAS NEVER STARTED ON ITS OWN; RUN BY HAND, GREEN** (WORKLOG 4 Dec).
-> - GitHub started none of the 15 hourly runs due since the 3 Dec merge (18:17 UTC 3 Dec to 08:17 UTC 4 Dec), with a valid cron and an active workflow. `oxs-requests.yml`'s */15 last ran on schedule at 19:04 UTC 3 Dec.
+> **4 Dec, LIVE 10:28-10:36 UTC: THE PHONE LINE RECORDS A REQUEST, NOT THE TENANT; ONE FAULT OPENED TWICE AT ONCE MAKES ONE TICKET** (the owner: "go ahead and fix 2 and 3"; WORKLOG 4 Dec).
+> - **The incoming phone agent's twin of 6b, live 10:28:54 UTC** (`10ae859a`): the matter only a person can finish is "אתה רושם כבקשה", no longer "במערכת", as on WhatsApp since 3 Dec. One word; live equalled the repo field by field before it and equals it after (`docs/assistant/demo-inbound.md`, "4 Dec"; snapshot `local/vapi-inbound-live-4dec-before-recorded.json`). No test call. WhatsApp also needed Send's code cut for Gemini, so watch the first real call that records a move.
+> - **The lock, PR #49 (main 0ee9734, deployed 10:36:02 UTC):**
+>   - `open_request` inserts through `open_request_insert` (migration 045, applied 10:33 UTC). The function locks building, type and unit, repeats the duplicate guard's check and only then writes. A run that finds the ticket there gets the guard's own answer (`foldInto`).
+>   - Proven live: three identical calls released within 1 ms made one ticket, 255-1476-26 (test building flat 2, a test number, not in OXS; it stays), and two duplicates of it.
+>   - **The migration ledger stops at 038:** 039 and 041-045 were applied by hand. Don't run `supabase_migrate.py --apply` until `schema_migrations` is caught up, or it re-runs all six.
+>   - Not changed: the bot's double run (n8n, sandbox first), so a tenant can still get a second reply saying the ticket is already open, with the same number.
+>
+> **4 Dec, 09:04 UTC: THE HOURLY OXS SYNC MISSED ITS FIRST 15 RUNS, THEN RAN 21 MINUTES LATE** (WORKLOG 4 Dec).
+> - GitHub started none of the 15 hourly runs due since the 3 Dec merge (18:17 UTC 3 Dec to 08:17 UTC 4 Dec), with a valid cron and an active workflow. The 16th, the 09:17 slot, started at 09:38:39 UTC and went green. `oxs-requests.yml`'s */15 ran on schedule at 19:04 UTC 3 Dec and next at 09:55:57 UTC 4 Dec.
 > - Run 47301394199, started by hand at 08:52:50 UTC, went green at 09:04:13 UTC with all three steps and the landing check.
-> - **Until the pg_cron dispatch exists (the 3 Dec PR #48 block, waiting on the owner's `GITHUB_DISPATCH_TOKEN`), the sync runs only when started:** `gh workflow run oxs-sync.yml --repo TheSuperShyy/homies --ref main`.
+> - **Until the pg_cron dispatch exists (the 3 Dec PR #48 block, waiting on the owner's `GITHUB_DISPATCH_TOKEN`), the sync runs when GitHub gets to it, or when started:** `gh workflow run oxs-sync.yml --repo TheSuperShyy/homies --ref main`.
 >
 > **4 Dec, 08:20-08:50 UTC: PHONE TICKETS REACH OXS, PROVEN LIVE; ONE WHATSAPP FAULT WENT INTO OXS TWICE** (the owner: "make sure the tickets are going in the oxs"; WORKLOG 4 Dec).
 > - **Proven:**
@@ -22,9 +30,9 @@ appended to.
 >   - payment tickets whose link went out (filed resolved);
 >   - standing orders (emailed to collections).
 >   - Every WhatsApp ticket since 24 Nov is in OXS.
-> - **Open: one fault filed twice** (255-1469-26 / 255-1470-26, אנה פרנק 25, 08:31:14 UTC). The tenant's "כן" and her "תודה 🙏" 11 s later each started a full run of the bot. Both ran open_request, and the function's 30-minute duplicate check (read, then write) let both in. She got two numbers, and OXS has two calls.
->   - The second OXS call (for 255-1470-26) waits on the owner's word: removing or closing it is a write in OXS.
->   - The fix is not built: a lock around open_request's check and insert, per tenant, building and type. The bot's double run is the other half (sandbox first).
+> - **One fault filed twice, fixed by the lock (the top block)** (255-1469-26 / 255-1470-26, אנה פרנק 25, 08:31:14 UTC). The tenant's "כן" and her "תודה 🙏" 11 s later each started a full run of the bot. Both ran open_request 32 ms apart, and the function's 30-minute duplicate check (read, then write) let both in. She got two numbers, and OXS got two calls.
+>   - Both calls are closed in OXS: our two rows turned `resolved` at 09:56:39 UTC from the OXS requests sync. Nothing is left to remove.
+>   - The bot's double run is the other half, not built (sandbox first).
 >   - It is the only pair since September.
 >
 > **4 Dec, 07:35-08:15 UTC: HOMIES' TWO LATEST TEST DEBT CALLS REPLAYED ON THE LIVE DEBT AGENT AND VOICED WITH CARTESIA. NOTHING WAS CHANGED.** (The owner: "go run it using cartesia following the same script as the recent calls they have done"; WORKLOG 4 Dec.)
@@ -51,13 +59,13 @@ appended to.
 > - **Repo:** `prompt.md` is live's prompt, `MEMORY_EPOCH` is 121 (prompt 6daf6df4850c, tools 09a99c6d4bb6), and the prompt pin is re-recorded. The last 8-try sandbox run was skipped: the owner went straight to live.
 > - **Owed:**
 >   - `--watch` once residents write, and the next morning.
->   - The incoming phone agent's twin of 6b (the chatbot-first rule). The new buildings' twin only on the owner's word.
+>   - ~~The incoming phone agent's twin of 6b.~~ **Done 4 Dec, 10:28:54 UTC** (the top block). The new buildings' twin only on the owner's word.
 > - **The sandbox** (rebuilt 16:59:28 UTC, memory round 67) carries exactly what is now live, so nothing is waiting in it.
 >
 > **3 Dec, LIVE 17:37 UTC (PR #48, main 33252bb): THE OXS SYNC RUNS EVERY HOUR, AND THE TENANT IMPORT WORKS AGAIN** (the owner: "ok lets do every hour so the bot is up to date"; WORKLOG 3 Dec).
 > - **The tenant import had failed since 2 Dec.** The Residents step failed in each of the last three real runs (2 Dec 11:32 and 17:16 UTC, 3 Dec 15:34 UTC). One building's `number` now comes from OXS as a number, and `.strip()` raised at building ~181 of 188. Nothing is written until the walk ends, so `residents` held 1 Dec's tenants. `oxs_api_import.py` now calls `str()` first, for street, number and city.
 > - **The schedule:** `oxs-sync.yml` has one cron, `17 * * * *`. The daylight-saving twins and the `decide` job are gone. The run started by hand on main, 47164585306, went green at 17:48:01 UTC with all three steps. It added 71 tenants missing since 1 Dec, for 8,318 from OXS in all.
-> - **GitHub's cron here is best-effort**, so "hourly" is asked for, not promised. On 2-3 Dec runs started 2.5 to 13.5 hours late, and `oxs-requests.yml`'s */15 gets 1 to 4 runs a day. Since this merge it has started none of the hourly runs (the 4 Dec 09:04 block).
+> - **GitHub's cron here is best-effort**, so "hourly" is asked for, not promised. On 2-3 Dec runs started 2.5 to 13.5 hours late, and `oxs-requests.yml`'s */15 gets 1 to 4 runs a day. Since this merge it missed the first 15 hourly runs and started the 16th 21 minutes late (the 4 Dec 09:04 block).
 > - **A true hourly run is waiting on the owner's token:**
 >   - Supabase's pg_cron is reliable: `oxs-debts-sync` (*/10) ran 144 of 144 times in 24 hours. A pg_cron job at :17 that calls `POST /repos/TheSuperShyy/homies/actions/workflows/oxs-sync.yml/dispatches` through `net.http_post`, with the token in Vault, starts the run on time.
 >   - **No token exists.** `GITHUB_DISPATCH_TOKEN` was never set in Vercel or `.env`. It has to be a fine-grained token made on TheSuperShyy, the repo's owner: ClixTeam579 is a collaborator, and a fine-grained token can't reach a repo its account doesn't own. It needs Actions read and write on homies only.
@@ -83,7 +91,7 @@ appended to.
 >   - `n8n_handover_phone.py` patches live "Hand to a person" (4 nodes; it refuses unless the decision code matches base `4743fb238faf6bdb`; `--restore` puts `local/n8n-handover-live-03dec-before-phone.json` back). **Never run `n8n_handover.py --apply` plain:** live also carries the quote nodes from `n8n_handover_quote.py`.
 >   - `n8n_voice_note.py --apply` refuses unless live "Hand to a person" knows `phone`. Its snapshot from before is `local/n8n-voicenote-live-03dec-before-phone.json` (no `--restore`; put it back by hand).
 > - **Rollback:** reverting PR #47 alone sends every call back to the Voice inbox, whatever n8n holds; then the two n8n snapshots, the voice note first. Revert PR #46 for 4-5, and `vapi_sync.py debt` / `vapi_set_voice.py` from the previous commit for 1-2.
-> - **The realtime sync (answered in chat):** OXS has no webhooks. Our copy is set to refresh every hour since 17:37 UTC (PR #48, the block above), but GitHub has started none of those runs, so for now it refreshes only when started by hand (the 4 Dec 09:04 block). Still open: looking up on the spot whatever is missing (done for a debt call's flat), and asking OXS for webhooks. Writing a new tenant into OXS needs a tenants key with full access and Yariv's go.
+> - **The realtime sync (answered in chat):** OXS has no webhooks. Our copy is set to refresh every hour since 17:37 UTC (PR #48, the block above), but GitHub missed the first 15 of those runs and started the 16th 21 minutes late, so it refreshes when GitHub gets to it (the 4 Dec 09:04 block). Still open: looking up on the spot whatever is missing (done for a debt call's flat), and asking OXS for webhooks. Writing a new tenant into OXS needs a tenants key with full access and Yariv's go.
 > - **Still not proven from the call:** the choppy start (model 0.7 s and voice 0.6 s a turn; four stalls of about 0.15 s, none where she lost the sentence).
 > - **Not fixed, waiting on the owner's word (3 Dec, evening): the call said October and November, and OXS shows October to December open.** This is by design since 25 Nov: the Dialer, the Call button and the debt agent's `{{months_phrase}}` / `{{amount}}` carry OXS's `totalDebt`, which is the late months without this one (migration 044). `get_balance` adds this month everywhere except on a call we placed (`dialled(ctx)`, debt-tools `index.ts` ~3847). Adding December means the call asks for a payment that isn't late yet. It touches the queue view (months, amount, breakdown, charges), that guard and the tests, about 1-2 hours. The choice: the months and amount as OXS's payments screen shows them, or the late months plus one sentence that this month is open too.
 >
@@ -160,7 +168,7 @@ appended to.
 > - **The cause it does not fix: SYNCED, LIVE 1 Dec 10:51:44 UTC on the owner's go.** `buildings` is refreshed only by `python scripts/oxs_buildings_sync.py --apply`, by hand (CONTEXT, 1 Dec).
 >   - The run added the 10 missing buildings and reactivated חרוזים 2; nothing was removed. Ours now match OXS: 188 active, 209 in all, 4,510 apartments.
 >   - `verify_address` finds האלוף נחמיה תמרי 4 flat 8 (10:52 UTC). Live tools have it from about 10:57 UTC (5-minute cache).
->   - **Automatic since PR #39 (LIVE 1 Dec 11:04 UTC, main 8b4e64f; the owner: "make the sync run automatically twice a day"):** `oxs-sync.yml` runs `oxs_buildings_sync.py --quiet --apply` first, set to every hour since 3 Dec (PR #48, though GitHub has started none of those runs; at 00:00 and 15:00 Israel before), before the residents and the requests. It has its own timeout, the other two run whatever it does, and the gate names all three. `--quiet` keeps addresses out of the public Actions log. The first scheduled run with it is 1 Dec's 15:00 Israel cron (13:00 UTC), which GitHub had not started by 15:55 UTC: this workflow's scheduled runs started 5-9 hours late on 27-29 Nov and 12-14 hours late on 30 Nov-1 Dec, so expect it overnight. Until then the list is as of the manual sync; read again at 15:50 UTC, both נחמיה תמרי buildings are active with 23 flats each, 188 active in all. A dry run by hand on main (run 46632861666) went green end to end in CI (Buildings 11:04:35-11:09:07 UTC, then Residents, Maintenance requests and the gate).
+>   - **Automatic since PR #39 (LIVE 1 Dec 11:04 UTC, main 8b4e64f; the owner: "make the sync run automatically twice a day"):** `oxs-sync.yml` runs `oxs_buildings_sync.py --quiet --apply` first, set to every hour since 3 Dec (PR #48, though GitHub missed the first 15 and ran the 16th late; at 00:00 and 15:00 Israel before), before the residents and the requests. It has its own timeout, the other two run whatever it does, and the gate names all three. `--quiet` keeps addresses out of the public Actions log. The first scheduled run with it is 1 Dec's 15:00 Israel cron (13:00 UTC), which GitHub had not started by 15:55 UTC: this workflow's scheduled runs started 5-9 hours late on 27-29 Nov and 12-14 hours late on 30 Nov-1 Dec, so expect it overnight. Until then the list is as of the manual sync; read again at 15:50 UTC, both נחמיה תמרי buildings are active with 23 flats each, 188 active in all. A dry run by hand on main (run 46632861666) went green end to end in CI (Buildings 11:04:35-11:09:07 UTC, then Residents, Maintenance requests and the gate).
 > - **The live step, after approval:**
 >   1. `n8n_whatsapp_newbuildings.py --doc`.
 >   2. `MEMORY_EPOCH` up one, with the new fingerprints, in `n8n_whatsapp.py`.

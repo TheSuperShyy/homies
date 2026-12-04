@@ -11,6 +11,24 @@ conversation that produced it.
 
 ## 2026-12-04
 
+### LIVE: the phone line records a request, not the tenant (10:28:54 UTC), and one fault opened twice at once makes one ticket (PR #49, 10:36 UTC) (the owner: "go ahead and fix 2 and 3"), 10:20-10:45 UTC
+- **2. The incoming phone agent's twin of 6b** (`10ae859a`, Yariv's account):
+  - The sentence that sends a matter only a person can finish to notify_team (a document, moving in or out, a contract, a quote, the house committee) said "אתה רושם במערכת", the words WhatsApp changed on 3 Dec (#140). Now "אתה רושם כבקשה", as there.
+  - The other eight "במערכת" stay: a balance, what is on file, or a note. There is no "passed to management" quote exception in this prompt, and the tools are unchanged. Fence 15,727 → 15,726 characters.
+  - Before the change, live equalled the repo field by field (snapshot `local/vapi-inbound-live-4dec-before-recorded.json`; the compare builds `vapi_sync.py`'s payload and walks every field). Pushed with `vapi_sync.py inbound --keep-voice --apply` from Git Bash at 10:28:54 UTC. Read back: only that word changed. The voice, first message, transcriber, timing, end-call phrases, tools and model settings equal the snapshot, and the debt agent is untouched.
+  - No test call: one word. WhatsApp also needed Send's code cut, because Gemini kept adding such clauses; the phone has no such step, so a real call is the proof.
+- **3. The double ticket: `open_request` writes under a lock** (PR #49, squash 0ee9734, CI green, deployed 10:36:02 UTC):
+  - The 4 Dec pair was written 32 ms apart (08:31:14.023 and .055 UTC). The guard reads, then three lookups later (the resident, the interaction, the emergency stub) writes.
+  - Migration 045, `open_request_insert`: a transaction advisory lock on building, type and unit (the guard's own key), then the guard's check on its own rules, then the insert. index.ts inserts through it; a run that finds the ticket there gets `foldInto`, the guard's answer (now shared by both). The guard stays as the fast path. Only `service_role` may execute it.
+  - **Applied on its own at 10:33 UTC**, before the merge. The `schema_migrations` ledger stops at 038 (039 and 041-044 were applied by hand), so `supabase_migrate.py --apply` would re-run 039 and 041-045; its dry run lists all six as PENDING. Don't use it until the ledger is caught up.
+  - **Checked in rolled-back transactions on live:** a repeat returns the first row; an emergency is not folded into a normal ticket; a caller waits while the lock is held (cancelled at 2.6 s, nothing written); another flat goes straight through. Two emergencies in one transaction share one `now()`, so that fold can't be shown there; it is the guard's one-line rule. Those inserts used 255-1472-26 to 255-1475-26, which will never exist.
+  - **Live after the deploy:** three identical `open_request` calls released within 1 ms (`scratchpad/lock_e2e.py`: test building flat 2, a test number, labelled a system check) gave one ticket, 255-1476-26, and two `duplicate: true` with its number. One row in ours, none in OXS. The ticket stays, as test tickets do.
+  - Locally, `check_function_syntax.mjs` passes, and `node --test scripts/*.test.ts` gives 157 of 160 with and without the change (the 3 compare dashboard texts and fail on this checkout's CRLF). feature/chatbot takes main's `index.ts` and 045 unchanged.
+  - Not changed: the bot's double run (n8n, sandbox first). The tenant can still get two replies, the second saying the ticket is already open with the same number.
+- **Two corrections to this morning's notes:**
+  - GitHub did start the hourly OXS sync on its own: 09:38:39 UTC, the 09:17 slot, 21 minutes late, green. So it missed the first 15 and ran the 16th late; "only by hand" was wrong.
+  - Both of this morning's double tickets turned `resolved` at 09:56:39 UTC, 42 s after the OXS requests sync's 09:55:57 run (its first scheduled run since 19:04 UTC 3 Dec). The status comes from OXS, so staff closed both there, and nothing is left to remove.
+
 ### Is everything live? Checked read only and answered in chat (the owner: "so is everything live?"), 09:12-09:20 UTC
 - **Live and unchanged since 3 Dec:**
   - n8n "WhatsApp bot" updated 17:55:09 UTC (epoch 121's wording), "Hand to a person" 15:41:48 and "Voice team note" 15:43:35, all active.
