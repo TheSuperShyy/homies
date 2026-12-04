@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-04
 
+### The hourly OXS sync never started on its own; one run started by hand, green (checked before "every hour" went into the Yariv message), 08:50-09:10 UTC
+- **GitHub started none of the 15 hourly runs due since the 3 Dec merge** (18:17 UTC 3 Dec to 08:17 UTC 4 Dec). The cron on main is valid (`17 * * * *`) and the workflow is active. The only OXS sync runs since are the two started by hand: 47164585306 (17:37 UTC 3 Dec) and today's.
+- **The other schedule too:** `oxs-requests.yml` (`*/15 * * * *`) last ran on schedule at 19:04 UTC 3 Dec, and before that about once a day (17:43 UTC 2 Dec; 22:20 and 03:52 UTC 1 Dec). So GitHub's timer barely fires for this repo; it isn't our YAML.
+- **Run by hand:** `gh workflow run oxs-sync.yml --repo TheSuperShyy/homies --ref main`, run 47301394199, 08:52:50-09:04:13 UTC: buildings, residents, maintenance requests and "Did all three land?" all green.
+- **What stands:** our copy of OXS refreshes only when someone starts it, until the pg_cron job that dispatches it on the hour exists. That still waits on `GITHUB_DISPATCH_TOKEN` (3 Dec entry; made on TheSuperShyy, put in `.env` by the owner). The owner was told in chat.
+
 ### An update for Yariv, drafted in chat (the owner: "ok draft a message to yariv that everything has been fixed"), 08:55-09:10 UTC
 - Hebrew with the English under it: `local/yariv/2026-12-04-update.txt`. Nothing sent.
 - What it says, all live since 3 Dec: the debt call's link goes out for a flat just added in OXS (found by the call's own charges), and a ticket opens in OXS when it doesn't; "גבייה" said right; no hang-up mid-call; a bank-transfer ask reaches the team in the tenant's WhatsApp chat; the WhatsApp bot says it recorded the request, never that it updates a tenant's details.

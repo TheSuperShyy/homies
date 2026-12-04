@@ -1484,11 +1484,13 @@ confidence floor, unmatched beats guessed, because a ticket on a confidently
 wrong building reads correct and sends a van to the wrong street. Added
 13 Aug.
 
-**That mirror runs every hour since 3 Dec (the owner: "lets do every hour so
+**That mirror is set to run every hour since 3 Dec (the owner: "lets do every hour so
 the bot is up to date"; PR #48, main 33252bb), after twice a day from 1 Dec (PR
 #39).** `oxs-sync.yml` runs `oxs_buildings_sync.py --quiet --apply` first, at
 minute 17 of every hour, then the residents and the requests. GitHub's cron only
-asks for that hour (runs started 2.5 to 13.5 hours late on 2-3 Dec). The run
+asks for that hour (runs started 2.5 to 13.5 hours late on 2-3 Dec), and it
+started none of the first 15 hourly runs (3-4 Dec), so until the fix the sync
+runs only when started by hand (`gh workflow run oxs-sync.yml`). The run
 that lands on the hour is a pg_cron job calling workflow_dispatch, which waits
 on a dispatch token (HANDOVER).
 - **OXS fields are not always strings.** From 2 Dec one building's `number`
