@@ -11,6 +11,23 @@ conversation that produced it.
 
 ## 2026-12-06
 
+### The chat shortcut's link endpoint and the hourly panel step go live (PR #51, main `1c78b22`), 15:40-15:50 UTC
+- **The PR came from `main` and carried only what goes live.**
+  - `doclink.ts` and its route in `index.ts`, plus `supabase_functions.py` and `check_function_syntax.mjs` (each differed from `main` only by this change).
+  - `chat-shortcut/`, the two tests, `chatwoot_contact_details.py` and the `oxs-sync.yml` step.
+  - It was built in a separate worktree, so the shared checkout was not touched.
+- **CI:** 175 tests, all passing on Linux.
+  - On this Windows copy, 3 route checks fail on plain `main` too (`dashboard/lib/call.ts`, a file the PR doesn't touch). The cause is line endings, and `main`'s own CI passes them.
+  - The function deployed itself from `main`.
+- **`/doc-link` checked live:**
+  - no token: 401; a wrong token: 401; a non-PDF with a real token: 415;
+  - the sample PDF: 200 with a link valid until 13 Dec, and fetching it gave 200, `application/pdf` and the same bytes;
+  - the tool path without the secret: still 401.
+- **The office package:** `local/homies-chat-shortcut.zip`, built from `main`, with `התקנה.html`, the install and setup steps in Hebrew.
+  - The steps use the extension's own labels.
+  - If the icon still opens WhatsApp Web, staff right-click it and tell us.
+- **Still the owner's:** the three Chatwoot repository secrets for the hourly panel.
+
 ### The meeting's feedback, part 1: templates, the contact panel, teams in Hebrew, the chat shortcut (the owner: "ok lets fix every feedback they gave"), 14:50-15:40 UTC
 - **Sending: three UTILITY templates on Homies' account, approved, and in Chatwoot inbox 1.**
   - `homies_request_followup_he`, `homies_request_update_he` and `homies_document_he` (a DOCUMENT header), from `templates.md` through `wa_templates.py --account homies create <name> --apply`.

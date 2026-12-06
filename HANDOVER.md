@@ -14,11 +14,17 @@ appended to.
 >   - **The document's link must come from `template-docs`, not from Chatwoot.** Meta failed Chatwoot's links twice with 131053 and delivered a signed storage link in 7 s (chat #133, messages 4723, 4728, 4729).
 > - **LIVE, Chatwoot's contact panel:** שם ב-OXS, בניין and דירה on each tenant's contact (40 written), and the 3 `+9720` contacts merged. By hand for now: `python scripts/chatwoot_contact_details.py --apply` and `--zero --apply`.
 > - **LIVE, teams in Hebrew:** גבייה, תפעול, הנהלה, שירות, with the same ids. Their members are unchanged.
-> - **BUILT, not live: feature 26, the chat shortcut** (`chat-shortcut/`, 15 browser checks green).
->   - OXS's WhatsApp icon opens the tenant's chat in Chatwoot, or their contact page, or a form to create the contact.
->   - "קישור למסמך לתבנית" turns a PDF into the link for `homies_document_he` through `debt-tools` `/doc-link`.
->   - **Next:** a PR from `main` with `doclink.ts` and the route, `chat-shortcut/`, the two tests, `chatwoot_contact_details.py` and the `oxs-sync.yml` step. Once it merges and deploys, POST the sample PDF to `/doc-link` (200 with a token, 401 without). Then zip `chat-shortcut/` and give the office the install steps (Developer mode, Load unpacked, and the token "אסימון" from "הגדרות פרופיל").
-> - **Waiting on the owner:** three repository secrets for the hourly contact panel, `CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID` and `CHATWOOT_API_TOKEN` (values from `.env`). The step skips itself without them.
+> - **LIVE 15:45 UTC: feature 26's link endpoint and the hourly panel step (PR #51, main `1c78b22`).** `debt-tools` `/doc-link` checked live:
+>   - no token or a wrong one: 401; not a PDF: 415;
+>   - the sample PDF: 200 and a 7-day link, which serves the same 940 bytes as `application/pdf`;
+>   - the tool path without the secret: still 401.
+> - **READY FOR THE OFFICE: the chat shortcut** (`chat-shortcut/`, 15 browser checks green). It works on a computer once loaded there.
+>   - **What it does:** OXS's WhatsApp icon opens the tenant's chat in Chatwoot, or their contact page, or a form to create the contact. "קישור למסמך לתבנית" turns a PDF into the link for `homies_document_he`.
+>   - **The package:** `local/homies-chat-shortcut.zip` (gitignored, built from main): the folder `homies-chat-shortcut/` plus `התקנה.html`, the Hebrew install steps (Developer mode, Load unpacked, pin it, then the token "אסימון" from "הגדרות פרופיל").
+>   - **Unproven:** which link the real OXS icon opens. The rules cover `web.whatsapp.com/send`, `api.whatsapp.com/send` and `wa.me` from any `oxs.co.il` page, and right-click is the fallback. The first click on an office computer settles it.
+> - **Waiting on the owner:**
+>   - the zip, to hand to the office;
+>   - three repository secrets for the hourly contact panel, `CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID` and `CHATWOOT_API_TOKEN` (values from `.env`). The step skips itself without them.
 > - **Not started:**
 >   - **Labels in Hebrew.** Change the code first, in the sandbox: 4 live workflows match the English names, and `bot-off` and `handover` matter most. Then rename in Chatwoot, which moves each label on every chat.
 >   - **Michael asks every tenant the address, flat and name,** even when OXS knows the phone. Build it in the sandbox, show the owner examples, and agree the wording with Yariv. Prompt line ~700 tells Michael not to ask a known tenant today.
