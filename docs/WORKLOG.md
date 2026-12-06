@@ -30,6 +30,7 @@ conversation that produced it.
 - **Proven live:**
   - The job's command, run by hand at 10:11:17 UTC, got **204**. Run 47637087387 (`workflow_dispatch`, main) started at 10:11:18.
   - **Job 8 on its own at 10:17:00 UTC** (`succeeded`, 1 row) got **204**. Run 47637609281 was created at 10:17:01 and queued behind the first: the concurrency group works.
+- **The first Supabase-started run went green:** 47637087387 ran 10:11:18 to 10:23:28 UTC, with Buildings, Residents, Maintenance requests and "Did all three land?" all success. The job's own 10:17 run, 47637609281, started at 10:23:30, two seconds after it ended, as the concurrency group should.
 - **PR #50, squash-merged, main fcc1fe2** (CI `checks` green, deploy-function skipped, nothing in the function):
   - `oxs-sync.yml`'s `17 * * * *` became `47 2 * * *`, a daily backstop. The header says Supabase starts the hourly run.
   - `supabase/046_oxs_sync_dispatch.sql` as applied.
