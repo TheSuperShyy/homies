@@ -11,6 +11,25 @@ conversation that produced it.
 
 ## 2026-12-06
 
+### Buildings and apartments, checked against the hourly run (the owner: "the most important thing is the buildings and apartment sync"), 10:25-10:35 UTC, read only
+- **The dispatch run applied.** The Buildings step of 47637087387 shows:
+  - OXS's 211 buildings (188 active, 23 disabled) and 4,423 flats;
+  - every check passed;
+  - "buildings upserted 211", "apartments upserted 4423/4423", "Done."
+  - So a `workflow_dispatch` with no inputs takes `dry_run`'s default (false) and gets `--apply`.
+- **Our copy equals that run.**
+  - `buildings`: 211, with 188 active and 23 disabled.
+  - `apartments` in active buildings: 4,423. Every OXS flat was upserted, and the count is the same, so there are none extra.
+  - Another 113 flats belong to disabled buildings, kept by design: the walk skips disabled buildings and deletes nothing.
+  - No orphan flats.
+  - `synced_at` can't show the update: it is set on insert only, with no trigger and not in the payload.
+- **Every OXS tenant can be found by the address tools.**
+  - 8,113 of 8,320 are in an active building, each with their flat in `apartments`.
+  - 207 are only in a disabled building.
+  - None are in no building.
+  - One address has an active row and an old disabled one. No address or street+number is held by two active rows, so a lookup has one answer.
+- Residents were last written at 10:22:09 UTC.
+
 ### LIVE: Supabase's pg_cron starts the OXS sync every hour (job 8, 204 at 10:17:00 UTC), and GitHub's cron is a daily backstop (PR #50, main fcc1fe2) (the owner: "ok its in the .env now", then a new token, "ok done"), 09:40-10:35 UTC
 - **The token:** the owner saved it in `.env` as `GITHUB_TOKEN`. I renamed the line to `GITHUB_DISPATCH_TOKEN`, value unchanged. Two reasons: `gh` takes any `GITHUB_TOKEN` it finds over its own login, and the docs and the dashboard use the other name. Read back:
   - fine-grained, 93 characters, no expiry;
