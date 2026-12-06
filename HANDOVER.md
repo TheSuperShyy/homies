@@ -8,25 +8,22 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
-> **6 Dec: WHY THE ONBOARDING MEETING'S SENDS DIDN'T ARRIVE (checked read only, finished 14:45 UTC; nothing sent or changed)** (the owner: "so right now why the template message did not arrive"; WORKLOG 6 Dec; CONTEXT "131049"; the meeting in English is `local/meetings/2026-12-06-chatbot-onboarding-session.md`).
-> - **The meeting's templates: Meta's per-user marketing limit, error 131049.**
->   - Every template staff sent during the meeting failed with it: 5 to Or, 3 to Yariv, and 1 to Ido before Ido wrote in.
->   - All are MARKETING templates. The limit is per recipient and applies to marketing only.
->   - Meta: wait at least 24 hours before resending to that person.
->   - Not the number, billing or our setup: the same templates reached a tenant at 09:38, someone at 12:28 (read in 27 s; their reply landed in their older chat, under the number without the 0) and the owner's +63 at 14:28. `ticket_resolved_he` (UTILITY) reached Ido.
->   - **Chatwoot missed Meta's failure on 4 of them,** so those still show one tick. The rails log has `failed` 131049 for each.
-> - **Thursday's bank details (3 Dec, 14:23 UTC) never left Chatwoot.**
->   - Yonatan typed them in the Voice inbox (2), in the conversation the phone agent's hand-over opened. There is no WhatsApp id.
->   - PR #47 moved hand-overs into the caller's WhatsApp chat at 15:47 UTC that day.
->   - A caller who never wrote on WhatsApp still has no open window, so a reply there needs a template.
-> - **The way out (not started):** utility templates for service follow-ups and collections notices, because the limit doesn't touch them. Making one is a write to Homies' Meta, so it needs the owner's go.
-> - **Their other asks (open, nothing started):**
->   - Michael asks for the address and flat (and the name) every time, even when OXS knows the phone. The questions are to be agreed with Yariv.
->   - One click from OXS to the tenant's chat.
->   - Outbound messages at volume: no adding contacts one by one, and a collections template with the payment demand attached.
->   - Teams set up with the managers, and labels in Hebrew.
->   - The slides, the recording and the two tutorial videos sent.
->   - Homies Voice training once Yariv says go.
+> **6 Dec: THE ONBOARDING MEETING'S FEEDBACK, BEING FIXED (the owner: "ok lets fix every feedback they gave"; WORKLOG 6 Dec; CONTEXT "UTILITY templates", "contact panel", "Hebrew names", "A label renamed"; the meeting in English is `local/meetings/2026-12-06-chatbot-onboarding-session.md`).**
+> - **Why their sends failed:** Meta's per-user marketing limit (131049) hit all 9 staff template sends to Or, Yariv and Ido, all of them MARKETING templates. Thursday's bank details were typed in the Voice inbox before PR #47.
+> - **LIVE, sending:** `homies_request_followup_he`, `homies_request_update_he` and `homies_document_he` are UTILITY, approved on Homies' account and in Chatwoot inbox 1. The limit doesn't touch them.
+>   - **The document's link must come from `template-docs`, not from Chatwoot.** Meta failed Chatwoot's links twice with 131053 and delivered a signed storage link in 7 s (chat #133, messages 4723, 4728, 4729).
+> - **LIVE, Chatwoot's contact panel:** שם ב-OXS, בניין and דירה on each tenant's contact (40 written), and the 3 `+9720` contacts merged. By hand for now: `python scripts/chatwoot_contact_details.py --apply` and `--zero --apply`.
+> - **LIVE, teams in Hebrew:** גבייה, תפעול, הנהלה, שירות, with the same ids. Their members are unchanged.
+> - **BUILT, not live: feature 26, the chat shortcut** (`chat-shortcut/`, 15 browser checks green).
+>   - OXS's WhatsApp icon opens the tenant's chat in Chatwoot, or their contact page, or a form to create the contact.
+>   - "קישור למסמך לתבנית" turns a PDF into the link for `homies_document_he` through `debt-tools` `/doc-link`.
+>   - **Next:** a PR from `main` with `doclink.ts` and the route, `chat-shortcut/`, the two tests, `chatwoot_contact_details.py` and the `oxs-sync.yml` step. Once it merges and deploys, POST the sample PDF to `/doc-link` (200 with a token, 401 without). Then zip `chat-shortcut/` and give the office the install steps (Developer mode, Load unpacked, and the token "אסימון" from "הגדרות פרופיל").
+> - **Waiting on the owner:** three repository secrets for the hourly contact panel, `CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID` and `CHATWOOT_API_TOKEN` (values from `.env`). The step skips itself without them.
+> - **Not started:**
+>   - **Labels in Hebrew.** Change the code first, in the sandbox: 4 live workflows match the English names, and `bot-off` and `handover` matter most. Then rename in Chatwoot, which moves each label on every chat.
+>   - **Michael asks every tenant the address, flat and name,** even when OXS knows the phone. Build it in the sandbox, show the owner examples, and agree the wording with Yariv. Prompt line ~700 tells Michael not to ask a known tenant today.
+>   - **A supplier team, and invoices routed to it:** the managers say who sits in it.
+>   - **Ido's:** the slides, the recording and the two videos, and the Homies Voice training once Yariv says go.
 >
 > **6 Dec, LIVE 10:17 UTC: SUPABASE STARTS THE OXS SYNC EVERY HOUR; GITHUB'S CRON IS A DAILY BACKSTOP (PR #50, main fcc1fe2)** (the owner: "ok its in the .env now", then a new token, "ok done"; WORKLOG 6 Dec).
 > - **How it runs:** cron job 8 `oxs-sync-dispatch` (`17 * * * *`, `supabase/046_oxs_sync_dispatch.sql`, applied by hand) posts to `oxs-sync.yml/dispatches` with `{"ref":"main"}`. A run starts within a second. The concurrency group `oxs-sync` queues a run behind one still going.

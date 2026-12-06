@@ -813,6 +813,21 @@ feature 21, "Connected on 3 Nov evening"). These hold from now on:
     - 4 of those 9 still read "sent" (one tick), though the rails log has `failed` 131049 for each, 2-3 s after the send.
     - The record that settles it is the log's `statuses` (`docker logs chatwoot-rails-1 | grep statuses`), matched by the message's `source_id`.
   - **A contact saved with the trunk 0** (`+9720…`, 14 characters) still delivered twice that day, but the reply lands in the person's older chat under the right number.
+- **Staff open conversations with UTILITY templates since 6 Dec, because the marketing limit doesn't touch them** (the owner: "ok lets fix every feedback they gave").
+  - **Approved on Homies' account and in Chatwoot inbox 1 (synced 6 Dec):** `homies_request_followup_he` (is your request still relevant), `homies_request_update_he` (an update on your request, in `{{1}}`) and `homies_document_he` (a PDF from collections, named in `{{1}}`).
+  - **A template's document must be a link Meta can fetch, and Chatwoot's are not** (owner's +63, chat #133). The redirecting link of a PDF attached in Chatwoot got its 302 and Meta stopped. Its direct proxy link was never fetched. Both failed with 131053 "Your server hosting media content did not respond back in time". A signed link from the private storage bucket `template-docs` was delivered in 7 s.
+  - So the link comes from the chat shortcut's "קישור למסמך לתבנית" (feature 26; `debt-tools` `/doc-link`, open to a member of Homies' Chatwoot account only).
+  - **Ordinary attachments in an open chat are not affected:** Chatwoot sends them with the storage's own direct link (`file.blob.url`), and the 3 staff sent in the 40 days to 6 Dec were delivered or read.
+- **Chatwoot's contact panel shows each tenant's OXS name, building and flat (6 Dec).** These are contact attributes `oxs_name` "שם ב-OXS", `oxs_building` "בניין" and `oxs_unit` "דירה", written from `residents` by phone (`scripts/chatwoot_contact_details.py`).
+  - They are facts from OXS. What the tenant says in the chat still decides a ticket.
+  - `--zero` fixes a contact saved as `+9720…`, or merges it into the contact with the right number.
+  - Written by hand on 6 Dec: 40 contacts, and 3 merges (159→54, 158→44, 156→118).
+  - The hourly sync runs both once the repository has the three Chatwoot secrets.
+- **The four Chatwoot teams have Hebrew names since 6 Dec:** 1 גבייה, 2 תפעול, 3 הנהלה, 4 שירות.
+  - Nothing of ours reads a team's name. "Hand to a person" assigns and mentions by id (its mention text was Hebrew already), and `chatwoot_teams.py` accepts either name.
+- **A label renamed in Chatwoot moves on every chat that has it** (`Labels::UpdateService`, read 6 Dec). Our code still matches labels by their English text: `handover`, `handover-<department>`, `after-hours`, `escalated`, `bank-transfer` and `bot-off`.
+  - They are matched in "Hand to a person" (Decide the routing), the handback ticker (5 nodes), the health watch (2 nodes) and the bot's Sort and One reply per thought.
+  - So a Hebrew name needs that code changed first, or the bot stops seeing `bot-off` and the ladder loses its hand-overs.
 - **Homies' own account gets the four templates before the switch, with Homies' own token (22 Nov).** The owner
   asked to have them approved while ManyChat still runs the number. Templates belong to the account, so nothing
   there touches the number or ManyChat.

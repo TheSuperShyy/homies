@@ -77,6 +77,8 @@ DIALER = os.path.join(ROOT, "supabase", "functions", SLUG, "dialer.ts")
 OXSDEBTS = os.path.join(ROOT, "supabase", "functions", SLUG, "oxsdebts.ts")
 # 28 Nov: what a ticket gains after it opens, into its OXS call as notes, also pure, also imported.
 OXSNOTES = os.path.join(ROOT, "supabase", "functions", SLUG, "oxsnotes.ts")
+# 6 Dec (feature 26): the document link for the chat shortcut, also imported by index.ts.
+DOCLINK = os.path.join(ROOT, "supabase", "functions", SLUG, "doclink.ts")
 API = "https://api.supabase.com"
 
 # api.supabase.com sits behind Cloudflare, which rejects urllib's default
@@ -112,7 +114,7 @@ def differs_from_main():
     """
     subprocess.run(["git", "-C", ROOT, "fetch", "-q", "origin", "main"], check=True)
     stale = []
-    for path in (SRC, IDENTITY, ROUTE, NAMES, PAYLINK, DIALER, OXSDEBTS, OXSNOTES):
+    for path in (SRC, IDENTITY, ROUTE, NAMES, PAYLINK, DIALER, OXSDEBTS, OXSNOTES, DOCLINK):
         rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
         r = subprocess.run(["git", "-C", ROOT, "show", "origin/main:" + rel],
                            capture_output=True)
@@ -220,13 +222,15 @@ def main():
     dialer_src = open(DIALER, encoding="utf-8").read()
     oxsdebts_src = open(OXSDEBTS, encoding="utf-8").read()
     oxsnotes_src = open(OXSNOTES, encoding="utf-8").read()
+    doclink_src = open(DOCLINK, encoding="utf-8").read()
     files = [("index.ts", src), ("identity.ts", identity_src),
              ("route.ts", route_src), ("names.ts", names_src), ("paylink.ts", paylink_src),
-             ("dialer.ts", dialer_src), ("oxsdebts.ts", oxsdebts_src), ("oxsnotes.ts", oxsnotes_src)]
+             ("dialer.ts", dialer_src), ("oxsdebts.ts", oxsdebts_src), ("oxsnotes.ts", oxsnotes_src),
+             ("doclink.ts", doclink_src)]
     print("files          index.ts %d chars, identity.ts %d chars, route.ts %d chars, names.ts %d chars, "
-          "paylink.ts %d chars, dialer.ts %d chars, oxsdebts.ts %d chars, oxsnotes.ts %d chars"
+          "paylink.ts %d chars, dialer.ts %d chars, oxsdebts.ts %d chars, oxsnotes.ts %d chars, doclink.ts %d chars"
           % (len(src), len(identity_src), len(route_src), len(names_src), len(paylink_src),
-             len(dialer_src), len(oxsdebts_src), len(oxsnotes_src)))
+             len(dialer_src), len(oxsdebts_src), len(oxsnotes_src), len(doclink_src)))
 
     print("project        %s" % ref)
     print("function       %s  (%d lines, verify_jwt=false)" % (SLUG, src.count("\n")))

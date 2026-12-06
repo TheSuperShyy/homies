@@ -122,9 +122,11 @@ def load():
     teams = {t["id"]: t for t in cw("GET", "/teams")}
     for name, tid in DEPARTMENTS.items():
         got = (teams.get(tid) or {}).get("name")
-        if got != name:
-            sys.exit("Team %d is %r in Chatwoot, and the workflow mentions it as %r. "
-                     "Refusing to report on the wrong team." % (tid, got, name))
+        # 6 Dec: the teams carry their Hebrew names in Chatwoot (the office asked for Hebrew; the meeting of
+        # 6 Dec). The workflow reaches them by id, so either name is the same team.
+        if got not in (name, HEBREW[name]):
+            sys.exit("Team %d is %r in Chatwoot, and the workflow mentions it as %r (%s). "
+                     "Refusing to report on the wrong team." % (tid, got, name, HEBREW[name]))
     agents = {a["id"]: a for a in cw("GET", "/agents")}
     members = {name: cw("GET", "/teams/%d/team_members" % tid) for name, tid in DEPARTMENTS.items()}
     voice = str(W.env().get("CHATWOOT_VOICE_INBOX_ID", "")).strip()

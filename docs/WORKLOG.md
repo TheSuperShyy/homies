@@ -11,6 +11,47 @@ conversation that produced it.
 
 ## 2026-12-06
 
+### The meeting's feedback, part 1: templates, the contact panel, teams in Hebrew, the chat shortcut (the owner: "ok lets fix every feedback they gave"), 14:50-15:40 UTC
+- **Sending: three UTILITY templates on Homies' account, approved, and in Chatwoot inbox 1.**
+  - `homies_request_followup_he`, `homies_request_update_he` and `homies_document_he` (a DOCUMENT header), from `templates.md` through `wa_templates.py --account homies create <name> --apply`.
+  - `wa_templates.py` learned `header: DOCUMENT`: the sample PDF goes up through Meta's Resumable Upload API with `HOMIES_APP_ID`.
+  - All three came back APPROVED, UTILITY. Chatwoot synced them (`Inbox.find(1).channel.sync_templates` in rails runner): 11 templates in the inbox.
+- **The document template, tested on the owner's +63 (Assaf, chat #133), three sends:**
+  - **4723:** the link of a PDF attached as a private note (note 4722, the redirect form). Meta fetched it at 15:08:47 and 15:10:54 from 57.141.20.x, got the 302 both times and never followed it. It failed with 131053 at 15:13:45, "Your server hosting media content did not respond back in time".
+  - **4728:** the same file's direct proxy link (200, chunked). No request from Meta reached Chatwoot, and it failed at 15:20:35 with the same reason.
+    - The host answers in 0.05 s on IPv4 and IPv6, and Meta's webhooks reach it over IPv6.
+  - **4729:** a signed link from a new private bucket, `template-docs` (200, Content-Length). **Delivered at 15:23:52, 7 s after the send.**
+  - **Ordinary attachments are fine:** Chatwoot sends them with `file.blob.url`, the storage's direct link. The 3 staff attachments of the last 40 days were delivered or read.
+- **The contact panel, live in Chatwoot** (`scripts/chatwoot_contact_details.py`):
+  - three contact attributes from `residents`, שם ב-OXS, בניין and דירה, written on 40 contacts;
+  - the +9720 contacts merged into their twins: 159→54, 158→44, 156→118 (`--zero --apply`);
+  - a re-check found 38 matched and 0 to update.
+- **Teams in Hebrew:** 1 גבייה, 2 תפעול, 3 הנהלה, 4 שירות, with Hebrew descriptions.
+  - The ids are unchanged. The bot assigns and mentions by id, and its mention text was Hebrew already.
+  - `chatwoot_teams.py` accepts either name and reads clean.
+- **Labels: read, not changed.**
+  - There are 9. The bot's code matches them by text in 4 live workflows: Hand to a person, the handback ticker, the health watch, and the bot's Sort and One reply per thought.
+  - A Chatwoot rename moves the label on every chat (`Labels::UpdateService`), so the code has to change first.
+- **Feature 26, the chat shortcut (`chat-shortcut/`, built).**
+  - OXS's WhatsApp icon opens the tenant's latest WhatsApp chat in Chatwoot, or their contact page, or a form that creates the contact with a typed name.
+  - Right-clicking a marked number does the same anywhere.
+  - "קישור למסמך לתבנית" turns a PDF into a 7-day link through `debt-tools` `/doc-link` (new, `doclink.ts`). Only a member of Homies' Chatwoot account may use it, PDF only, 16 MB.
+  - Each staff member's own Chatwoot token sits in their own browser.
+  - **15 checks green** in Playwright's Chromium with the extension loaded and a fake OXS page on `app.oxs.co.il`:
+    - links in a new tab and the same tab, and WhatsApp Web never loaded;
+    - create and find again, in the sandbox account (test contact 161, removed);
+    - a real upload through the handler's code, and a non-PDF refused;
+    - switched off;
+    - a WhatsApp link from another site left alone.
+  - `scripts/check_chat_shortcut.test.ts` (7) and `scripts/check_doclink.test.ts` (8) hold the rules in CI.
+- **The hourly contact panel:** a step in `oxs-sync.yml` after the imports.
+  - It runs only when the repository has `CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID` and `CHATWOOT_API_TOKEN`, and it never turns the run red.
+  - The secrets are the owner's to add.
+- **Not done yet:**
+  - labels in Hebrew (the code first, in the sandbox);
+  - Michael asking the address, flat and name (sandbox, then examples, then Yariv's wording);
+  - the pull request for `/doc-link`, the shortcut and the hourly step.
+
 ### Why the meeting's templates didn't arrive: Meta's per-user marketing limit, 131049 (the owner: "so right now why the template message did not arrive"), finished 14:45 UTC, read only, nothing sent
 - **Chatwoot's record (inbox 1, 12:28-14:29 UTC):**
   - Of the staff template sends in the meeting, 5 show `failed` with `external_error` "131049: This message was not delivered to maintain healthy ecosystem engagement" (#156, #157, #161, #162, #164).

@@ -69,6 +69,7 @@ jobs:
         run: pip install --quiet "psycopg[binary]"
 
       - name: Write .env from secrets
+        id: dotenv
         env:
           OXS_KEY_GENERAL: ${{ secrets.OXS_KEY_GENERAL }}
           OXS_KEY_DEBTS: ${{ secrets.OXS_KEY_DEBTS }}
@@ -76,6 +77,9 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          CHATWOOT_URL: ${{ secrets.CHATWOOT_URL }}
+          CHATWOOT_ACCOUNT_ID: ${{ secrets.CHATWOOT_ACCOUNT_ID }}
+          CHATWOOT_API_TOKEN: ${{ secrets.CHATWOOT_API_TOKEN }}
         run: |
           # The scripts read .env rather than the environment, so it is built
           # here and deleted in the always() step at the end. Never committed:
@@ -88,7 +92,17 @@ jobs:
             fi
             printf '%s=%s\n' "$k" "${!k}" >> .env
           done
-          echo "wrote .env with 6 values"
+          # Optional (6 Dec): the Chatwoot contact panel step runs only when all three are set.
+          if [ -n "$CHATWOOT_URL" ] && [ -n "$CHATWOOT_ACCOUNT_ID" ] && [ -n "$CHATWOOT_API_TOKEN" ]; then
+            for k in CHATWOOT_URL CHATWOOT_ACCOUNT_ID CHATWOOT_API_TOKEN; do
+              printf '%s=%s\n' "$k" "${!k}" >> .env
+            done
+            echo "chatwoot=yes" >> "$GITHUB_OUTPUT"
+            echo "wrote .env with 9 values"
+          else
+            echo "chatwoot=no" >> "$GITHUB_OUTPUT"
+            echo "wrote .env with 6 values (no Chatwoot secrets, so the contact panel step is skipped)"
+          fi
 
       # THE IMPORTS DO NOT SHARE A FATE.
       #
@@ -136,6 +150,24 @@ jobs:
           python scripts/oxs_requests_sync.py \
             ${{ github.event.inputs.dry_run == 'true' && ' ' || '--apply' }}
 
+      # THE CHATWOOT CONTACT PANEL (6 Dec, the office's onboarding meeting: "it's really important that we
+      # know which address the tenant is writing from"). Each Chatwoot contact whose number is a tenant's
+      # gets three attributes from `residents`: שם ב-OXS, בניין, דירה. A contact typed as +9720...
+      # (the trunk 0, whose replies land in another chat) gets its number fixed, or is merged into the
+      # contact that already has the right one. It writes only Chatwoot contacts; OXS stays read-only.
+      # It needs three repository secrets (CHATWOOT_URL, CHATWOOT_ACCOUNT_ID, CHATWOOT_API_TOKEN) and is
+      # skipped without them. It never turns the run red: the gate below checks the OXS imports only.
+      - name: Chatwoot contact panel
+        id: contacts
+        if: ${{ !cancelled() && steps.dotenv.outputs.chatwoot == 'yes' }}
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          python scripts/chatwoot_contact_details.py --quiet --zero \
+            ${{ github.event.inputs.dry_run == 'true' && ' ' || '--apply' }}
+          python scripts/chatwoot_contact_details.py --quiet \
+            ${{ github.event.inputs.dry_run == 'true' && ' ' || '--apply' }}
+
       - name: Shred .env
         if: always()
         run: rm -f .env
@@ -149,6 +181,7 @@ jobs:
           echo "buildings: ${{ steps.buildings.outcome }}"
           echo "residents: ${{ steps.residents.outcome }}"
           echo "requests:  ${{ steps.requests.outcome }}"
+          echo "contacts:  ${{ steps.contacts.outcome }} (the Chatwoot contact panel, not part of the gate)"
           fail=0
           for s in "buildings=${{ steps.buildings.outcome }}" \
                    "residents=${{ steps.residents.outcome }}" \

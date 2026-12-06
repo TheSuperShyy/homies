@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "הומי'ז — צ'אט מ-OXS",
+  "short_name": "Homies chat",
+  "version": "1.0.0",
+  "description": "כפתור הוואטסאפ ב-OXS פותח את הצ'אט של הדייר בצ'אטבוט של הומי'ז, וקישור למסמך לתבנית.",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "פתיחת צ'אט של הומי'ז",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
+  },
+  "options_page": "options.html",
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "contextMenus", "declarativeNetRequestWithHostAccess", "clipboardWrite"],
+  "host_permissions": [
+    "https://chat.srv1879140.hstgr.cloud/*",
+    "https://nmxlhlmcnnggnnuxyelt.supabase.co/*",
+    "https://*.oxs.co.il/*",
+    "https://web.whatsapp.com/*",
+    "https://api.whatsapp.com/*",
+    "https://wa.me/*"
+  ],
+  "web_accessible_resources": [
+    { "resources": ["open.html"], "matches": ["https://*.oxs.co.il/*", "http://*.oxs.co.il/*"] }
+  ]
+}

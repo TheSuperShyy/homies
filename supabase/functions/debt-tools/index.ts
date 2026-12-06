@@ -82,6 +82,9 @@ import {
   detailNote, missingParts, OXS_ID, photoFileName, photosNote, photosNoted, photosSent, photosToSend, ticketLink,
   type OurPhoto,
 } from "./oxsnotes.ts";
+// Feature 26 (6 Dec): a link to a PDF for the document template, for the chat shortcut. Tested by
+// scripts/check_doclink.test.ts.
+import { docLink, isDocLinkPath } from "./doclink.ts";
 
 const db = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -5940,6 +5943,17 @@ async function assistantFor(message: any): Promise<Record<string, unknown>> {
 }
 
 Deno.serve(async (req) => {
+  // Feature 26: the one path that answers a Chatwoot login instead of the tool secret (doclink.ts says who).
+  if (isDocLinkPath(req.url)) {
+    try {
+      return await docLink(req, Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    } catch (e) {
+      console.error("doc-link threw", String(e));
+      return new Response(JSON.stringify({ ok: false, error: "failed" }), {
+        status: 500, headers: { "content-type": "application/json", "access-control-allow-origin": "*" },
+      });
+    }
+  }
   if (req.headers.get("x-homies-secret") !== SECRET || !SECRET) {
     return new Response(JSON.stringify({ error: "unauthorised" }), {
       status: 401,

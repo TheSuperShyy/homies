@@ -27,6 +27,7 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -70,8 +71,31 @@ def templates_from_doc():
         body = (re.search(r"```\n(.*?)\n```", sec, re.S) or [None, ""])[1].strip()
         ex = [e.strip(" `") for e in field("examples").split("·")] if field("examples") else []
         out[name] = {"name": name, "category": field("category"), "language": field("language"),
-                     "body": body, "examples": ex}
+                     "body": body, "examples": ex,
+                     # 6 Dec: `homies_document_he` carries a PDF. `- **header:** DOCUMENT` plus
+                     # `- **header sample:** <repo path>` (Meta's reviewers need a sample, uploaded with the template).
+                     "header": field("header"), "header_sample": field("header sample")}
     return out
+
+
+def upload_sample(app_id, token, path):
+    """Meta's Resumable Upload API: a session on the app, then the bytes. Returns the handle a template example needs."""
+    data = open(path, "rb").read()
+    q = urllib.parse.urlencode({"file_name": os.path.basename(path), "file_length": len(data),
+                                "file_type": "application/pdf"})
+    s = graph("POST", "/%s/uploads?%s" % (app_id, q), token)
+    if "__http" in s or not s.get("id"):
+        sys.exit("upload session refused: %s" % s)
+    req = urllib.request.Request(GRAPH + "/" + s["id"], method="POST", data=data,
+                                 headers={"Authorization": "OAuth " + token, "file_offset": "0",
+                                          "User-Agent": "homies/1.0"})
+    try:
+        h = json.loads(urllib.request.urlopen(req, timeout=120).read()).get("h")
+    except urllib.error.HTTPError as ex:
+        sys.exit("sample upload refused: HTTP %s %s" % (ex.code, ex.read().decode("utf-8", "replace")[:300]))
+    if not h:
+        sys.exit("sample upload gave no handle")
+    return h
 
 
 def main():
@@ -139,12 +163,28 @@ def main():
         body = {"name": name, "language": t["language"], "category": t["category"],
                 "components": [{"type": "BODY", "text": t["body"],
                                 **({"example": {"body_text": [t["examples"]]}} if nvars else {})}]}
+        sample = None
+        if t["header"]:
+            if t["header"] != "DOCUMENT":
+                sys.exit("%s: only a DOCUMENT header is supported, not %s" % (name, t["header"]))
+            sample = os.path.join(ROOT, t["header_sample"])
+            if not t["header_sample"] or not os.path.isfile(sample):
+                sys.exit("%s: the header sample is missing (%s)" % (name, t["header_sample"] or "no `header sample` field"))
         print("template : %s  (%s, %s)" % (name, t["category"], t["language"]))
+        if sample:
+            print("header   : DOCUMENT, sample %s (%d bytes, uploaded on --apply)" % (t["header_sample"], os.path.getsize(sample)))
         print("body     : %s" % t["body"])
         print("examples : %s" % " · ".join(t["examples"]))
         if not apply:
             print("\nDry run. Re-run with --apply to submit it to Meta.")
             return
+        if sample:
+            app_id = e.get(("HOMIES_APP_ID" if prefix == "HOMIES_WHATSAPP_" else "WHATSAPP_APP_ID"), "").strip()
+            if not app_id:
+                sys.exit("a DOCUMENT header needs the app id in .env (HOMIES_APP_ID for --account homies)")
+            handle = upload_sample(app_id, token, sample)
+            body["components"].insert(0, {"type": "HEADER", "format": "DOCUMENT",
+                                          "example": {"header_handle": [handle]}})
         r = graph("POST", "/%s/message_templates" % waba, token, body)
         if "__http" in r:
             sys.exit("HTTP %s: %s %s" % (r["__http"], r["__error"], r["__sub"]))

@@ -237,3 +237,83 @@ variable, which Meta's reviewers read).
 - **variables:**
   - `{{1}}` — the office email, `Office@homies-management.co.il` (`HOMIES_VERIFICATION_EMAIL` overrides it)
 - **examples:** `Office@homies-management.co.il`
+
+---
+
+## homies_request_followup_he
+
+- **What:** the UTILITY twin of Homies' own "היי, האם פנייתך עדיין רלוונטית?" (`hyy_h_m_pnyytk_dyyn_rlwwntyt`, MARKETING, made in WhatsApp Manager). A staff member asks a tenant about one request, by its subject.
+- **Why it exists:** in the 6 Dec onboarding meeting, all nine template sends to Or, to Yariv and to Ido failed with 131049. That is Meta's per-user limit on MARKETING templates, so the limit does not reach this one.
+- **Decided:** the owner, 6 Dec 2026: *"ok lets fix every feedback they gave"*, right after hearing the cause and that a utility template is the way past it.
+- **Sender:** a staff member, by hand, from Chatwoot (inbox 1, a new conversation or the tenant's chat). Nothing automatic sends it.
+- **Accounts:** Homies' own (`--account homies`). Then Chatwoot's sync.
+- **Why UTILITY:** it follows up a request the tenant made, and names the request. There is no promotion in it. Meta decides the category in the end.
+- **Approved:** 6 Dec 2026, UTILITY, and in Chatwoot inbox 1 since the sync that day.
+- **category:** UTILITY
+- **language:** he
+- **body:**
+
+```
+היי, כאן צוות השירות של הומי'ז לגבי הפנייה שלך בנושא {{1}}. האם היא עדיין רלוונטית?
+```
+
+- **variables:**
+  - `{{1}}` — the request's subject, in a few words
+- **examples:** `נורה שלא דולקת בחניה`
+
+---
+
+## homies_request_update_he
+
+- **What:** an answer to one request when the tenant has not written in 24 hours. The staff member types the update into `{{1}}`. Typical uses:
+  - a phone caller the phone agent handed to the chatbot;
+  - an answer that took longer than a day;
+  - bank details for a transfer.
+- **Why it exists:** on 3 Dec Eden posed as a tenant and asked the phone agent for bank details. Yonatan's answer could not go as free text: Eden had never written on WhatsApp, so no 24-hour window was open. The MARKETING openers meet Meta's per-user limit (131049).
+- **Decided:** the owner, 6 Dec 2026, as for `homies_request_followup_he`.
+- **Sender:** a staff member, by hand, from Chatwoot. Nothing automatic sends it.
+- **Accounts:** Homies' own (`--account homies`). Then Chatwoot's sync.
+- **What staff type:** one paragraph. Meta refuses a filled-in blank that holds a line break, a tab or four spaces in a row.
+- **Why UTILITY:** it opens "בהמשך לפנייה שלך", so the message is about the tenant's own request. Meta may still judge the free box as marketing. If the category comes back MARKETING, this section says so.
+- **Approved:** 6 Dec 2026, UTILITY, and in Chatwoot inbox 1 since the sync that day.
+- **category:** UTILITY
+- **language:** he
+- **body:**
+
+```
+שלום, כאן צוות השירות של הומי'ז בהמשך לפנייה שלך. {{1}} אם יש שאלה, אפשר לכתוב לנו כאן.
+```
+
+- **variables:**
+  - `{{1}}` — the staff member's update, one paragraph
+- **examples:** `הטכנאי יגיע ביום שלישי בין 10:00 ל-12:00.`
+
+---
+
+## homies_document_he
+
+- **What:** a document for one tenant's account, with the PDF attached: a payment demand, a receipt or an invoice. The staff member names the document in `{{1}}`.
+- **Why it exists:** Yariv in the 6 Dec meeting: collections sends "היי, מה שלומכם? מצורפת דרישת תשלום" with the document on WhatsApp, to dozens of people a day.
+- **How staff attach the PDF:** Chatwoot 4.16's template box asks for a link to the PDF and a file name, not an upload (`WhatsAppTemplateParser.vue`, read 6 Dec).
+  - **The link must come from our storage, not from Chatwoot** (tested 6 Dec on the owner's +63, chat #133). A PDF attached in Chatwoot gives a link that redirects: Meta fetched it twice, got the 302 and stopped (message 4723). Its direct proxy form was never fetched (4728). Both failed with 131053 "Your server hosting media content did not respond back in time". A signed link from the private `template-docs` bucket was delivered in 7 seconds (4729).
+  - So staff make the link with the chat shortcut's "קישור למסמך לתבנית" (feature 26): choose the PDF, and the 7-day link is copied. Then paste it into "הזן כתובת URL", write the file name the tenant sees, and fill `{{1}}`.
+  - Ordinary attachments in an open chat are not affected: Chatwoot sends those with the storage's own direct link, and they deliver.
+- **Approved:** 6 Dec 2026, UTILITY, and in Chatwoot inbox 1 since the sync that day.
+- **Decided:** the owner, 6 Dec 2026, as for `homies_request_followup_he`.
+- **Sender:** a staff member, by hand, from Chatwoot. Nothing automatic sends it.
+- **Accounts:** Homies' own (`--account homies`). Then Chatwoot's sync.
+- **The sample:** Meta's reviewers need one, uploaded with the template. `header sample` below is a one-page PDF that says what the document is.
+- **Why UTILITY:** a billing document for the tenant's own account, with no promotion in it.
+- **category:** UTILITY
+- **language:** he
+- **header:** DOCUMENT
+- **header sample:** docs/features/11-whatsapp-bot/samples/homies-document-sample.pdf
+- **body:**
+
+```
+שלום, כאן צוות הגבייה של הומי'ז. בקובץ המצורף: {{1}}. לשאלות אפשר להשיב להודעה הזו.
+```
+
+- **variables:**
+  - `{{1}}` — what the document is, e.g. the payment demand and its month
+- **examples:** `דרישת התשלום לחודש נובמבר 2026`
