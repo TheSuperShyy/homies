@@ -8,7 +8,7 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
-> **6 Dec: WHY THE ONBOARDING MEETING'S SENDS DIDN'T ARRIVE (checked read only, 14:40-15:00 UTC; nothing sent or changed)** (the owner: "so right now why the template message did not arrive"; WORKLOG 6 Dec; CONTEXT "131049"; the meeting in English is `local/meetings/2026-12-06-chatbot-onboarding-session.md`).
+> **6 Dec: WHY THE ONBOARDING MEETING'S SENDS DIDN'T ARRIVE (checked read only, finished 14:45 UTC; nothing sent or changed)** (the owner: "so right now why the template message did not arrive"; WORKLOG 6 Dec; CONTEXT "131049"; the meeting in English is `local/meetings/2026-12-06-chatbot-onboarding-session.md`).
 > - **The meeting's templates: Meta's per-user marketing limit, error 131049.**
 >   - Every template staff sent during the meeting failed with it: 5 to Or, 3 to Yariv, and 1 to Ido before Ido wrote in.
 >   - All are MARKETING templates. The limit is per recipient and applies to marketing only.

@@ -11,7 +11,7 @@ conversation that produced it.
 
 ## 2026-12-06
 
-### Why the meeting's templates didn't arrive: Meta's per-user marketing limit, 131049 (the owner: "so right now why the template message did not arrive"), 14:40-15:00 UTC, read only, nothing sent
+### Why the meeting's templates didn't arrive: Meta's per-user marketing limit, 131049 (the owner: "so right now why the template message did not arrive"), finished 14:45 UTC, read only, nothing sent
 - **Chatwoot's record (inbox 1, 12:28-14:29 UTC):**
   - Of the staff template sends in the meeting, 5 show `failed` with `external_error` "131049: This message was not delivered to maintain healthy ecosystem engagement" (#156, #157, #161, #162, #164).
   - 4 show only `sent` (#158, #159, #165, #166).
