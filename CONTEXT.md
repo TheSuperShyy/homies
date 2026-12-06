@@ -825,9 +825,14 @@ feature 21, "Connected on 3 Nov evening"). These hold from now on:
   - The hourly sync runs both once the repository has the three Chatwoot secrets.
 - **The four Chatwoot teams have Hebrew names since 6 Dec:** 1 גבייה, 2 תפעול, 3 הנהלה, 4 שירות.
   - Nothing of ours reads a team's name. "Hand to a person" assigns and mentions by id (its mention text was Hebrew already), and `chatwoot_teams.py` accepts either name.
-- **A label renamed in Chatwoot moves on every chat that has it** (`Labels::UpdateService`, read 6 Dec). Our code still matches labels by their English text: `handover`, `handover-<department>`, `after-hours`, `escalated`, `bank-transfer` and `bot-off`.
-  - They are matched in "Hand to a person" (Decide the routing), the handback ticker (5 nodes), the health watch (2 nodes) and the bot's Sort and One reply per thought.
+- **A label renamed in Chatwoot moves on every chat that has it** (`Labels::UpdateService`, read 6 Dec). Our code matched labels by their English text: `handover`, `handover-<department>`, `after-hours`, `escalated`, `bank-transfer` and `bot-off`.
+  - They are matched in "Hand to a person" (Decide the routing), the handback ticker (4 nodes), the health watch (2 nodes) and the bot's Sort. "One reply per thought" only names one in a sticky note.
   - So a Hebrew name needs that code changed first, or the bot stops seeing `bot-off` and the ladder loses its hand-overs.
+- **The labels' Hebrew names (`scripts/n8n_labels_he.py`): in the sandbox since 6 Dec; live waits for the owner's go.**
+  - **The names:** הועבר-לנציג (handover), הועבר-לגבייה / הועבר-לתפעול / הועבר-להנהלה / הועבר-לשירות (the departments), מחוץ-לשעות (after-hours), לא-נענה-בזמן (escalated), העברה-בנקאית (bank-transfer), בוט-כבוי (bot-off).
+  - **The code keeps the English keys.** `labelNames()`, `labelKey()` and `labelHe()` sit in every Code node that reads or writes a label, copied from `n8n_handover_rules.js`. A label is read through `labelKey()`, so the Hebrew and English names mean the same, and written through `labelHe()`. The two Chatwoot reads filter on הועבר-לנציג. `check_labels_he.test.ts` runs Decide the routing as built.
+  - **Rename one label at a time.** Chatwoot moves a renamed label in a background job, one per label. When the sandbox's nine ran side by side (6 Dec), two jobs saving the same chat put each other's old name back: 56 of 69 hand-over chats were left with a mix of names. The patcher now waits for each old name to be gone before the next rename, then sweeps whatever is left (`--sandbox-labels --apply` re-runs the sweep).
+  - **No staff-made Chatwoot rule refers to a label.** Accounts 2 and 3 have no automation rule, macro or saved filter, so nothing else needs the new names.
 - **Homies' own account gets the four templates before the switch, with Homies' own token (22 Nov).** The owner
   asked to have them approved while ManyChat still runs the number. Templates belong to the account, so nothing
   there touches the number or ManyChat.

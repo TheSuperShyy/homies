@@ -116,8 +116,9 @@ def wanted_nodes(sub_id):
             "url": CHATWOOT + "/conversations",
             "authentication": "genericCredentialType", "genericAuthType": "httpHeaderAuth",
             "sendQuery": True,
+            # 6 Dec: the handover label's Hebrew name (labelHe('handover'), scripts/n8n_labels_he.py).
             "queryParameters": {"parameters": [{"name": "status", "value": "open"},
-                                               {"name": "labels[]", "value": "handover"}]},
+                                               {"name": "labels[]", "value": "הועבר-לנציג"}]},
             # Chatwoot lists 25 to a page, most recent activity first. Every page,
             # so a busy weekend's 26th handover is not the one left unpaged.
             "options": {"timeout": 15000, "pagination": {"pagination": {

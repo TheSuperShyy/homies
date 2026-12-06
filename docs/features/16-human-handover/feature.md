@@ -203,7 +203,13 @@ posts the same note with `source: backstop` from the caller's own turns.
 
 Chatwoot, account 2: labels `handover`, `handover-collections`,
 `handover-operations`, `handover-management`, `handover-service`,
-`after-hours`, `escalated`; conversation custom-attribute definitions for the
+`after-hours`, `escalated` (and `bank-transfer`, `bot-off`). These are the
+code's keys. Since `scripts/n8n_labels_he.py` (in the sandbox 6 Dec, live on
+the owner's go), Chatwoot shows them by Hebrew names: הועבר-לנציג,
+הועבר-לגבייה, הועבר-לתפעול, הועבר-להנהלה, הועבר-לשירות, מחוץ-לשעות,
+לא-נענה-בזמן, העברה-בנקאית, בוט-כבוי. Every node reads either name and writes
+the Hebrew one (`labelKey()` / `labelHe()` in `scripts/n8n_handover_rules.js`).
+There are also conversation custom-attribute definitions for the
 nine `handover_*` keys (`handover_channel` and `handover_reasons` added
 14 Sep); `priority`; the team. Inbox 2 **Homies — Voice** (API channel,
 auto-assign off, created by `scripts/chatwoot_voice_inbox.py`; id in `.env`

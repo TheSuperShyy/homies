@@ -14,6 +14,25 @@
 // hand-over as answered, marked it served and paged nobody: 5 dropped on 1-2 Dec. The test pins
 // that no code here reads waiting_since again.
 
+// --- labels in Hebrew (6 Dec) ---
+// 6 Dec (Homies' onboarding meeting: the labels in Hebrew): Chatwoot shows each label by its Hebrew name, and
+// the code keeps its English key. labelKey() reads a Hebrew name, or the old English one, as the key, and
+// labelHe() writes a key as its Hebrew name. The same three functions sit in every Code node that reads or
+// writes a label (scripts/n8n_labels_he.py pastes them; scripts/check_labels_he.test.ts holds them equal).
+function labelNames() {
+  return { 'handover': 'הועבר-לנציג', 'handover-collections': 'הועבר-לגבייה', 'handover-operations': 'הועבר-לתפעול',
+           'handover-management': 'הועבר-להנהלה', 'handover-service': 'הועבר-לשירות', 'after-hours': 'מחוץ-לשעות',
+           'escalated': 'לא-נענה-בזמן', 'bank-transfer': 'העברה-בנקאית', 'bot-off': 'בוט-כבוי' };
+}
+function labelKey(label) {
+  const names = labelNames();
+  return Object.keys(names).find((key) => names[key] === label) || label;
+}
+function labelHe(key) {
+  return labelNames()[key] || key;
+}
+// --- end labels ---
+
 // Israel's clock at a moment: day ('Sun'..'Sat'), hour 0-23, minute.
 function israelClock(ms) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -30,10 +49,10 @@ function inOfficeHours(ms) {
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'].includes(t.day) && t.hour >= 9 && t.hour < 17;
 }
 
-// An open conversation carrying the `handover` label.
+// An open conversation carrying the `handover` label (הועבר-לנציג).
 function isOpenHandover(conv) {
   const c = conv || {};
-  return c.status === 'open' && Array.isArray(c.labels) && c.labels.includes('handover');
+  return c.status === 'open' && Array.isArray(c.labels) && c.labels.map(labelKey).includes('handover');
 }
 
 // A stamp (custom attribute) as ms; NaN when it is missing or not a date.

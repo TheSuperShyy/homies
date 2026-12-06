@@ -11,6 +11,30 @@ conversation that produced it.
 
 ## 2026-12-06
 
+### The labels in Hebrew, built and in the sandbox (the meeting's item 6), 15:50-16:15 UTC
+- **The surface, read live:**
+  - The bot finds its labels by English text in four live workflows: Sort (`bot-off`), Decide the routing (writes all but `bot-off`, reads `handover`), the handback ticker (Quiet for 15 minutes?, the shared rules in two nodes, and the `handover` filter) and the health watch (the filter, `bot-off`).
+  - Chatwoot accounts 2 and 3 have no automation rules, macros or saved filters.
+  - On 6 Dec, 15 live chats carried one of the nine labels.
+- **Chatwoot's rename, from 4.16.2's source:**
+  - `Labels::UpdateJob` re-saves each tagged chat. That posts `conversation_updated` to the agent bot, which Sort drops.
+  - It writes no activity message, because there is no user.
+- **The change:**
+  - Three functions (`labelNames`, `labelKey`, `labelHe`) in `n8n_handover_rules.js`, pasted unchanged into Sort, Decide the routing and Quiet for 15 minutes?. Labels are read as keys and written as Hebrew names.
+  - The two filters ask for הועבר-לנציג.
+  - Also `n8n_handover.py`, `n8n_bot_health.py` and `n8n_handback_escalate.py`, so a rebuild keeps it. `chatwoot_sandbox.py` now has the Hebrew titles. `n8n_sandbox.py --with` also applies a module's `sandbox_handover()`.
+- **Checks:**
+  - `check_labels_he.test.ts`, 12 tests: the rules, and Decide the routing run as built with a stand-in clock. On the old `n8n_handover.py`, 8 of them fail.
+  - Every test: 169 of 172 pass; the 3 are the known Windows line-ending route checks.
+  - `check_whatsapp_rules.py --candidate`: 769 pass. `--replay`: 0 replies change.
+- **The sandbox:**
+  - Rebuilt from live with the change, and `debt-tools-sandbox` v25.
+  - Account 3's labels renamed. **Found:** the nine rename jobs ran side by side and undid each other on chats with two labels. 56 of 69 hand-over chats had a mix of names (e.g. `handover` beside הועבר-לגבייה).
+  - The patcher now renames one label at a time, waits until the old name is on no chat, then sweeps chat by chat. The sweep left every name with its original count (69, 21, 4, 34, 10, 23) and none on an old name.
+- **A free check:** a new sandbox chat with `בוט-כבוי`, then a tenant message. Sort answered `_handedOver: true` and Michael sent nothing. The chat was cleaned and resolved after.
+- **The fingerprint, before and after:** "live system unchanged".
+- **Live:** waits for the owner's go: `n8n_labels_he.py --apply --owner-approved`.
+
 ### The chat shortcut's link endpoint and the hourly panel step go live (PR #51, main `1c78b22`), 15:40-15:50 UTC
 - **The PR came from `main` and carried only what goes live.**
   - `doclink.ts` and its route in `index.ts`, plus `supabase_functions.py` and `check_function_syntax.mjs` (each differed from `main` only by this change).

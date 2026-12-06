@@ -143,7 +143,25 @@ const HEBREW = { collections: 'גבייה', operations: 'תפעול', management
 const mention = (d) => '[@' + HEBREW[d] + '](mention://team/' + TEAMS[d] + '/' + d + ')';
 
 const ca = conv.custom_attributes || {};
-const labels = Array.isArray(conv.labels) ? conv.labels : [];
+// --- labels in Hebrew (6 Dec) ---
+// 6 Dec (Homies' onboarding meeting: the labels in Hebrew): Chatwoot shows each label by its Hebrew name, and
+// the code keeps its English key. labelKey() reads a Hebrew name, or the old English one, as the key, and
+// labelHe() writes a key as its Hebrew name. The same three functions sit in every Code node that reads or
+// writes a label (scripts/n8n_labels_he.py pastes them; scripts/check_labels_he.test.ts holds them equal).
+function labelNames() {
+  return { 'handover': 'הועבר-לנציג', 'handover-collections': 'הועבר-לגבייה', 'handover-operations': 'הועבר-לתפעול',
+           'handover-management': 'הועבר-להנהלה', 'handover-service': 'הועבר-לשירות', 'after-hours': 'מחוץ-לשעות',
+           'escalated': 'לא-נענה-בזמן', 'bank-transfer': 'העברה-בנקאית', 'bot-off': 'בוט-כבוי' };
+}
+function labelKey(label) {
+  const names = labelNames();
+  return Object.keys(names).find((key) => names[key] === label) || label;
+}
+function labelHe(key) {
+  return labelNames()[key] || key;
+}
+// --- end labels ---
+const labels = (Array.isArray(conv.labels) ? conv.labels : []).map(labelKey);
 const meta = conv.meta || {};
 // Only a PERSON counts as a takeover. Chatwoot assigns bot-inbox conversations
 // to the agent bot itself; the same three-way test the handback ticker uses.
@@ -382,7 +400,7 @@ const stamp = Object.assign({}, ca, change);
 
 return [{ json: {
   skip, why, upgrade, addition, mode, conv_id: conv.id, dept, team_id: TEAMS[dept], priority,
-  in_hours: inHours, page, labels: want, note, stamp,
+  in_hours: inHours, page, labels: want.map(labelHe), note, stamp,
 } }];
 """
 

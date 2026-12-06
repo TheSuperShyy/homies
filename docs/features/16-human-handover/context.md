@@ -149,6 +149,22 @@ non-emergency gets a second note. The promise backstop also stands down now
 when the tool ran — since 1 Sep it decided on the sentence alone and transferred
 twice.
 
+**The labels have Hebrew names, and the code keeps English keys (6 Dec,
+`scripts/n8n_labels_he.py`).** The office asked for Hebrew labels at its
+onboarding meeting. Chatwoot has no display name for a label, only its title,
+so the title itself becomes Hebrew. Every Code node that reads a label maps it
+to its key with `labelKey()`, and every write maps back with `labelHe()`. Two
+alternatives were rejected:
+- Rewriting each comparison in Hebrew would have touched every rule.
+- Writing both names on every chat would have doubled the chips staff see, and
+  a staff-added `בוט-כבוי` would still not have stopped the bot.
+
+Reading both names also makes the switch safe: a chat still carrying an English
+name during the rename is read the same. A Chatwoot rename runs as a background
+job per label. Run side by side, those jobs undid each other on chats with two
+of the labels (the sandbox, 6 Dec), so the patcher renames one label at a time
+and then sweeps.
+
 ## Constraints
 
 - Chatwoot 4.16.2: `GET /conversations/{id}` with an agent-bot token answers

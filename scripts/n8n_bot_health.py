@@ -159,7 +159,8 @@ else {
     }
     const meta = c.meta || {};
     const person = !!meta.assignee && (meta.assignee_type || 'User') === 'User';
-    const off = person || (c.labels || []).includes('bot-off') || ['resolved', 'snoozed'].includes(c.status);
+    // 6 Dec: labels carry Hebrew names; labelKey() (the rules, pasted above) reads either name.
+    const off = person || (c.labels || []).map(labelKey).includes('bot-off') || ['resolved', 'snoozed'].includes(c.status);
     const reaction = !!(m.content_attributes || {}).is_reaction;
     // A new wait counts only 6 hours back (no alarm about old chats on day one). A wait already reported stays
     // until the bot answers, a person takes the chat, or it is closed.
@@ -333,8 +334,9 @@ def watch(e, pid, or_c, alert_id):
                      "%s/api/v1/accounts/%s/conversations" % (base, CW_ACCOUNT), "httpHeaderAuth", cw)
     handovers["parameters"].update({
         "sendQuery": True,
+        # 6 Dec: the handover label's Hebrew name (labelHe('handover') in n8n_handover_rules.js).
         "queryParameters": {"parameters": [{"name": "status", "value": "open"},
-                                           {"name": "labels[]", "value": "handover"}]}})
+                                           {"name": "labels[]", "value": "הועבר-לנציג"}]}})
     handovers["parameters"]["options"].update(EVERY_PAGE)
     nodes = [
         {"id": "why", "name": "Why this exists", "type": "n8n-nodes-base.stickyNote", "typeVersion": 1,

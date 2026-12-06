@@ -25,8 +25,26 @@ appended to.
 > - **Waiting on the owner:**
 >   - the zip, to hand to the office;
 >   - three repository secrets for the hourly contact panel, `CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID` and `CHATWOOT_API_TOKEN` (values from `.env`). The step skips itself without them.
+> - **IN THE SANDBOX since 6 Dec 16:05 UTC, live on the owner's go: the labels in Hebrew** (`scripts/n8n_labels_he.py`; CONTEXT "The labels' Hebrew names").
+>   - **The names:**
+>     - hand-overs: הועבר-לנציג, and per department הועבר-לגבייה, הועבר-לתפעול, הועבר-להנהלה, הועבר-לשירות;
+>     - the rest: מחוץ-לשעות, לא-נענה-בזמן, העברה-בנקאית, בוט-כבוי.
+>   - **How the code handles it:** it keeps the English keys, reads either name and writes the Hebrew one.
+>   - **Checked, all free:**
+>     - `check_labels_he.test.ts`: 12 tests; 8 fail on the old code.
+>     - The rules gate on the would-be live bot: 769 pass. The replay changed 0 of 1,850 replies.
+>     - The sandbox: `בוט-כבוי` on a fresh chat stopped Michael at Sort.
+>     - The fingerprint: "live system unchanged".
+>   - **In the sandbox:**
+>     - the bot and "Hand to a person" copies were rebuilt from live with the change (`n8n_sandbox.py --apply --with n8n_labels_he`; memory round unchanged);
+>     - `debt-tools-sandbox` is at v25, equal to live's code;
+>     - account 3's labels are renamed and swept: 69 hand-over chats, and none on an old name.
+>   - **To go live, on the owner's word:** `python scripts/n8n_labels_he.py --apply --owner-approved`.
+>     - It changes the four workflows, then renames account 2's nine labels one at a time and sweeps (15 chats).
+>     - Then run `check_whatsapp_rules.py` on live, and `--watch`.
+>     - Undo: `--restore`, then `--undo-labels --apply`.
+>   - **Until then, don't run `n8n_handover.py --apply`, `n8n_bot_health.py --apply` or `n8n_handback_escalate.py --apply`.** They now build the Hebrew version, whose filters would find no hand-over while account 2's labels are still English.
 > - **Not started:**
->   - **Labels in Hebrew.** Change the code first, in the sandbox: 4 live workflows match the English names, and `bot-off` and `handover` matter most. Then rename in Chatwoot, which moves each label on every chat.
 >   - **Michael asks every tenant the address, flat and name,** even when OXS knows the phone. Build it in the sandbox, show the owner examples, and agree the wording with Yariv. Prompt line ~700 tells Michael not to ask a known tenant today.
 >   - **A supplier team, and invoices routed to it:** the managers say who sits in it.
 >   - **Ido's:** the slides, the recording and the two videos, and the Homies Voice training once Yariv says go.

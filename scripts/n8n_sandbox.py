@@ -301,6 +301,15 @@ def main():
     cfg = config(apply)
     router = sandboxify_router(load(LIVE_ROUTER), cfg)
     handover = sandboxify_handover(load(LIVE_HANDOVER), cfg)
+    # 6 Dec (n8n_labels_he.py): a candidate that also changes "Hand to a person" has sandbox_handover(handover),
+    # applied to the handover copy the same way sandbox(bot) is applied to the bot copy below.
+    if "--with" in sys.argv:
+        import importlib
+        for name in sys.argv[sys.argv.index("--with") + 1].split(","):
+            mod = importlib.import_module(name.strip())
+            if hasattr(mod, "sandbox_handover"):
+                handover = mod.sandbox_handover(handover)
+                print("handover copy: with %s" % name.strip())
     print("router copy: %d nodes | handover copy: %d nodes" % (len(router["nodes"]), len(handover["nodes"])))
     if apply:
         cfg["router_id"] = write(router, "SANDBOX_N8N_ROUTER_ID")
