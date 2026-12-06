@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>הומי'ז</title>
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <main class="popup">
+    <form id="open">
+      <label for="phone">פתיחת צ'אט לפי מספר טלפון</label>
+      <div class="row">
+        <input id="phone" autocomplete="off" placeholder="054-1234567">
+        <button type="submit">פתיחה</button>
+      </div>
+      <p id="msg" class="bad"></p>
+    </form>
+
+    <label class="check">
+      <input type="checkbox" id="enabled">
+      <span>כפתור הוואטסאפ ב-OXS פותח את הצ'אט של הומי'ז (במקום וואטסאפ ווב של המשרד)</span>
+    </label>
+
+    <div class="links">
+      <a href="doc.html" target="_blank">קישור למסמך לתבנית</a>
+      <a href="options.html" target="_blank">הגדרות</a>
+    </div>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

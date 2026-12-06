@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>קישור למסמך לתבנית — הומי'ז</title>
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <main>
+    <img src="icons/48.png" alt="" width="40" height="40">
+    <h1>קישור למסמך לתבנית</h1>
+    <p>לשליחת דרישת תשלום, קבלה או כל PDF אחר בתבנית <code>homies_document_he</code>, גם אחרי 24 שעות בלי תשובה מהדייר.</p>
+
+    <label for="file">בוחרים את קובץ ה-PDF</label>
+    <input id="file" type="file" accept="application/pdf,.pdf">
+    <p id="msg"></p>
+
+    <div id="done" hidden>
+      <label for="link">הקישור (כבר הועתק)</label>
+      <div class="row">
+        <input id="link" readonly>
+        <button type="button" id="copy">העתקה</button>
+      </div>
+      <h2>ואז ב-Chatwoot</h2>
+      <ol>
+        <li>בצ'אט של הדייר בוחרים תבנית: <code>homies_document_he</code>.</li>
+        <li>בשדה "הזן כתובת URL" מדביקים את הקישור.</li>
+        <li>בשדה "הזן שם קובץ מסמך" כותבים את השם שהדייר יראה, למשל: דרישת תשלום נובמבר.pdf</li>
+        <li>בשדה "הזן ערך" כותבים מה מצורף, למשל: דרישת התשלום לחודש נובמבר 2026. שולחים.</li>
+      </ol>
+      <p>הקישור עובד 7 ימים, ורק מי שמקבל אותו יכול לפתוח אותו.</p>
+    </div>
+  </main>
+  <script type="module" src="doc.js"></script>
+</body>
+</html>

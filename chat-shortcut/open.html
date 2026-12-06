@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>פתיחת צ'אט — הומי'ז</title>
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <main>
+    <img src="icons/48.png" alt="" width="40" height="40">
+    <h1 id="title">פותח את הצ'אט…</h1>
+    <p id="text"></p>
+
+    <form id="create" hidden>
+      <label for="name">שם איש הקשר</label>
+      <input id="name" autocomplete="off" placeholder="למשל: ישראל ישראלי, דירה 4">
+      <button type="submit" id="go">יצירה ופתיחה</button>
+    </form>
+
+    <p id="links" hidden>
+      <a id="settings" href="options.html">להגדרות</a>
+    </p>
+  </main>
+  <script type="module" src="open.js"></script>
+</body>
+</html>

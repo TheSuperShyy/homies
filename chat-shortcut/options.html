@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>הגדרות — הקיצור לצ'אט של הומי'ז</title>
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <main>
+    <img src="icons/48.png" alt="" width="40" height="40">
+    <h1>הגדרה חד-פעמית</h1>
+    <p>הקיצור פותח צ'אטים ב-Chatwoot בשמך, ולכן הוא צריך את האסימון (קוד הגישה) שלך:</p>
+    <ol>
+      <li>ב-Chatwoot, לוחצים על התמונה או על האות שלך בפינה למטה, ואז על "הגדרות פרופיל".</li>
+      <li>בתחתית העמוד יש "אסימון". לוחצים "עותק".</li>
+      <li>מדביקים כאן ולוחצים "שמירה ובדיקה".</li>
+    </ol>
+    <form id="form">
+      <label for="token">האסימון מ-Chatwoot</label>
+      <input id="token" type="password" autocomplete="off" spellcheck="false">
+      <button type="submit" id="save">שמירה ובדיקה</button>
+    </form>
+    <p id="msg"></p>
+    <p>הקוד נשמר רק בדפדפן הזה, במחשב הזה.</p>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
