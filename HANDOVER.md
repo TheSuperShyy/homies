@@ -8,17 +8,20 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
-> **6 Dec, 09:50 UTC: THE HOURLY OXS SYNC FROM PG_CRON IS IN PLACE, BUT THE TOKEN CAN'T START RUNS YET** (the owner: "ok its in the .env now"; WORKLOG 6 Dec).
-> - **In place:**
->   - `.env` `GITHUB_DISPATCH_TOKEN`, renamed from the owner's `GITHUB_TOKEN`, because `gh` would take that one over its own login. It is fine-grained, on TheSuperShyy, with no expiry.
->   - The vault holds it as `github_dispatch_token`.
->   - Cron job 8 `oxs-sync-dispatch` (`17 * * * *`, `supabase/046_oxs_sync_dispatch.sql`, applied by hand) posts to `oxs-sync.yml/dispatches` on main.
-> - **Blocked:** GitHub answers 403, needing `actions=write`. The token has Actions read only. The owner sets Actions to "Read and write" on the token (same token, nothing to change here).
-> - **Then:**
->   1. Check `select status_code from net._http_response order by id desc limit 3` shows 204 after a :17, and that a `workflow_dispatch` run started.
->   2. Cut `oxs-sync.yml`'s `17 * * * *` to one daily backstop.
->   3. PR both, with 046, to main.
->   - Until then GitHub's cron alone starts runs, every 6 to 9 hours.
+> **6 Dec, LIVE 10:17 UTC: SUPABASE STARTS THE OXS SYNC EVERY HOUR; GITHUB'S CRON IS A DAILY BACKSTOP (PR #50, main fcc1fe2)** (the owner: "ok its in the .env now", then a new token, "ok done"; WORKLOG 6 Dec).
+> - **How it runs:** cron job 8 `oxs-sync-dispatch` (`17 * * * *`, `supabase/046_oxs_sync_dispatch.sql`, applied by hand) posts to `oxs-sync.yml/dispatches` with `{"ref":"main"}`. A run starts within a second. The concurrency group `oxs-sync` queues a run behind one still going.
+> - **Proven:**
+>   - 10:11:17 UTC, by hand: 204, run 47637087387.
+>   - **10:17:00 UTC, the job on its own:** 204, run 47637609281, queued behind the first.
+> - **The token:** fine-grained `homies-oxs-sync` on TheSuperShyy (homies only, Actions read and write, no expiry). It is in `.env` as `GITHUB_DISPATCH_TOKEN` and in the vault as `github_dispatch_token`. Change it in both.
+>   - The owner's first token, "CLIX-HOMIES", lacked Actions write (403 `actions=write`) and is left as it was.
+> - **GitHub's own cron** is `47 2 * * *`, one daily backstop.
+> - **Check it:**
+>   - `select status_code, created from net._http_response order by id desc limit 3`: 204 at each :17.
+>   - `gh run list --workflow oxs-sync.yml`: `workflow_dispatch` runs.
+>   - A 401 or 403 there means the token was changed or revoked.
+> - **Not set:** the dashboard's /sync Run now button needs the same token in Vercel (`GITHUB_DISPATCH_TOKEN`).
+> - **Rollback:** `select cron.unschedule('oxs-sync-dispatch');` and revert #50.
 >
 > **6 Dec, 08:35 UTC: HEALTH CHECK, READ ONLY. EVERYTHING UP, TWO NEW LIVE SLIPS ON WHATSAPP, NOT FIXED** (the owner: "hi do a health check"; WORKLOG 6 Dec).
 > - **Clean:**
@@ -45,7 +48,7 @@ appended to.
 > **4 Dec, 09:04 UTC: THE HOURLY OXS SYNC MISSED ITS FIRST 15 RUNS, THEN RAN 21 MINUTES LATE** (WORKLOG 4 Dec).
 > - GitHub started none of the 15 hourly runs due since the 3 Dec merge (18:17 UTC 3 Dec to 08:17 UTC 4 Dec), with a valid cron and an active workflow. The 16th, the 09:17 slot, started at 09:38:39 UTC and went green. `oxs-requests.yml`'s */15 ran on schedule at 19:04 UTC 3 Dec and next at 09:55:57 UTC 4 Dec.
 > - Run 47301394199, started by hand at 08:52:50 UTC, went green at 09:04:13 UTC with all three steps and the landing check.
-> - **Until the pg_cron dispatch exists (the 3 Dec PR #48 block, waiting on the owner's `GITHUB_DISPATCH_TOKEN`), the sync runs when GitHub gets to it, or when started:** `gh workflow run oxs-sync.yml --repo TheSuperShyy/homies --ref main`.
+> - **Superseded 6 Dec (the top block): Supabase's pg_cron starts it every hour.** Before that, the sync ran when GitHub got to it, or when started: `gh workflow run oxs-sync.yml --repo TheSuperShyy/homies --ref main`.
 >
 > **4 Dec, 08:20-08:50 UTC: PHONE TICKETS REACH OXS, PROVEN LIVE; ONE WHATSAPP FAULT WENT INTO OXS TWICE** (the owner: "make sure the tickets are going in the oxs"; WORKLOG 4 Dec).
 > - **Proven:**

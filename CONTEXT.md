@@ -1491,13 +1491,14 @@ minute 17 of every hour, then the residents and the requests. GitHub's cron only
 asks for that hour (runs started 2.5 to 13.5 hours late on 2-3 Dec), and it
 started none of the first 15 hourly runs (3-4 Dec) and the 16th 21 minutes
 late, so until the fix it runs when GitHub gets to it, or by hand (`gh workflow
-run oxs-sync.yml`). The run that lands on the hour is a pg_cron job calling workflow_dispatch.
-Since 6 Dec that job exists: cron job 8 `oxs-sync-dispatch` (migration 046),
-with the token from the vault's `github_dispatch_token`. It waits only on the
-token getting Actions write (HANDOVER).
+run oxs-sync.yml`). **Since 6 Dec the hourly run comes from Supabase:** pg_cron job 8
+`oxs-sync-dispatch` (migration 046) calls workflow_dispatch at minute 17,
+with the token from the vault's `github_dispatch_token`. The first run it
+started on its own was at 10:17 UTC. GitHub's cron in `oxs-sync.yml` is one
+daily backstop (`47 2 * * *`, PR #50).
 - **What starts the sync, and the token rules (6 Dec):**
-  - pg_cron starts the hourly sync. Once it is proven, GitHub's own cron in
-    `oxs-sync.yml` is only a daily backstop.
+  - pg_cron starts the hourly sync. GitHub's own cron is only the daily
+    backstop; don't put an hourly cron back in the file, or runs come twice.
   - The dispatch token is fine-grained and made on TheSuperShyy, the repo's
     owner, because a collaborator's token can't reach the repo. It has Actions
     read and write on homies only; read alone gets 403 `actions=write` on a

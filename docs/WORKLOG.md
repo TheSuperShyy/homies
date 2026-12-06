@@ -11,7 +11,7 @@ conversation that produced it.
 
 ## 2026-12-06
 
-### The hourly OXS sync from pg_cron: job in place, the token can't start runs yet (Actions read only) (the owner: "ok its in the .env now"), 09:40-09:50 UTC
+### LIVE: Supabase's pg_cron starts the OXS sync every hour (job 8, 204 at 10:17:00 UTC), and GitHub's cron is a daily backstop (PR #50, main fcc1fe2) (the owner: "ok its in the .env now", then a new token, "ok done"), 09:40-10:35 UTC
 - **The token:** the owner saved it in `.env` as `GITHUB_TOKEN`. I renamed the line to `GITHUB_DISPATCH_TOKEN`, value unchanged. Two reasons: `gh` takes any `GITHUB_TOKEN` it finds over its own login, and the docs and the dashboard use the other name. Read back:
   - fine-grained, 93 characters, no expiry;
   - it reads `TheSuperShyy/homies` and `oxs-sync.yml` (id 336938023).
@@ -22,9 +22,20 @@ conversation that produced it.
 - **What it waits on:** the owner sets Actions to "Read and write" on the token, on TheSuperShyy. Editing a fine-grained token's permissions keeps the same token, so nothing changes on our side. Until then job 8 gets a 403 every hour, harmlessly.
 - **The owner: "ok updated it to read and write" (09:50 UTC). Still 403 at 09:52 and 09:54 UTC.** I probed with a ref that does not exist, which gives 422 with write access and starts nothing. `.env` holds the same token (last saved 09:42 UTC, my rename), and it still has only Actions read. Asked the owner to check it is Actions, not Workflows, that Update was pressed, and that it is the same token.
 - **Why (the owner's screenshot of the token list, one token "CLIX-HOMIES", no expiry):** `/user` is TheSuperShyy, so the account is right. But `/user/repos` with it lists only public repos, other owners' among them (CLIX-Main-Team, faphetS, kaiii07, Shaharelhad). A token limited to homies would list homies alone. So its Repository access is "Public repositories", which is read-only by design and ignores Actions write. Asked the owner to set Only select repositories → homies, then Actions Read and write. If anything else uses CLIX-HOMIES, they make a new token instead. The earlier reads passing proved nothing: the repo is public.
-- **Not done yet, on purpose:**
-  - **Cutting GitHub's cron to a daily backstop.** GitHub's cron is still the only thing starting runs.
-  - **The PR to main** with 046 and the cron cut. Both wait for a 204 and a `workflow_dispatch` run.
+  - **Correction:** the `/user/repos` list proves nothing about a token's reach. The new token lists the same public repos of other owners. What is known: CLIX-HOMIES lacked Actions write. The cause, "Public repositories" or Actions left at read, is not proven.
+- **A new token (the owner: "ok done", `.env` saved 10:10:40 UTC):**
+  - `homies-oxs-sync`, on TheSuperShyy, no expiry. The owner was told Only select repositories → homies, Actions Read and write. CLIX-HOMIES was left as it was.
+  - The bad-ref probe got **422** "No ref found", so write access is there.
+  - The vault's `github_dispatch_token` was updated, read back equal to `.env`.
+- **Proven live:**
+  - The job's command, run by hand at 10:11:17 UTC, got **204**. Run 47637087387 (`workflow_dispatch`, main) started at 10:11:18.
+  - **Job 8 on its own at 10:17:00 UTC** (`succeeded`, 1 row) got **204**. Run 47637609281 was created at 10:17:01 and queued behind the first: the concurrency group works.
+- **PR #50, squash-merged, main fcc1fe2** (CI `checks` green, deploy-function skipped, nothing in the function):
+  - `oxs-sync.yml`'s `17 * * * *` became `47 2 * * *`, a daily backstop. The header says Supabase starts the hourly run.
+  - `supabase/046_oxs_sync_dispatch.sql` as applied.
+  - feature/chatbot took the same workflow from main. The worktree `../homie-oxs-pgcron` and the branch `ops/oxs-sync-pgcron` are removed.
+- **Not changed:** the dashboard's /sync Run now button. It reads `GITHUB_DISPATCH_TOKEN` from Vercel, and that is not set.
+- **Rollback:** `select cron.unschedule('oxs-sync-dispatch');` and revert #50.
 
 ### Health check, read only, nothing written or sent (the owner: "hi do a health check"), finished 08:35 UTC
 - **Up and clean:**
