@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-06
 
+### The 12/06 report (in chat, `/reporter`, about 00:15 Philippine time on 7 Dec), 16:15 UTC
+- **Span:** 6 Dec's sitting in the owner's clock, from the health check (16:30) to the Hebrew labels in the sandbox (00:12 on 7 Dec), with no long break, so it all belongs to 6 Dec.
+- **Given:** 7 done bullets and 3 Will lines.
+  - **Done:** the health check; the OXS sync really running every hour, with buildings, flats and tenants checked; the meeting in English; why the meeting's templates didn't arrive (131049); the three new UTILITY templates; the contact panel and the teams in Hebrew; the chat shortcut.
+  - **Will:** the Hebrew labels live on the owner's go; Michael asking every tenant for the address, flat and name; outbound at volume with a collections template.
+
 ### The labels in Hebrew, built and in the sandbox (the meeting's item 6), 15:50-16:15 UTC
 - **The surface, read live:**
   - The bot finds its labels by English text in four live workflows: Sort (`bot-off`), Decide the routing (writes all but `bot-off`, reads `handover`), the handback ticker (Quiet for 15 minutes?, the shared rules in two nodes, and the `handover` filter) and the health watch (the filter, `bot-off`).
