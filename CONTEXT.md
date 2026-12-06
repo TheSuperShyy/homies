@@ -797,6 +797,22 @@ feature 21, "Connected on 3 Nov evening"). These hold from now on:
     are filled. Meta's side: a blank may not open or close the body, and the typed text may not hold line breaks.
   - **The two staff openers are approved on both accounts and synced into inbox 1** (read 19 Nov, about 11:35
     UTC): `homies_hello_he` (fixed) and `homies_message_he` (a free field), both MARKETING, as submitted.
+- **A send that fails with 131049 hit Meta's per-user marketing limit; nothing of ours is at fault (6 Dec).**
+  - **What happened:** in the onboarding meeting, every template staff sent to Or, to Yariv, and to Ido before Ido wrote in failed with it (9 of 9).
+  - **What still worked that day:**
+    - the same templates reached a tenant at 09:38, someone at 12:28 and the owner's +63 at 14:28;
+    - `ticket_resolved_he` (UTILITY) reached Ido.
+  - **The limit (Meta's per-user limits page):**
+    - it counts MARKETING templates only, per recipient, across all businesses;
+    - it is set from "a dynamic view of an individual's recent marketing message read rate and how many messages they currently have in their inbox";
+    - Meta says to wait at least 24 hours before resending, because retrying sooner can block that person for up to 24 hours.
+  - **Categories on Homies' account:**
+    - MARKETING: every staff opener (`homies_hi_he`, `hyy_h_m_pnyytk_dyyn_rlwwntyt`, `homies_hello_he`, `homies_hello_he_v2`, `homies_message_he`);
+    - UTILITY: only `ticket_resolved_he`, `payment_link_he` and `receipt_email_he`.
+  - **Chatwoot can miss Meta's failure.**
+    - 4 of those 9 still read "sent" (one tick), though the rails log has `failed` 131049 for each, 2-3 s after the send.
+    - The record that settles it is the log's `statuses` (`docker logs chatwoot-rails-1 | grep statuses`), matched by the message's `source_id`.
+  - **A contact saved with the trunk 0** (`+9720…`, 14 characters) still delivered twice that day, but the reply lands in the person's older chat under the right number.
 - **Homies' own account gets the four templates before the switch, with Homies' own token (22 Nov).** The owner
   asked to have them approved while ManyChat still runs the number. Templates belong to the account, so nothing
   there touches the number or ManyChat.

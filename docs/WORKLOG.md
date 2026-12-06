@@ -11,6 +11,35 @@ conversation that produced it.
 
 ## 2026-12-06
 
+### Why the meeting's templates didn't arrive: Meta's per-user marketing limit, 131049 (the owner: "so right now why the template message did not arrive"), 14:40-15:00 UTC, read only, nothing sent
+- **Chatwoot's record (inbox 1, 12:28-14:29 UTC):**
+  - Of the staff template sends in the meeting, 5 show `failed` with `external_error` "131049: This message was not delivered to maintain healthy ecosystem engagement" (#156, #157, #161, #162, #164).
+  - 4 show only `sent` (#158, #159, #165, #166).
+- **Meta's statuses in Chatwoot's rails log** (`docker logs chatwoot-rails-1 | grep statuses`, matched by `source_id`):
+  - all 9 are `failed` 131049, 2-5 s after each send;
+  - so Chatwoot dropped the failure on 4 of them.
+- **Who they went to** (numbers compared, not printed):
+  - 5 to Or;
+  - 3 to Yariv's number, saved with the trunk 0;
+  - 1 to Ido's number with the 0, at 13:57, before Ido wrote in at 13:58:47.
+- **Categories on Homies' WABA:** every template tried is MARKETING (`homies_hi_he`, `hyy_h_m_pnyytk_dyyn_rlwwntyt`, `homies_hello_he_v2`).
+- **What delivered:**
+  - `ticket_resolved_he` (UTILITY) to Ido's 0-number at 14:06: `sent`, then `delivered`.
+  - `homies_hi_he` at 12:28 was read within 27 s. The reply landed in #153, the same person's chat under the number without the 0, so it looked unanswered.
+  - The 09:38 "relevant?" template to a tenant was read.
+  - `homies_hi_he` to the owner's +63 at 14:28 was read.
+  - So the number, billing and templates work, and the block is per recipient.
+- **The number:** CONNECTED, GREEN. Overall LIMITED only by 141010 (business verification), plus SIP-calling notes.
+- **Meta's per-user limits page** (read through the web-fetch agent):
+  - marketing templates only;
+  - per user, across all businesses;
+  - set from the person's recent marketing read rate and inbox;
+  - wait at least 24 hours before resending, because earlier retries can block that person for up to 24 hours.
+- **Thursday's bank details** (#142, 3 Dec, 14:23:07 UTC) were typed in inbox 2, the Voice inbox, and have no `source_id`. They never left Chatwoot.
+  - The phone agent's hand-over still opened there then; PR #47 moved it to the caller's WhatsApp chat at 15:47 UTC that day.
+- **Written:** CONTEXT (the "131049" bullet under the template notes) and HANDOVER (the top block, rewritten from "not checked").
+- **Not done:** new UTILITY templates. They would be a write to Homies' Meta and need the owner's go.
+
 ### The chatbot onboarding meeting, put into English (the owner: "open this and summarize create an english version"), finished 14:35 UTC, read only
 - **Source:**
   - The Timeless link was fetched with the tasker skill's `fetch_timeless.py`.

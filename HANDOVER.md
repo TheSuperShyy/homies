@@ -8,15 +8,18 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
-> **6 Dec, 13:32-14:20 UTC: HOMIES' OFFICE REPORTS THAT SENDS FROM THE CHATBOT DON'T ARRIVE (the onboarding meeting; not checked by us)** (the owner: "open this and summarize create an english version"; WORKLOG 6 Dec; the English version is `local/meetings/2026-12-06-chatbot-onboarding-session.md`).
-> - **What they saw:**
->   - Templates staff sent from 077 in Chatwoot showed one tick and never arrived: three to Or, one to Yariv himself, one more that day.
->   - Ido's own test template did arrive.
->   - Thursday 3 Dec: the bank details Yonatan sent in the chatbot, answering Eden's test as a tenant, never arrived.
->   - Yariv: "the most important thing right now".
-> - **Background:**
->   - Templates have not been proven since the move to Homies Management (the 30 Nov blocks below: "templates are unproven", the card unconfirmed).
->   - Each Chatwoot message's status and its `external_error` show what Meta answered.
+> **6 Dec: WHY THE ONBOARDING MEETING'S SENDS DIDN'T ARRIVE (checked read only, 14:40-15:00 UTC; nothing sent or changed)** (the owner: "so right now why the template message did not arrive"; WORKLOG 6 Dec; CONTEXT "131049"; the meeting in English is `local/meetings/2026-12-06-chatbot-onboarding-session.md`).
+> - **The meeting's templates: Meta's per-user marketing limit, error 131049.**
+>   - Every template staff sent during the meeting failed with it: 5 to Or, 3 to Yariv, and 1 to Ido before Ido wrote in.
+>   - All are MARKETING templates. The limit is per recipient and applies to marketing only.
+>   - Meta: wait at least 24 hours before resending to that person.
+>   - Not the number, billing or our setup: the same templates reached a tenant at 09:38, someone at 12:28 (read in 27 s; their reply landed in their older chat, under the number without the 0) and the owner's +63 at 14:28. `ticket_resolved_he` (UTILITY) reached Ido.
+>   - **Chatwoot missed Meta's failure on 4 of them,** so those still show one tick. The rails log has `failed` 131049 for each.
+> - **Thursday's bank details (3 Dec, 14:23 UTC) never left Chatwoot.**
+>   - Yonatan typed them in the Voice inbox (2), in the conversation the phone agent's hand-over opened. There is no WhatsApp id.
+>   - PR #47 moved hand-overs into the caller's WhatsApp chat at 15:47 UTC that day.
+>   - A caller who never wrote on WhatsApp still has no open window, so a reply there needs a template.
+> - **The way out (not started):** utility templates for service follow-ups and collections notices, because the limit doesn't touch them. Making one is a write to Homies' Meta, so it needs the owner's go.
 > - **Their other asks (open, nothing started):**
 >   - Michael asks for the address and flat (and the name) every time, even when OXS knows the phone. The questions are to be agreed with Yariv.
 >   - One click from OXS to the tenant's chat.
