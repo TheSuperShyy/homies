@@ -1491,9 +1491,21 @@ minute 17 of every hour, then the residents and the requests. GitHub's cron only
 asks for that hour (runs started 2.5 to 13.5 hours late on 2-3 Dec), and it
 started none of the first 15 hourly runs (3-4 Dec) and the 16th 21 minutes
 late, so until the fix it runs when GitHub gets to it, or by hand (`gh workflow
-run oxs-sync.yml`). The run
-that lands on the hour is a pg_cron job calling workflow_dispatch, which waits
-on a dispatch token (HANDOVER).
+run oxs-sync.yml`). The run that lands on the hour is a pg_cron job calling workflow_dispatch.
+Since 6 Dec that job exists: cron job 8 `oxs-sync-dispatch` (migration 046),
+with the token from the vault's `github_dispatch_token`. It waits only on the
+token getting Actions write (HANDOVER).
+- **What starts the sync, and the token rules (6 Dec):**
+  - pg_cron starts the hourly sync. Once it is proven, GitHub's own cron in
+    `oxs-sync.yml` is only a daily backstop.
+  - The dispatch token is fine-grained and made on TheSuperShyy, the repo's
+    owner, because a collaborator's token can't reach the repo. It has Actions
+    read and write on homies only; read alone gets 403 `actions=write` on a
+    dispatch.
+  - In `.env` it is `GITHUB_DISPATCH_TOKEN`, never `GITHUB_TOKEN`: `gh` takes
+    any `GITHUB_TOKEN` over its own login, and this token can do nothing else.
+  - Changing the token means updating `.env`, the vault's
+    `github_dispatch_token` and, for the /sync page's Run now, Vercel.
 - **OXS fields are not always strings.** From 2 Dec one building's `number`
   came as a number. `.strip()` on it stopped the tenant import in three runs in
   a row, and nothing was written. Read OXS fields through `str()`. A buildings failure does not stop those two, and
