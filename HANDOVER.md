@@ -1,6 +1,6 @@
 # HANDOVER — Homies, everything you need to take over
 
-**Current as of 2026-12-04.** If you have just been told "read the handover",
+**Current as of 2026-12-06.** If you have just been told "read the handover",
 this file plus `CONTEXT.md` is the whole briefing. Read both, then start
 working. Go to `docs/WORKLOG.md` only when you need to know *why* something
 was decided — it is the chronology with full reasoning, newest first.
@@ -8,6 +8,20 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **6 Dec, 08:35 UTC: HEALTH CHECK, READ ONLY. EVERYTHING UP, TWO NEW LIVE SLIPS ON WHATSAPP, NOT FIXED** (the owner: "hi do a health check"; WORKLOG 6 Dec).
+> - **Clean:**
+>   - n8n: 0 error runs in 48 h. Chatwoot: 0 failed sends.
+>   - 077 GREEN, 8 templates approved.
+>   - Every real ticket is in OXS, with no double since the lock.
+>   - Cron jobs and ticket notices are all fine. The gate passes all 769 cases.
+> - **Open:**
+>   - #144 (operations, after hours since Fri 06:16 UTC) was paged by the Sunday sweep and still has no person's reply.
+>   - The AI wallet has $16.77 left, about two weeks at the current rate.
+>   - No Vapi calls since 26 Nov (incoming) and 3 Dec (debt).
+> - **New live slips, not asked to fix (WhatsApp, sandbox first):**
+>   - #144, 4 Dec: "לצוות" and "שהצוות", the team voice.
+>   - #149, today 07:42 UTC: the yes question came out folded into the flat question in broken Hebrew, and 255-1477-26 (payment, הרצל 112 flat 2, in OXS) opened with no yes.
+>
 > **4 Dec, LIVE 10:28-10:36 UTC: THE PHONE LINE RECORDS A REQUEST, NOT THE TENANT; ONE FAULT OPENED TWICE AT ONCE MAKES ONE TICKET** (the owner: "go ahead and fix 2 and 3"; WORKLOG 4 Dec).
 > - **The incoming phone agent's twin of 6b, live 10:28:54 UTC** (`10ae859a`): the matter only a person can finish is "אתה רושם כבקשה", no longer "במערכת", as on WhatsApp since 3 Dec. One word; live equalled the repo field by field before it and equals it after (`docs/assistant/demo-inbound.md`, "4 Dec"; snapshot `local/vapi-inbound-live-4dec-before-recorded.json`). No test call. WhatsApp also needed Send's code cut for Gemini, so watch the first real call that records a move.
 > - **The lock, PR #49 (main 0ee9734, deployed 10:36:02 UTC):**

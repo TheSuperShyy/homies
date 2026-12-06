@@ -9,6 +9,40 @@ conversation that produced it.
 
 ---
 
+## 2026-12-06
+
+### Health check, read only, nothing written or sent (the owner: "hi do a health check"), finished 08:35 UTC
+- **Up and clean:**
+  - the server's containers, Redis and the certificate;
+  - the dashboard;
+  - n8n: 0 error runs in 48 h;
+  - Chatwoot: 0 failed sends in 48 h;
+  - 077: CONNECTED, GREEN, 8 templates APPROVED. Health reads LIMITED only for 141010 (business not verified), a standing cap.
+- **Tickets:** every real WhatsApp and phone ticket in the window is in OXS, and no same-place pair since the lock (4 Dec 10:36 UTC). The OXS requests sync last wrote at 08:14 UTC today.
+- **Database:** every cron job succeeded in the last 48 h, and every ticket notice was sent.
+- **GitHub:** the hourly OXS sync runs every 6 to 9 hours, all green. The dispatch token is still the fix.
+- **Vapi:** no calls in 48 h. The last incoming call was 26 Nov, the last debt call 3 Dec.
+- **AI wallet (OpenRouter):** $16.77 left. At about $8.22 a week, that is about two weeks.
+- **The Sunday 09:00 sweep** paged #146 and #144 once each.
+  - #146 was answered by staff at 07:22 UTC and resolved.
+  - #144 (operations, after hours since Fri 06:16 UTC) still has no person's reply.
+- **Rules gate:** `check_whatsapp_rules.py`, all 769 cases pass.
+- **Watch since 3 Dec 17:52 UTC:** 29 tenant turns, 7 flags.
+  - 2 known: 255-1469/1470-26 (4 Dec 08:31 UTC), the pair the lock fixed.
+  - 2 new, #144, 4 Dec 06:15-06:16 UTC: "כהערה פנימית לצוות" and "שהצוות", the team voice, against one voice.
+  - 3 new, #149, today 07:41-07:44 UTC, a new tenant in הרצל 112 asking to set up the building fee.
+    - The yes question came out broken, folded into the flat question: "כדי שאוכל לסדר את זה, לפתוח קריאה על תשלום ועד הבית עבור הרצל 112, ובאיזו דירה אתה גר?"
+    - The tenant answered only the flat, then the name. The bot opened 255-1477-26 (payment, flat 2, in OXS) with no yes.
+    - "כדי שאוכל" twice, the clerk's phrase.
+    - Staff marked the conversation pending at 07:45 UTC.
+  - Info only:
+    - one promise ("יחזרו אליך") cut by the filter, 5 Dec 19:18 UTC;
+    - four feminine forms with no feminine cue in the window, to two tenants.
+- **Not checked:** the function's own logs. Supabase removed the `logs.all` endpoint (410). The tickets landing show the function works.
+- **Nothing was changed.** The two new slips are WhatsApp work (sandbox first) and were not asked for.
+
+---
+
 ## 2026-12-04
 
 ### The 12/04 report (in chat, `/reporter`, 18:40 Philippine time), 10:40 UTC
