@@ -11,6 +11,38 @@ conversation that produced it.
 
 ## 2026-12-06
 
+### The chatbot onboarding meeting, put into English (the owner: "open this and summarize create an english version"), finished 14:35 UTC, read only
+- **Source:**
+  - The Timeless link was fetched with the tasker skill's `fetch_timeless.py`.
+  - The page had no AI notes, so the source is the Hebrew transcript itself: 47 minutes, 13:32-14:20 UTC.
+  - Ido trained the Homies office on Chatwoot. Present: Yariv; a colleague on the same login (most likely Eden); Or, Yonatan and Meril.
+- **Written:** `local/meetings/2026-12-06-chatbot-onboarding-session.md` (gitignored).
+  - It holds a summary, Clix's list and the whole meeting in English.
+  - A phone number read out in the meeting is left out.
+- **Reported in the meeting, not checked by us:**
+  - Templates staff sent from 077 in Chatwoot showed one tick and never arrived:
+    - three to Or;
+    - one to Yariv himself;
+    - one more earlier that day.
+  - Ido's own template to himself did arrive.
+  - Thursday 3 Dec, Eden's test:
+    - Eden, posing as a tenant, asked the phone agent for bank details;
+    - the agent passed it to the chatbot, and Yonatan replied there;
+    - the reply never arrived (one tick).
+  - Yariv called it "the most important thing right now".
+- **Asked of us:**
+  1. Fix sending.
+  2. Michael asks every tenant for their address and flat, even when OXS knows the phone (people with several flats, new tenants not in OXS yet), and for their name. The questions are to be agreed with Yariv.
+  3. A one-click way from OXS to the tenant's Chatwoot chat. OXS won't integrate; Ido's idea is a small tool on each staff computer.
+  4. Outbound messages at volume: no adding contacts one by one, and a collections template with the payment demand attached (the "Payment" template needs refining).
+  5. Teams set up with the managers, with invoices routed to the right team.
+  6. Labels in Hebrew.
+  7. The slides, the recording and the two new tutorial videos sent.
+  8. Homies Voice training once Yariv gives the go.
+- **Nothing changed** in the bot, Chatwoot or Meta.
+  - CONTEXT: no standing decision changed; the asks wait on the owner.
+  - HANDOVER: the reported sending fault and the asks, at the top.
+
 ### Buildings and apartments, checked against the hourly run (the owner: "the most important thing is the buildings and apartment sync"), 10:25-10:35 UTC, read only
 - **The dispatch run applied.** The Buildings step of 47637087387 shows:
   - OXS's 211 buildings (188 active, 23 disabled) and 4,423 flats;

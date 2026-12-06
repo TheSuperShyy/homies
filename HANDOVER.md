@@ -8,6 +8,23 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **6 Dec, 13:32-14:20 UTC: HOMIES' OFFICE REPORTS THAT SENDS FROM THE CHATBOT DON'T ARRIVE (the onboarding meeting; not checked by us)** (the owner: "open this and summarize create an english version"; WORKLOG 6 Dec; the English version is `local/meetings/2026-12-06-chatbot-onboarding-session.md`).
+> - **What they saw:**
+>   - Templates staff sent from 077 in Chatwoot showed one tick and never arrived: three to Or, one to Yariv himself, one more that day.
+>   - Ido's own test template did arrive.
+>   - Thursday 3 Dec: the bank details Yonatan sent in the chatbot, answering Eden's test as a tenant, never arrived.
+>   - Yariv: "the most important thing right now".
+> - **Background:**
+>   - Templates have not been proven since the move to Homies Management (the 30 Nov blocks below: "templates are unproven", the card unconfirmed).
+>   - Each Chatwoot message's status and its `external_error` show what Meta answered.
+> - **Their other asks (open, nothing started):**
+>   - Michael asks for the address and flat (and the name) every time, even when OXS knows the phone. The questions are to be agreed with Yariv.
+>   - One click from OXS to the tenant's chat.
+>   - Outbound messages at volume: no adding contacts one by one, and a collections template with the payment demand attached.
+>   - Teams set up with the managers, and labels in Hebrew.
+>   - The slides, the recording and the two tutorial videos sent.
+>   - Homies Voice training once Yariv says go.
+>
 > **6 Dec, LIVE 10:17 UTC: SUPABASE STARTS THE OXS SYNC EVERY HOUR; GITHUB'S CRON IS A DAILY BACKSTOP (PR #50, main fcc1fe2)** (the owner: "ok its in the .env now", then a new token, "ok done"; WORKLOG 6 Dec).
 > - **How it runs:** cron job 8 `oxs-sync-dispatch` (`17 * * * *`, `supabase/046_oxs_sync_dispatch.sql`, applied by hand) posts to `oxs-sync.yml/dispatches` with `{"ref":"main"}`. A run starts within a second. The concurrency group `oxs-sync` queues a run behind one still going.
 > - **Proven:**
