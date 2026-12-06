@@ -23,6 +23,8 @@ appended to.
 >   - **The package:** `local/homies-chat-shortcut.zip` (gitignored, built from main): the folder `homies-chat-shortcut/` plus `התקנה.html`, the Hebrew install steps (Developer mode, Load unpacked, pin it, then the token "אסימון" from "הגדרות פרופיל").
 >   - **Unproven:** which link the real OXS icon opens. The rules cover `web.whatsapp.com/send`, `api.whatsapp.com/send` and `wa.me` from any `oxs.co.il` page, and right-click is the fallback. The first click on an office computer settles it.
 > - **Waiting on the owner:**
+>   - the go for the Hebrew labels (below);
+>   - the update for Yariv (drafted 6 Dec in the session's last reply, Hebrew WhatsApp style), which also asks the two things only Homies can answer (below);
 >   - the zip, to hand to the office;
 >   - three repository secrets for the hourly contact panel, `CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID` and `CHATWOOT_API_TOKEN` (values from `.env`). The step skips itself without them.
 > - **IN THE SANDBOX since 6 Dec 16:05 UTC, live on the owner's go: the labels in Hebrew** (`scripts/n8n_labels_he.py`; CONTEXT "The labels' Hebrew names").
@@ -45,7 +47,10 @@ appended to.
 >     - Undo: `--restore`, then `--undo-labels --apply`.
 >   - **Until then, don't run `n8n_handover.py --apply`, `n8n_bot_health.py --apply` or `n8n_handback_escalate.py --apply`.** They now build the Hebrew version, whose filters would find no hand-over while account 2's labels are still English.
 > - **Not started:**
->   - **Michael asks every tenant the address, flat and name,** even when OXS knows the phone. Build it in the sandbox, show the owner examples, and agree the wording with Yariv. Prompt line ~700 tells Michael not to ask a known tenant today.
+>   - **Michael asks every tenant the address, flat and name,** even when OXS knows the phone. Ido promised the exact questions would be agreed with Yariv, so it starts with his answer.
+>     - **Today** (prompt lines 698-722): a tenant OXS knows is never asked these. Michael confirms the building and flat inside the "open a ticket?" question. He asks only when OXS lists several flats.
+>     - **Proposed in the Yariv update:** after the tenant says what happened, and before any ticket or account check, every tenant is asked "מה השם שלך, ובאיזו כתובת ודירה מדובר?". A ticket follows what the tenant said, and a difference from OXS goes in the team's note. The alternative put to him: ask it at the start of the chat.
+>     - **Then:** the sandbox, Claude-played examples for the owner, and live on the owner's go. The incoming phone agent's twin is owed with it.
 >   - **A supplier team, and invoices routed to it:** the managers say who sits in it.
 >   - **Ido's:** the slides, the recording and the two videos, and the Homies Voice training once Yariv says go.
 >
