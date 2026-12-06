@@ -8,6 +8,18 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **6 Dec, 09:50 UTC: THE HOURLY OXS SYNC FROM PG_CRON IS IN PLACE, BUT THE TOKEN CAN'T START RUNS YET** (the owner: "ok its in the .env now"; WORKLOG 6 Dec).
+> - **In place:**
+>   - `.env` `GITHUB_DISPATCH_TOKEN`, renamed from the owner's `GITHUB_TOKEN`, because `gh` would take that one over its own login. It is fine-grained, on TheSuperShyy, with no expiry.
+>   - The vault holds it as `github_dispatch_token`.
+>   - Cron job 8 `oxs-sync-dispatch` (`17 * * * *`, `supabase/046_oxs_sync_dispatch.sql`, applied by hand) posts to `oxs-sync.yml/dispatches` on main.
+> - **Blocked:** GitHub answers 403, needing `actions=write`. The token has Actions read only. The owner sets Actions to "Read and write" on the token (same token, nothing to change here).
+> - **Then:**
+>   1. Check `select status_code from net._http_response order by id desc limit 3` shows 204 after a :17, and that a `workflow_dispatch` run started.
+>   2. Cut `oxs-sync.yml`'s `17 * * * *` to one daily backstop.
+>   3. PR both, with 046, to main.
+>   - Until then GitHub's cron alone starts runs, every 6 to 9 hours.
+>
 > **6 Dec, 08:35 UTC: HEALTH CHECK, READ ONLY. EVERYTHING UP, TWO NEW LIVE SLIPS ON WHATSAPP, NOT FIXED** (the owner: "hi do a health check"; WORKLOG 6 Dec).
 > - **Clean:**
 >   - n8n: 0 error runs in 48 h. Chatwoot: 0 failed sends.

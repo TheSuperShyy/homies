@@ -11,6 +11,19 @@ conversation that produced it.
 
 ## 2026-12-06
 
+### The hourly OXS sync from pg_cron: job in place, the token can't start runs yet (Actions read only) (the owner: "ok its in the .env now"), 09:40-09:50 UTC
+- **The token:** the owner saved it in `.env` as `GITHUB_TOKEN`. I renamed the line to `GITHUB_DISPATCH_TOKEN`, value unchanged. Two reasons: `gh` takes any `GITHUB_TOKEN` it finds over its own login, and the docs and the dashboard use the other name. Read back:
+  - fine-grained, 93 characters, no expiry;
+  - it reads `TheSuperShyy/homies` and `oxs-sync.yml` (id 336938023).
+- **Done, in our Supabase:**
+  - The token went into the vault as `github_dispatch_token`, read back equal to `.env`.
+  - `supabase/046_oxs_sync_dispatch.sql` was applied by hand in one transaction. It is cron job 8, `oxs-sync-dispatch`, at `17 * * * *`: a `net.http_post` to `oxs-sync.yml/dispatches` with `{"ref":"main"}`.
+- **The job's own command, run once at 09:43:16 UTC:** GitHub answered **403** "Resource not accessible by personal access token". A direct POST names what is missing: `x-accepted-github-permissions: actions=write`. The token has Actions read, not read and write. No run started.
+- **What it waits on:** the owner sets Actions to "Read and write" on the token, on TheSuperShyy. Editing a fine-grained token's permissions keeps the same token, so nothing changes on our side. Until then job 8 gets a 403 every hour, harmlessly.
+- **Not done yet, on purpose:**
+  - **Cutting GitHub's cron to a daily backstop.** GitHub's cron is still the only thing starting runs.
+  - **The PR to main** with 046 and the cron cut. Both wait for a 204 and a `workflow_dispatch` run.
+
 ### Health check, read only, nothing written or sent (the owner: "hi do a health check"), finished 08:35 UTC
 - **Up and clean:**
   - the server's containers, Redis and the certificate;
