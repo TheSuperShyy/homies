@@ -44,7 +44,10 @@ conversation that produced it.
   - The gate on live with the replay: all green. `--watch 2026-12-07T11:40` at 11:42: 0 resident turns yet.
 - **No PR to main:** n8n workflows go live by hand behind their own gates (feature 22). Main carries none of the bot's scripts; its `MEMORY_EPOCH` is 50, and the 3 Dec bot changes are not on it either. HANDOVER's "a PR to main" step for no. 2 was wrong and is gone.
 - **Undo:** `n8n_whatsapp_askwho.py --restore` puts back the workflow from before 11:40:58, so it would take template release out too. `n8n_whatsapp_template_release.py --restore` keeps no. 2.
-- **Owed:** the incoming phone agent's twin; the owner's real tests (a template answered "כן"; from their own number, a ticket on another flat, to see the note).
+- **The template fix, proven live by the owner's own test** (their screenshot; the owner asked whether it goes "to the chatbot we have right now or a different branch": the same live bot, no other branch):
+  - 11:49:34 UTC, execution 240748: their template `hyy_h_m_pnyytk_dyyn_rlwwntyt` ("is your request still relevant?") went through Sort's claim branch as template release v1, `claim_user` null, so the sender came off the chat.
+  - 11:55:46, execution 240764: their tap "כן, אשמח לעזרה" reached Michael, who answered "with pleasure, Asaf, what would you like to do?" with the two buttons. 11:56:41, execution 240776: their tap "פתיחת קריאת שירות" reached him too.
+- **Owed:** the incoming phone agent's twin; the owner's test of the note (from their own number, a ticket on another flat).
 
 ### "When I click yes the bot is not responding": a staff template held the chat; fixed in the sandbox, live waits for the owner (the owner, with Or's handset screenshot: "when i click yes the bot is not responding fix this pls"), 11:15-11:45 UTC
 - **What happened, read:**
