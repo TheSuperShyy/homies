@@ -17,6 +17,8 @@ conversation that produced it.
 - **Applied by hand, 15:46:10 UTC,** with the new `scripts/supabase_sql.py` (one file through the Management API; the ledger stops at 038). Read back: job 7, `*/10`, active, wait on, 150000. The job as it was is saved in the scratchpad, and 044 holds it.
 - **Load test:** 60 late flats marked to be read again (`detail_fp` null, which only rewrites the same figures from OXS), so the 15:50 pass ran a full budget.
 - `index.ts`: the handler's comment now says pg_cron sends "wait"; no code change. Syntax check ok.
+- **Proven on the 15:50 pass under the new job:** 47 flats in 95.9 s, 0 failed, 0 mismatched, and `finish` ran. pg_net got the pass's own result (200, not timed out). `last_run_at` moved to 15:51:36, backlog 13 for 16:00.
+- **PR #54** (047, `supabase_sql.py`, the comment), built from main: CI green, squash-merged 15:53:42 (ec41ad8). `deploy-function` green.
 
 ### This month counts as debt on the Dialer and in the debt call (Yariv, in the group: his dialer call showed October-November, ₪2,712, and "גם חודש נוכחי באם לא שולם - הוא חוב"), 14:35-15:10 UTC
 - **Read first:** the 3 Dec open question (#142), left for the owner. `charges` held OXS's `totalDebt`, the late months only. `itemsOf()` skipped `month >= this month`, and the queue views build the Dialer's amount and `{{months_phrase}}` from charges. `get_balance` already added the open month from `oxs_debt_flats.with_month` (29 Nov), except on a call we placed.
