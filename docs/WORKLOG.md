@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### The debt sync's cut-off fixed: pg_cron waits for the pass (the owner: "go fix the sync cut off too"), 15:35-16:00 UTC
+- **Why this fix:** a background pass was cut off at about 85-90 s (15:00 and 15:10), while every pass run with `"wait": true` finished: eleven, at 96-98 s each. So the trigger waits, and the sync's code is unchanged.
+- **Migration 047, `supabase/047_oxs_debts_sync_wait.sql`:** `cron.schedule('oxs-debts-sync', ...)` replaces job 7 by name, with the body `{"message":{"type":"oxs-debts-sync","wait":true}}` and `timeout_milliseconds` 150000 (was 10000). net.http_post still returns at once; pg_net waits in its own worker.
+- **Applied by hand, 15:46:10 UTC,** with the new `scripts/supabase_sql.py` (one file through the Management API; the ledger stops at 038). Read back: job 7, `*/10`, active, wait on, 150000. The job as it was is saved in the scratchpad, and 044 holds it.
+- **Load test:** 60 late flats marked to be read again (`detail_fp` null, which only rewrites the same figures from OXS), so the 15:50 pass ran a full budget.
+- `index.ts`: the handler's comment now says pg_cron sends "wait"; no code change. Syntax check ok.
+
 ### This month counts as debt on the Dialer and in the debt call (Yariv, in the group: his dialer call showed October-November, ₪2,712, and "גם חודש נוכחי באם לא שולם - הוא חוב"), 14:35-15:10 UTC
 - **Read first:** the 3 Dec open question (#142), left for the owner. `charges` held OXS's `totalDebt`, the late months only. `itemsOf()` skipped `month >= this month`, and the queue views build the Dialer's amount and `{{months_phrase}}` from charges. `get_balance` already added the open month from `oxs_debt_flats.with_month` (29 Nov), except on a call we placed.
   - Yariv's flat (his 14:28 UTC call, no answer): October and November at ₪1,356 each, ₪2,712; OXS's total with this month ₪4,068.

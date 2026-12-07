@@ -5997,8 +5997,9 @@ Deno.serve(async (req) => {
         headers: { "content-type": "application/json" },
       });
     }
-    // Feature 24. pg_cron does not wait (the run goes on after the answer); a script that sends
-    // "wait": true gets the run's own result.
+    // Feature 24. "wait": true runs the pass inside the request and answers with its result. pg_cron
+    // sends it since 7 Dec (migration 047): a pass left to run after the answer was cut off at about
+    // 85-90 s with a backlog, before oxs_debt_finish. Without "wait" the pass still runs in the background.
     if (type === "oxs-debts-sync") {
       if (message?.wait === true) {
         return new Response(JSON.stringify(await oxsDebtsSync()), {
