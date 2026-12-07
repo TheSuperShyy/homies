@@ -257,12 +257,14 @@ export function openThisMonth(
 /**
  * Each phone's own flat: the one it owes most on. Its building and number become the resident's,
  * where the payment link and the balance lookup look. `phoneOf` is the phone each flat is on.
+ * Since 8 Dec a flat that owes only this month counts (`with_month`, migration 048: such flats are on
+ * the Dialer now); the most overdue still wins.
  */
 export function homeFlats(flats: Flat[], phoneOf: (f: Flat) => string | null): Map<string, string> {
   const best = new Map<string, Flat>();
   for (const f of flats) {
     const phone = phoneOf(f);
-    if (!phone || !(f.overdue > 0)) continue;
+    if (!phone || !(f.with_month > 0)) continue;
     const have = best.get(phone);
     if (!have || f.overdue > have.overdue || (f.overdue === have.overdue && f.ref < have.ref)) best.set(phone, f);
   }
