@@ -33,6 +33,21 @@ conversation that produced it.
   - `--cap D` stops the run before the next scenario once it has spent D dollars (the owner's $1 line). `--fresh` is not used: its rebuild passes `--section6` and none of the `--with` modules, so it would take no. 2 out of the copy.
   - Spends OpenRouter: the driver's estimate is $0.45 for three scenarios; the wallet had $14.58.
   - The sandbox function fakes every write (`guard.ts`: a ticket gets a 999-9… number and is never stored), so the team's note cannot show in the sandbox: `Read the new ticket` finds no row.
+- **The first run, 10:57-11:05 UTC** ($0.59; `local/sandbox/runs/2026-12-07-1105.md`), 1 of 3 passed:
+  - In all three chats the reply to the first message was the name-and-address question, with no ticket and no "checking" note before it.
+  - The payment chat (Yariv) passed: "checking" came only after the answer, then the card link for flat 3.
+  - The two ticket chats asked the yes with the tenant's own building and flat (Ido flat 1; Assaf flat 5, not the flat 2 on file). On the yes, both said the system had a fault.
+- **Why the tickets failed: a sandbox defect since 6 Dec, not no. 2.**
+  - In n8n executions 240480, 240513 and 240523, open_request had the right inputs (the tenant's own flat and name) and answered `TypeError: Cannot read properties of null (reading 'duplicate')`.
+  - Since PR #49 (6 Dec), the live open_request opens through the `open_request_insert` RPC with `.single()` and reads `duplicate`, `reference` and `id` (`supabase/045_open_request_lock.sql`: id, reference, duplicate, description).
+  - `debt-tools-sandbox/guard.ts` answered every RPC with `null`, so every sandbox ticket has failed since 6 Dec.
+- **Fixed in the sandbox only:**
+  - `guard.ts` answers `open_request_insert` as a new ticket: an id, a 999-9… reference, duplicate false and the description, as an object for `.single()`. The reference maker is shared with the `requests` insert. Every other RPC (dialer, debt sync, charge attempts) still answers `null`; none is on the bot's path.
+  - `check_sandbox_guard.test.ts` has a case for it. It failed first with the sandbox's own error; 8 of 8 pass now.
+  - `sandbox_function.py --apply`: version 26, ACTIVE.
+  - CONTEXT ("Sandbox first") now says the guard must answer what the live code reads.
+- **The sandbox bot was rebuilt for clean memory:** round 70 at 11:10:31 UTC, `n8n_sandbox.py --apply --with n8n_labels_he,n8n_whatsapp_askwho --fresh-memory`, 69 nodes, askwho v1 present. The live bot is untouched: updatedAt 3 Dec 17:55:09, 62 nodes, no askwho.
+- **Running again: only the two ticket chats** (`sandbox_drive.py --run askwho_known,askwho_moved --cap 1`, about $0.40).
 
 ### File size limits for staff attachments, read (the owner: "what is the file size limit on the pdf or attachment"), 10:50 UTC
 - **Chatwoot:** 40 MB per file. That is `MAXIMUM_FILE_UPLOAD_SIZE`, unset on the box, so the default from `Attachment#validate_file_size`.

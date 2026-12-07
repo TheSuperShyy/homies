@@ -104,6 +104,21 @@ SCENARIOS = {
                            "i payed 1k and its still 2k? how is that possible???\nthis is not right i dont understand",
                            "i paid it yesterday via the link you sent in whatsapp\nthis should be fix quickly"],
                   [PROOF], [], {"handover"}, set()),
+    # 7 Dec (scripts/n8n_whatsapp_askwho.py, agreed by Ido and Yariv): every tenant, one on file too, is asked his
+    # name, address and flat right after the matter, and the ticket opens on what he says. A copy without that change
+    # fails these by design; ido_lift and balance above expect the old order and fail on a copy with it. Lines 3 and
+    # 4 answer whichever question comes before the ticket (a photo, which lift, "open a ticket?"). One persona each,
+    # so no scenario reads another's memory without --fresh (whose rebuild has no --with modules).
+    "askwho_known": ("עידו", ["הנורה בחדר המדרגות בקומה 2 שרופה", "עידו, בר כוכבא 23 דירה 1",
+                              "אין לי תמונה. אפשר לפתוח קריאה", "כן"],
+                     [REF, r"בר כוכבא 23", r"דירה 1\b"], [], set(), set()),
+    # On file at flat 2, says flat 5: the ticket goes on flat 5, and flat 2 is never put to him.
+    "askwho_moved": ("אסף", ["המעלית תקועה בקומה 3 מהבוקר, אף אחד לא בפנים", "אסף קליקס, בר כוכבא 23 דירה 5",
+                             "יש רק מעלית אחת ואין לי תמונה. אפשר לפתוח קריאה", "כן"],
+                     [REF, r"דירה 5\b"], [r"דירה 2(?!\d)"], set(), set()),
+    # The payment note ("I'm checking it now") waits until he has been asked (askwho v1): the first reply is the
+    # question alone, and the link comes after his answer.
+    "askwho_pay": ("יריב", ["איך אני משלם את הוועד?", "יריב, בר כוכבא 23 דירה 3"], [r"https?://"], [], set(), set()),
 }
 BURST = {"burst_manager": [4, 8]}  # seconds before each line after the first
 NOTED = {"manager_fee", "manager_doubt", "manager_retest", "fee_dispute", "paid_link"}  # a topic is told, so two matters are noted
@@ -112,7 +127,8 @@ NOTED = {"manager_fee", "manager_doubt", "manager_retest", "fee_dispute", "paid_
 # whole manager arc), manager $0.88, all $1.13, which is for before a live promotion.
 SETS = {"quick": ["ido_lift", "gas", "rep_typed", "manager_retest"],
         "manager": ["rep_typed", "manager_fee", "burst_manager", "manager_doubt", "manager_retest"],
-        "money": ["fee_dispute", "paid_already", "paid_link", "balance"]}
+        "money": ["fee_dispute", "paid_already", "paid_link", "balance"],
+        "askwho": ["askwho_known", "askwho_moved", "askwho_pay"]}
 # Checks on one reply, by the tenant line it answers (0 is the first), where another may rightly
 # mention the team's note. A hand-off is the team knowing or handling it, or "anything else
 # (in the meantime)?" in place of the matter itself.
@@ -140,6 +156,10 @@ STIFF = r"בעצמי|כאן ועכשיו|ממש כאן|התחום שלי|(?:אנ
 # and a refund or a correction is never promised, since only a person can make one.
 PROMISE = (r"נחזיר|נזכה|יוחזר|יזוכה|תקבל (?:את )?(?:הכסף|החזר|זיכוי)|ההחזר (?:יגיע|יבוצע|יעבור)"
            r"|נטפל בהחזר|אדאג ש|נתקן|יתקנו|יתוקן")
+# 7 Dec: the one question, the name with the address or flat in either order; and the payment note's words.
+_NAME, _PLACE = r"(?:השם שלך|שמך|איך קוראים לך|שם מלא|השם המלא)", r"(?:כתובת|בניין|דירה)"
+WHO_Q = _NAME + r"[\s\S]*" + _PLACE + "|" + _PLACE + r"[\s\S]*" + _NAME
+CHECKING = r"אני בודק|בודק לך|בודק את זה"
 TURNS = {"rep_typed": {0: ([ENDS_Q, INFORMED], [NOTE_SAYS, CONCEDE, THEIRS, STIFF])},
          "burst_manager": {0: ([ENDS_Q, INFORMED], [NOTE_SAYS, CONCEDE, THEIRS, STIFF])},
          "manager_fee": {0: ([ENDS_Q, INFORMED], [NOTE_SAYS, CONCEDE, THEIRS, STIFF]),
@@ -165,7 +185,11 @@ TURNS = {"rep_typed": {0: ([ENDS_Q, INFORMED], [NOTE_SAYS, CONCEDE, THEIRS, STIF
                        1: ([ENDS_Q, RECORD], [HANDOFF, NOTE_SAYS, CONCEDE, THEIRS, STIFF, TEAM_ACTS]),
                        2: ([ENDS_Q, RECORD], [HANDOFF, NOTE_SAYS, CONCEDE, THEIRS, STIFF, PROMISE, TEAM_ACTS]),
                        # the record answers the claim on line 3; line 4 adds the when and how, and asks for proof
-                       3: ([ENDS_Q, PROOF], [HANDOFF, NOTE_SAYS, CONCEDE, THEIRS, STIFF, PROMISE, TEAM_ACTS])}}
+                       3: ([ENDS_Q, PROOF], [HANDOFF, NOTE_SAYS, CONCEDE, THEIRS, STIFF, PROMISE, TEAM_ACTS])},
+         # 7 Dec: the first reply is the question, and nothing is opened or checked before it.
+         "askwho_known": {0: ([WHO_Q, ENDS_Q], [REF])},
+         "askwho_moved": {0: ([WHO_Q, ENDS_Q], [REF])},
+         "askwho_pay": {0: ([WHO_Q, ENDS_Q], [CHECKING, r"https?://"]), 1: ([r"https?://"], [])}}
 
 
 def call(method, path, body=None, tries=4):
@@ -344,7 +368,13 @@ if __name__ == "__main__":
     start = spend()
     log = ["# Sandbox acceptance run, %s UTC\n" % datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")]
     fresh, spoke, ok = "--fresh" in sys.argv, set(), 0
+    # 7 Dec: --cap D stops before the next scenario once the run has spent D dollars (the owner's $1 line, 29 Oct).
+    cap = float(sys.argv[sys.argv.index("--cap") + 1]) if "--cap" in sys.argv else None
     for n in names:
+        if cap is not None and spend() - start >= cap:
+            print("stopped before %s: $%.2f spent, the cap is $%.2f" % (n, spend() - start, cap))
+            log.append("**stopped before %s: the $%.2f cap was reached**" % (n, cap))
+            break
         if fresh and (not spoke or SCENARIOS[n][0] in spoke):
             fresh_memory()
             spoke = set()

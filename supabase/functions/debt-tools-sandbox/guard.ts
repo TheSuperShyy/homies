@@ -14,6 +14,10 @@
  *     ticket (the highest real serial is about 29,000), so a lookup by it finds nothing.
  *     The serial is random, not counted: a counter restarts with every cold
  *     start, and the 27 Oct run gave two tickets the same number.
+ *     The open_request_insert RPC, which opens every ticket since PR #49 (6 Dec),
+ *     answers as a new ticket would (id, reference, duplicate false, description):
+ *     its old "null" crashed every sandbox ticket. Nothing is stored here, so a
+ *     ticket is never a duplicate. Every other RPC answers null.
  *   - Every other host (OXS, Chatwoot, Meta, OpenRouter, Vapi, n8n) and every
  *     other Supabase path are refused with 503, which the live code already
  *     treats as "not available".
@@ -30,12 +34,25 @@ export function decide(method: string, url: string, supabaseUrl: string): Decisi
   return "refuse";
 }
 
+function fakeReference(): string {
+  const serial = 900001 + Math.floor(Math.random() * 99999);
+  return `999-${serial}-${String(new Date().getUTCFullYear()).slice(-2)}`;
+}
+
 export function fakeWrite(
   method: string, url: string, body: string | null, accept: string, prefer: string,
 ): { status: number; body: string | null } {
   const path = new URL(url).pathname;
   const m = method.toUpperCase();
   if (path.startsWith("/storage/v1/")) return { status: 200, body: JSON.stringify({ Key: "sandbox" + path }) };
+  const single = accept.includes("application/vnd.pgrst.object+json");
+  if (path === "/rest/v1/rpc/open_request_insert") {
+    let args: Record<string, unknown> = {};
+    try { args = body ? JSON.parse(body) : {}; } catch { args = {}; }
+    const row = { id: crypto.randomUUID(), reference: fakeReference(), duplicate: false,
+      description: args.p_description ?? null };
+    return { status: 200, body: JSON.stringify(single ? row : [row]) };
+  }
   if (path.startsWith("/rest/v1/rpc/")) return { status: 200, body: "null" };
   if (m === "DELETE") return { status: 204, body: null };
   if (!prefer.includes("return=representation")) return { status: m === "POST" ? 201 : 204, body: null };
@@ -46,13 +63,9 @@ export function fakeWrite(
   const now = new Date().toISOString();
   const rows = list.map((r) => {
     const row: Record<string, unknown> = { id: crypto.randomUUID(), created_at: now, ...r };
-    if (table === "requests" && m === "POST") {
-      const serial = 900001 + Math.floor(Math.random() * 99999);
-      row.reference = `999-${serial}-${String(new Date().getUTCFullYear()).slice(-2)}`;
-    }
+    if (table === "requests" && m === "POST") row.reference = fakeReference();
     return row;
   });
-  const single = accept.includes("application/vnd.pgrst.object+json");
   return { status: m === "POST" ? 201 : 200, body: JSON.stringify(single ? rows[0] ?? null : rows) };
 }
 

@@ -3685,6 +3685,9 @@ feature-19 copy with `scripts/n8n_sandbox.py --apply --with <carrier> --fresh-me
   sandbox ticket failed ("Cannot read properties of null (reading 'duplicate')") until the fake answered as a new
   ticket (7 Dec, sandbox function v26). A change to how the live code writes is a change to `guard.ts` too, with
   a case in `scripts/check_sandbox_guard.test.ts`.
+- **`sandbox_drive.py --fresh` drops every `--with` change (7 Dec).** Its memory push runs `n8n_sandbox.py --apply
+  --section6 --fresh-memory`, which rebuilds the copy from live with no carrier. While a change is sandbox-only,
+  push clean memory by hand with the same `--with` list, then drive without `--fresh`.
 - **A copy can leak through what is not a URL.** "Hand to a person" sends email since 26 Nov, and the isolation check
   read URLs only. Every Send Email node in a copy now mails the sandbox's address alone, and the check fails on any
   other.

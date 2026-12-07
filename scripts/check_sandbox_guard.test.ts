@@ -42,6 +42,27 @@ test("a ticket insert that asks for its row gets a fake reference in the live sh
   assert.ok(row.id);
 });
 
+test("opening a ticket through open_request_insert gets a new ticket's row, never null", () => {
+  // Since PR #49 (6 Dec) open_request calls db.rpc("open_request_insert", ...).single() and reads
+  // data.duplicate, data.reference and data.id (supabase/045_open_request_lock.sql). "null" crashed
+  // every sandbox ticket: "Cannot read properties of null (reading 'duplicate')".
+  const args = JSON.stringify({ p_type: "repair", p_description: "x", p_building: "b", p_unit: "1" });
+  const one = fakeWrite("POST", SB + "/rest/v1/rpc/open_request_insert", args,
+    "application/vnd.pgrst.object+json", "");
+  const row = JSON.parse(one.body!);
+  assert.equal(one.status, 200);
+  assert.equal(row.duplicate, false);
+  assert.match(row.reference, /^999-9\d{5}-\d{2}$/);
+  assert.equal(row.description, "x");
+  assert.ok(row.id);
+  const many = JSON.parse(fakeWrite("POST", SB + "/rest/v1/rpc/open_request_insert", args,
+    "application/json", "").body!);
+  assert.equal(many.length, 1);
+  assert.equal(many[0].duplicate, false);
+  assert.deepEqual(fakeWrite("POST", SB + "/rest/v1/rpc/bump_charge_attempt", "{}", "application/json", ""),
+    { status: 200, body: "null" });
+});
+
 test("a minimal insert returns 201 and no body; an update 204", () => {
   assert.deepEqual(fakeWrite("POST", SB + "/rest/v1/payment_links", "{}", "application/json", "return=minimal"),
     { status: 201, body: null });
