@@ -296,7 +296,7 @@ The user is the builder. The client is Homies.
 - **Why email:** OXS's API has one-time payments only, so nothing of ours can set one up. Homies want the request by email, not in another system to watch.
 - **The bot:** one tool, `request_standing_order`, the moment a tenant asks for one, asks whether they can pay by one, or says yes. It replaces the link, the ticket and the note.
   - It says it recorded the request, with its number, and asks for no card or bank details. Since Yariv's 9 Nov review (epoch 100) it adds that someone from collections will phone; never when, never how it is set up.
-  - A number on file is asked nothing. A number not on file is asked once for its full name, building and flat. The building gets open_request's answers.
+  - A number on file is asked nothing. A number not on file is asked once for its full name, building and flat. The building gets open_request's answers. (Once "Every tenant is asked who he is" is live, that one question comes first, before the payment link.)
 - **The record:** one open request per number, with the phone agent's marker (`oxs_ref` `standing_order`, type `other`). A second ask gets the same number and no second email. It is never mirrored into OXS.
 - **The email:** debt-tools posts to the n8n workflow "Homies — Standing order email" (`scripts/n8n_standing_order_email.py`), which sends it through Brevo, Chatwoot's relay. Supabase can't reach the mail ports, but n8n can.
   - The address is `COLLECTIONS_EMAIL` in `.env`, written into the node at `--apply`. **Since 9 Nov it is Homies' own collections address, the one Yariv gave in his review (it was our team inbox before).** A test chat that asks for a standing order reaches them.
@@ -3459,6 +3459,30 @@ depend"*.
   (the earlier one leaves them, by design); check with `--base` that the stack holds
   every text before claiming either is ready.
 
+## Every tenant is asked who he is (7 Dec; IN THE SANDBOX, live on the owner's go)
+
+Homies' onboarding meeting (6 Dec, item 2): OXS is not always right about who writes from a number. A new tenant
+is not in it yet, a tenant moves, an owner has several flats. Agreed by Ido and Yariv (7 Dec): after the tenant says
+what it is about, and before any ticket or account check, Michael asks every tenant, one on file too, "מה השם שלך,
+ובאיזו כתובת ודירה מדובר?". `scripts/n8n_whatsapp_askwho.py`.
+- **His answer wins.** The ticket opens on the building, flat and name he gave. The service already did this:
+  `open_request` stores what it is given and links the resident at that flat, not the number's; a given name that is
+  part of the record's becomes the record's full name.
+- **A difference is a note for the team, never a question to him.** After the reply goes out, four nodes hold the
+  new ticket against `Who is writing?`'s rows and leave a private note in the chat: what he gave, what OXS has, and
+  that the ticket went by what he gave. Nobody on file, or a ticket folded into an open one: no note.
+- **Not asked:** in an emergency or about gas; what he already said in the chat; what he will not give (left out,
+  never asked again).
+- **`get_balance`'s `unit` stays empty** although every tenant names his flat: the lookup filters his charges by it,
+  and a flat that is not his returns 0, a false all-clear.
+- **A note sent before the answer must be true of the answer.** The payment note ("one moment, I'm checking it
+  now") leaves before the model runs; with the question first it came before "what's your name?". `A word first?`
+  (askwho v1) holds it in code until Michael has asked in this conversation: never on a conversation's first
+  message, and only when one of `Anything newer?`'s 12 rows is his question with the name and the address or flat.
+  The same rule as "A gatekeeper model's NONE is not a guard; the necessary condition goes in code".
+- **Until it is live,** the 22 Oct rule below stands on live: a tenant on file is named from the record and never
+  asked.
+
 ## A ticket carries who reported it: the name is asked when a ticket opens (feature 17, 22 Oct)
 
 Homies' updated spec (22 Oct, section 1) lists name, phone, building, flat, then the request.
@@ -3478,6 +3502,7 @@ balance check. That was deliberate and wrong.
 - **WhatsApp since 30 Oct, 05:12 UTC** (debt-tools v138, `NAME_REQUIRED_CHANNELS=voice,whatsapp`,
   epoch 91; the owner, on seeing 0 of 2 WhatsApp tickets named: *"ok we need to include the name
   in that wtf"*).
+  - (7 Dec, in the sandbox: every tenant is asked, see "Every tenant is asked who he is".)
   - A tenant on file for the sender's number is named from the record and never asked. A name
     they gave wins, unless it is part of the one on file: the bot passes the first name it is
     shown ("אסף"), and the ticket gets "אסף קליקס".

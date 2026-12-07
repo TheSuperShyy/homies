@@ -22,7 +22,7 @@ conversation that produced it.
   - **S3 access keys can't be made with our token:** the Management API has no endpoint for them, and the dashboard's own answers "Unsupported access token". So the owner makes one in the dashboard.
   - Then: a private bucket, `/opt/chatwoot/.env` backed up and switched to `s3_compatible`, the two Chatwoot containers recreated, a stored file's presigned link checked from outside, and one test PDF (a send, so with the owner's say-so).
 
-### No. 2 built and in the sandbox: Michael asks every tenant their name, address and flat (the owner: "build the no.2 its agreed on ido and yariv"), 09:45-10:30 UTC
+### No. 2 built and in the sandbox: Michael asks every tenant their name, address and flat (the owner: "build the no.2 its agreed on ido and yariv"), 09:45-10:20 UTC
 - **What was agreed** (the meeting's item 2; proposed in the Yariv update, agreed by Ido and Yariv): after the tenant says what it is about, and before any ticket or account check, Michael asks every tenant, one on file too, "מה השם שלך, ובאיזו כתובת ודירה מדובר?". When the answer is not what OXS has, the ticket opens on what the tenant said, and the team sees the difference in a note.
 - **The service already does the ticket part.** On WhatsApp `open_request` stores the building and flat it is given, links the resident who lives at that flat (not the number's), and stores the name given unless it is part of the record's. So nothing in `debt-tools` changes.
 - **The change** (`scripts/n8n_whatsapp_askwho.py`):
@@ -33,10 +33,15 @@ conversation that produced it.
 - **Checked, all free:**
   - **Data:** all 8,326 residents' buildings are a `buildings.address` exactly, and so is every WhatsApp ticket with a building. A plain comparison is safe.
   - **Code:** `check_askwho.test.ts`, 9 tests on the two Code nodes as deployed. Two deliberate bugs (the flat comparison, the duplicate check) each fail them.
-  - **The gate** (`--candidate --replay`): 769 cases pass. The replay changed 0 of 1,807 messages and 0 of 1,861 replies. The 5 failures are the pins of the texts that changed (the prompt and the 4 tools), re-pinned at the live step.
+  - **The gate** (`--candidate --replay`): 779 cases pass (769 + 10 new for the payment note). The replay changed 0 of 1,807 messages and 0 of 1,861 replies, and on the payment words the note goes out on 98 of 1,807 messages, live and candidate alike. The 5 failures are the pins of the texts that changed (the prompt and the 4 tools), re-pinned at the live step.
   - `--doc` on a copy of prompt.md gives the candidate's prompt exactly.
-- **The sandbox, 09:57 UTC:** rebuilt from live with the Hebrew labels and this change (`n8n_sandbox.py --apply --with n8n_labels_he,n8n_whatsapp_askwho --fresh-memory`, memory round 68). The note node posts to account 3 with the sandbox bot token. Live unchanged (3 Dec 17:55).
-- **Claude-played run:** 7 free residents on the would-be live bot (`scripts/wa_qa_askwho.json`). Results below when graded.
+- **Claude-played run** (7 free residents on the would-be live bot, `scripts/wa_qa_askwho.json`; spends nothing): 37 of 37 expectations, no reply rejected by a guard.
+  - A tenant on file was asked once, right after the matter, and his answer went to the tool: a moved tenant's ticket went on flat 5 (OXS says 2), never mentioning 2. A new tenant gave his name and the ticket carried it. A tenant who pushed back ("you can't see who I am?") was not asked again and got his ticket.
+  - The balance (750 ₪ on flat 2) and the payment link came after the question, with no ticket. A child stuck in a lift got only the emergency line, no question.
+  - The 2 `office-unasked` flags are the emergency line in that reply, which no deck marks as allowed; the 3 `no-question-at-end` are the emergency and closing lines.
+- **Found and fixed: "checking it now", then a question.** On a first payment ask the payment note ("one moment, I'm checking it now") went out and Michael then asked the name. `A word first?` (askwho v1) now holds the note until he has asked, in code: not on a conversation's first message, and only when one of the chat's last 12 messages (`Anything newer?`) was his question with the name and the address or flat. Unreadable rows: as before. 10 gate cases; `wa_qa.js` now hands the gate the chat's recent rows as production does. `turn` on known_pay's first message: the note went out before, is held now; a later payment ask in a chat where he asked still gets it.
+- **The sandbox:** rebuilt from live with the Hebrew labels and this change (`n8n_sandbox.py --apply --with n8n_labels_he,n8n_whatsapp_askwho --fresh-memory`), at 09:57 UTC (memory round 68) and again at 10:14 UTC with the payment note's hold (round 69). The note node posts to account 3 with the sandbox bot token. Live unchanged (3 Dec 17:55).
+- **Live waits for the owner's go.** Then `--doc`, `MEMORY_EPOCH` 122 with prompt c32462ad6409 / tools 47696a7d8de3, the pins from `--pins`, `--apply --owner-approved`, the gate on live and `--watch`, and the repo through a PR to main. The incoming phone agent's twin is owed.
 
 ### Or's PDF in #169 never reached the tenant: WhatsApp couldn't fetch the file (131053), and Chatwoot's retry sent nothing (the owner, with Or's message: "please check this out asap"), read only, 09:55-10:10 UTC
 - **What Or saw:** an error after sending, then one tick under the message (Michael's show two blue).
