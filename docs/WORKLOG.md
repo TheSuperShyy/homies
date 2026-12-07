@@ -11,6 +11,32 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### "When I click yes the bot is not responding": a staff template held the chat; fixed in the sandbox, live waits for the owner (the owner, with Or's handset screenshot: "when i click yes the bot is not responding fix this pls"), 11:15-11:45 UTC
+- **What happened, read:**
+  - Or sent `homies_request_followup_he` from #159 to her own number (10:57:54 UTC), then answered "כן" and "ההודעות שאני עונה לכם לא נשלחות" (10:58:37, 10:59:07). Both reached Chatwoot.
+  - They landed in **#162**: Chatwoot gives an incoming message to the newest unresolved chat of the contact's inbox entry, and #159, #161 and #162 are all on her entry 248.
+  - #162 was **pending and assigned to Yonatan** by his own 6 Dec template (Chatwoot's new-conversation flow assigns the sender).
+  - So Sort's switch ("assigned to somebody") said a person had it: `_handedOver` on both runs, and no reply.
+  - The 15-minute handback reads **open** chats only (`Fetch open conversations`, `status=open`), so a pending one is never given back.
+  - Or's contact also has a trunk-0 entry (#156, #157) and a Meta user-id entry ("IL.", 19 characters). Neither is the cause here.
+- **Released by hand, live (Chatwoot only):**
+  - 10 pending chats whose ONLY staff message is a template (read in the DB, `additional_attributes.template_params`; the messages API doesn't show it): #155-#158, #161-#166.
+  - Each was posted with `assignee_id: null` and read back unassigned.
+  - Michael answers the next message in each, #162 included.
+- **The fix, built:** `scripts/n8n_whatsapp_template_release.py`. Sort's claim branch calls `claimFor()` (`scripts/n8n_whatsapp_template_release.js`, "template release v1"):
+  - a typed reply assigns the sender, as before;
+  - a template assigns nobody;
+  - a template on a chat its sender holds takes them off (`claim_user: null`, which "Assign to the replier" posts as `assignee_id: null`; Chatwoot's `AssignmentService` unassigns on it);
+  - a chat someone else holds is left alone.
+  - Only Sort changes (18,135 to 19,635 characters). No prompt, tool or memory change.
+- **Checked, all free:**
+  - `check_template_release.test.ts`, 6 cases, pass.
+  - `check_whatsapp_rules.py --candidate --replay`: all green, 0 of 1,862 replies change, nothing broken.
+  - **The sandbox,** patched in place with `--sandbox`, so the other session's labels and askwho edits stay. In sandbox chat #154 (a new contact, no AI turn), the sender was put on, then a template took them off, then a typed reply put them back. The chat was resolved after.
+- **The other session:** told by message to keep `n8n_whatsapp_template_release` in its next sandbox `--with` list. The message was **held, not delivered** (a different permission mode).
+- **Not changed, a gap left:** a TYPED staff reply in a pending chat still holds it for good, because the handback reads open chats only.
+- **Live step, waiting for the owner:** `python scripts/n8n_whatsapp_template_release.py --apply --owner-approved`, then the rules on live and one real template answered "yes".
+
 ### Moving Supabase to Yariv's account with no downtime: transfer the project, don't migrate (the owner: "i got a hold of yariv supabase account i want to migrate there without any downtime what credentials do you need from there"), read only, 10:55-11:10 UTC
 - **Read with both tokens in `.env`:**
   - **Ours:** org "chocomen30@gmail.com's Org" (`pipdmonutlvkodqcqoki`), **Free**, one member, chocomen30@ (Owner). It holds HOMIES `nmxlhlmcnnggnnuxyelt` (Tokyo, live, no paid add-ons, so Nano) and JobNimbus (paused).
