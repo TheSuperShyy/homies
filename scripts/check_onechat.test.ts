@@ -79,6 +79,13 @@ test("a chat with any label stays open (after hours, a hand-over, the bot off)",
   }
 });
 
+// one chat v2 (7 Dec): the unrecognised label says who wrote, not that anybody handles the chat.
+test("a chat whose only label is לא-מזוהה closes; with another label beside it, it stays", () => {
+  const convs = [chat(159, "open"), chat(162, "pending", { labels: ["לא-מזוהה"] }),
+    chat(163, "pending", { labels: ["לא-מזוהה", "after-hours"] })];
+  assert.deepEqual(ids(run([{ json: { payload: convs } }], template(159))), [162]);
+});
+
 test("resolved chats and chats in another inbox are left alone", () => {
   const convs = [chat(159, "open"), chat(150, "resolved"), chat(163, "open", { inbox_id: 3 })];
   assert.deepEqual(ids(run([{ json: { payload: convs } }], template(159))), []);

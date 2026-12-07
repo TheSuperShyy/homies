@@ -21,8 +21,14 @@ person's reply comes from the right number and lands in another chat (6 Dec, #15
 finds those and, with --apply, fixes them: a plain number change, or Chatwoot's contact merge into the
 contact that already has the right number (its conversations move with it).
 
-Writes only Chatwoot contacts (attributes, a phone fix, a merge). Never OXS, never `residents`.
-Prints no names and no numbers with --quiet; without it, numbers are masked.
+THE LABEL (7 Dec, the owner: "go the label for unrecognized people, off when in OXS"). Every unresolved chat in
+the WhatsApp inbox whose contact's number is not in `residents` gets the label לא-מזוהה, and it comes off the run
+after the number is (the hourly OXS sync brings a tenant added in OXS into `residents`). What the tenant says in
+the chat does not take it off; OXS does. The label is read fresh just before each write, because Chatwoot's
+labels call sets the whole list and a hand-over may have labelled the chat since the contacts were read.
+
+Writes only Chatwoot contacts (attributes, a phone fix, a merge) and that one label on chats. Never OXS, never
+`residents`. Prints no names and no numbers with --quiet; without it, numbers are masked.
 """
 import io
 import json
@@ -36,6 +42,22 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+WHATSAPP_INBOX = 1  # "WhatsApp — Homies"
+LABEL = "לא-מזוהה"
+LABEL_DESCRIPTION = "המספר לא נמצא ב-OXS. התווית יורדת לבד כשהדייר נכנס ל-OXS (מתעדכן כל שעה)."
+LABEL_COLOR = "#E8590C"
+
+
+def label_plan(known, labels):
+    """The labels a chat should carry, or None when they are right already."""
+    labels = list(labels or [])
+    if not known and LABEL not in labels:
+        return labels + [LABEL]
+    if known and LABEL in labels:
+        return [x for x in labels if x != LABEL]
+    return None
+
+
 ATTRS = [  # key, Hebrew display name, description
     ("oxs_name", "שם ב-OXS", "השם של הדייר ברשומות של OXS, לפי מספר הטלפון. מתעדכן כל שעה."),
     ("oxs_building", "בניין", "הבניין של הדייר ברשומות של OXS, לפי מספר הטלפון. מתעדכן כל שעה."),
@@ -45,7 +67,10 @@ ATTRS = [  # key, Hebrew display name, description
 
 def env():
     out = {}
-    for line in io.open(os.path.join(ROOT, ".env"), encoding="utf-8"):
+    path = os.path.join(ROOT, ".env")
+    if not os.path.exists(path):   # a checkout with no .env (the label's unit test): import, write nothing
+        return out
+    for line in io.open(path, encoding="utf-8"):
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             k, v = line.split("=", 1)
@@ -54,8 +79,8 @@ def env():
 
 
 E = env()
-CW = E["CHATWOOT_URL"].rstrip("/") + "/api/v1/accounts/" + E["CHATWOOT_ACCOUNT_ID"]
-CWH = {"api_access_token": E["CHATWOOT_API_TOKEN"], "Content-Type": "application/json",
+CW = E.get("CHATWOOT_URL", "").rstrip("/") + "/api/v1/accounts/" + E.get("CHATWOOT_ACCOUNT_ID", "")
+CWH = {"api_access_token": E.get("CHATWOOT_API_TOKEN", ""), "Content-Type": "application/json",
        "Accept": "application/json", "User-Agent": "homies-contacts/1.0"}
 
 
@@ -134,6 +159,50 @@ def ensure_attribute_definitions(apply, say):
                 sys.exit("could not create attribute %s: %s" % (key, r))
 
 
+def ensure_label(apply, say):
+    """The label exists in the account, so Chatwoot shows it in the sidebar with its colour."""
+    have = {x.get("title") for x in ((cw("GET", "/labels") or {}).get("payload") or []) if isinstance(x, dict)}
+    if LABEL in have:
+        return
+    say("  label %s: %s" % (LABEL, "creating" if apply else "would create"))
+    if apply:
+        cw("POST", "/labels", {"title": LABEL, "description": LABEL_DESCRIPTION, "color": LABEL_COLOR,
+                               "show_on_sidebar": True})
+
+
+def label_chats(allc, res, apply, say, only=None, only_id=None):
+    """The label on every unresolved WhatsApp chat whose number is not in `residents`; off when it is."""
+    on = off = refused = 0
+    for c in allc:
+        p = phone_of(c.get("phone_number"))
+        if not p or (only and p != only) or (only_id and c["id"] != only_id):
+            continue
+        known = p in res
+        convs = (cw("GET", "/contacts/%s/conversations" % c["id"]) or {}).get("payload") or []
+        for v in convs:
+            if v.get("inbox_id") != WHATSAPP_INBOX or v.get("status") == "resolved":
+                continue
+            if label_plan(known, v.get("labels")) is None:
+                continue
+            # Read again just before the write: Chatwoot's labels call sets the whole list.
+            cur = (cw("GET", "/conversations/%s/labels" % v["id"]) or {}).get("payload") or []
+            want = label_plan(known, cur)
+            if want is None:
+                continue
+            say("  chat %s (%s): label %s" % (v["id"], mask(c.get("phone_number")), "off" if known else "on"))
+            if apply:
+                out = cw("POST", "/conversations/%s/labels" % v["id"], {"labels": want})
+                if isinstance(out, dict) and "__http" in out:
+                    refused += 1
+                    continue
+            if known:
+                off += 1
+            else:
+                on += 1
+    print("chats not in OXS (%s): label on %d, off %d%s" % (
+        "unrecognised", on, off, "; refused %d" % refused if apply else " (dry)"))
+
+
 def main():
     args = sys.argv[1:]
     apply, quiet, zero = "--apply" in args, "--quiet" in args, "--zero" in args
@@ -201,6 +270,8 @@ def main():
                 written += 1
     print("contacts matched to a tenant: %d; needing an update: %d%s" % (
         matched, changed, "; written %d, refused %d" % (written, refused) if apply else " (dry)"))
+    ensure_label(apply, say)
+    label_chats(allc, res, apply, say, only, only_id)
 
 
 if __name__ == "__main__":

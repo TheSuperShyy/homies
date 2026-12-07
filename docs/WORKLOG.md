@@ -11,6 +11,16 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### The unrecognised label, לא-מזוהה, off when in OXS (the owner: "go the label for unrecognized people, off when in OXS"), 14:10-14:35 UTC
+- **Where it lives:** the hourly OXS sync's Chatwoot step, `chatwoot_contact_details.py --apply`, which already matches every contact's number to `residents`. Every unresolved chat in the WhatsApp inbox whose number is not there gets the label; the run after the number is there takes it off. What the tenant says in the chat does not take it off. `label_plan()` decides, and each chat's labels are read again just before the write, because Chatwoot's labels call sets the whole list.
+- **One chat v2, LIVE 14:22:54 UTC:** the label says who wrote, not that anybody handles the chat, so `Others to close` ignores it. Live's v1 node was upgraded in place (that node's code only).
+  - Test first: failed, then 12/12.
+  - Sandbox, five chats, a template in A: the plain chat and the label-only chat closed; the person's and the after-hours chat stayed.
+  - The gate with the replay: all green.
+- **Proven on the sandbox Chatwoot account, for real:** fresh chats for the unknown persona (#90) and Ido (#91). The label went on the unknown's chats and not on Ido's. Counted as known, all 19 of the unknown's chats lost it, 0 refused. `chatwoot_contact_details_test.py` 5/5.
+- **Live:** one `--apply` by hand created the label (orange, in the sidebar). All 9 open WhatsApp chats are from numbers in OXS, so none was labelled.
+- **For the hourly run:** PR #52 to main (the job runs main's script), built in a worktree from main. The script now imports without a `.env`, so the test runs in a clean checkout.
+
 ### Service and collections made ONE team, sandbox first (the owner: "ok go make it one team make sure nothing breaks before touching it and make sure the redirection works ... without touching the prod until its proven"), 13:15-14:10 UTC
 - **What depends on the team numbers, read first:**
   - Hand to a person's "Decide the routing": TEAMS (department to team number) and HEBREW (the name in the mention). A second escalation's every-team mention would name a merged team twice.

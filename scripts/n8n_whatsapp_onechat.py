@@ -25,6 +25,8 @@ WHAT CHANGES. A sixth branch off Sort, drawn below the other five so executionOr
     `Close the other chat`  resolve each (the bot's token, as Show it in Open), so the activity line reads
                             "resolved by Homies bot".
 Resolving sends the tenant nothing: the inbox's CSAT survey is off, and Sort drops every event but message_created.
+v2 (7 Dec, with the unrecognised label): לא-מזוהה (scripts/chatwoot_contact_details.py) says who wrote, not that
+anybody handles the chat, so it does not keep a chat open. Live v1 is upgraded in place: that node's code only.
 No prompt, tool or memory change: the epoch stays. A typed staff reply is not a template and closes nothing.
 
 EVERY LIVE CHANGE HERE SHIPS THROUGH scripts/check_whatsapp_rules.py (--candidate F --replay before --apply).
@@ -46,7 +48,8 @@ from n8n_sandbox import LIVE_IDS  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SNAPSHOT = os.path.join(W.ROOT, "local", "n8n-whatsapp-live-before-onechat.json")
-MARK = "one chat v1"
+MARK = "one chat v2"   # v2 (7 Dec): the unrecognised label לא-מזוהה does not keep a chat open
+OLD_MARKS = ("one chat v1",)
 JS = io.open(os.path.join(HERE, "n8n_whatsapp_onechat.js"), encoding="utf-8").read().replace("\r\n", "\n")
 assert JS.startswith("// " + MARK)
 
@@ -115,7 +118,10 @@ def onechat(wf):
     out = copy.deepcopy(wf)
     by = {n["name"]: n for n in out["nodes"]}
     if OTHERS in by:
-        assert MARK in by[OTHERS]["parameters"]["jsCode"], "Others to close is there, but not %s" % MARK
+        code = by[OTHERS]["parameters"]["jsCode"]
+        if MARK not in code:
+            assert any(m in code for m in OLD_MARKS), "Others to close is there, but neither %s nor an older one" % MARK
+            by[OTHERS]["parameters"]["jsCode"] = JS   # the upgrade: that node's code, nothing else
         return out
     assert not any(name in by for name in ADDED), "a node of this change is already there"
     out["nodes"] += new_nodes(by)
@@ -165,7 +171,8 @@ def patch_sandbox_in_place():
     if not wid or wid in LIVE_IDS or wid == WORKFLOW_ID:
         sys.exit("REFUSING: SANDBOX_N8N_BOT_ID is missing or names a live workflow.")
     bot = W.api("GET", "/api/v1/workflows/%s" % wid)
-    if OTHERS in {n["name"] for n in bot["nodes"]}:
+    have = {n["name"]: n for n in bot["nodes"]}
+    if OTHERS in have and MARK in have[OTHERS]["parameters"]["jsCode"]:
         print("Nothing to do: the sandbox bot (%s) already carries %s." % (wid, MARK))
         return
     new = sandbox(bot)
@@ -188,26 +195,31 @@ def main():
                  "Test it with --sandbox first.")
     live = W.api("GET", "/api/v1/workflows/%s" % WORKFLOW_ID)
     by = {n["name"]: n for n in live["nodes"]}
-    if OTHERS in by:
+    if OTHERS in by and MARK in by[OTHERS]["parameters"]["jsCode"]:
         print("Nothing to do. Live already carries %s." % MARK)
         return
+    upgrade = OTHERS in by
     new = onechat(live)
     changed = sorted(n["name"] for n in new["nodes"] if n["name"] in by and n != by[n["name"]])
     added = sorted(n["name"] for n in new["nodes"] if n["name"] not in by)
-    if changed or added != sorted(ADDED):
+    want_changed, want_added = ([OTHERS], []) if upgrade else ([], sorted(ADDED))
+    if changed != want_changed or added != want_added:
         sys.exit("REFUSING: unexpected nodes would change: %s, added %s" % (changed, added))
     wires = sorted(k for k in set(new["connections"]) | set(live["connections"])
                    if new["connections"].get(k) != live["connections"].get(k))
-    if wires != sorted(WIRES):
+    if wires != ([] if upgrade else sorted(WIRES)):
         sys.exit("REFUSING: unexpected wires would change: %s" % wires)
     bad = problems(new)
     worse = sorted(layout_complaints(new["nodes"]) - layout_complaints(live["nodes"]))
     if bad or worse:
         sys.exit("REFUSING:\n  " + "\n  ".join(bad + worse))
     print("workflow : %s  (%s, active=%s)" % (live["name"], live["id"], live.get("active")))
-    print("added    : %s" % ", ".join(added))
-    print("wires    : %s" % ", ".join(wires))
-    print("unchanged: every existing node; prompt, tools and memory")
+    if upgrade:
+        print("changed  : %s's code only, to %s" % (OTHERS, MARK))
+    else:
+        print("added    : %s" % ", ".join(added))
+        print("wires    : %s" % ", ".join(wires))
+    print("unchanged: %s; prompt, tools and memory" % ("every other node" if upgrade else "every existing node"))
     if "--dump" in sys.argv:
         path = sys.argv[sys.argv.index("--dump") + 1]
         NP.dump(new["nodes"], new["connections"], path)
