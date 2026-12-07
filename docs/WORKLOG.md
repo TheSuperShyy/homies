@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### The 12/07 report (in chat, `/reporter`, about 00:20 Philippine time on 8 Dec), 16:20 UTC
+- **Span:** 7 Dec's sitting in the owner's clock, 16:38 (the template check) to 00:40 on 8 Dec (December-only flats on the Dialer), every session's work, one stretch with no long break.
+- **Given:** 7 done bullets and 3 Will lines.
+  - **Done:** files from the staff inbox reach WhatsApp again; no. 2 (name, address and flat) live; template release plus one chat; one team and the seating; the unrecognised label and the hourly contact panel; this month counted as debt plus December-only flats on the Dialer; the debt sync's cut-off.
+  - **Will:** the Hebrew labels live on the owner's go; the Supabase transfer to Yariv's account; one-click messaging in the Homies Voice dashboard.
+
 ### Flats that owe only this month join the Dialer (the owner: "go add the December-only flats to the dialer too"), 15:58-16:40 UTC
 - **Where the late-only rule lived:** `oxs_debt_seen`'s backlog (`overdue > 0`), `oxs_debt_finish`'s clean-up (`overdue <= 0`, twice), and `homeFlats()`.
 - **Migration 048:** the two functions taken verbatim from 044 by a script, with the three conditions on `with_month`; a line diff shows only those three. Applied by hand 16:04:39 with `supabase_sql.py` and read back from `pg_proc`.
