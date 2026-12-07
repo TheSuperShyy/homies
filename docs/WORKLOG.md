@@ -11,6 +11,17 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### This month counts as debt on the Dialer and in the debt call (Yariv, in the group: his dialer call showed October-November, ₪2,712, and "גם חודש נוכחי באם לא שולם - הוא חוב"), 14:35-15:10 UTC
+- **Read first:** the 3 Dec open question (#142), left for the owner. `charges` held OXS's `totalDebt`, the late months only. `itemsOf()` skipped `month >= this month`, and the queue views build the Dialer's amount and `{{months_phrase}}` from charges. `get_balance` already added the open month from `oxs_debt_flats.with_month` (29 Nov), except on a call we placed.
+  - Yariv's flat (his 14:28 UTC call, no answer): October and November at ₪1,356 each, ₪2,712; OXS's total with this month ₪4,068.
+- **The change, function only (PR #53):**
+  - `itemsOf()` keeps the open month (later months stay out).
+  - `agrees()` is called with `with_month`.
+  - The fingerprint carries `totalDebtWithCurrentMonth`, so every late flat is read once more after the deploy, and a flat whose open month is paid is read again. OXS's per-year debt already moves when the open month is paid; adding the total is what forces the one-time pass.
+  - `get_balance` needed no change: it skips a month charges hold (`listed`).
+  - **Not changed:** a flat that owes only this month is not written (the SQL reads flats with something overdue), so it stays off the Dialer. Its balance answer adds the month as before.
+- **Checked:** `check_oxs_debts.test.ts` 19/19 (the two tests that pinned the old rule now pin the new one, plus a fingerprint case); the function syntax check; unit tests 197/200 (the 3 CRLF dialer tests). Cherry-picked onto a branch from main, since main's `dialer.ts` differs and was not part of this. CI green; squash-merged 14:49:47; `deploy-function` green. `debt-tools-sandbox` redeployed as v27 on the same code.
+
 ### The unrecognised label, לא-מזוהה, off when in OXS (the owner: "go the label for unrecognized people, off when in OXS"), 14:10-14:35 UTC
 - **Where it lives:** the hourly OXS sync's Chatwoot step, `chatwoot_contact_details.py --apply`, which already matches every contact's number to `residents`. Every unresolved chat in the WhatsApp inbox whose number is not there gets the label; the run after the number is there takes it off. What the tenant says in the chat does not take it off. `label_plan()` decides, and each chat's labels are read again just before the write, because Chatwoot's labels call sets the whole list.
 - **One chat v2, LIVE 14:22:54 UTC:** the label says who wrote, not that anybody handles the chat, so `Others to close` ignores it. Live's v1 node was upgraded in place (that node's code only).
