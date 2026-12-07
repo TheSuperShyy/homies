@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### No. 2 on the sandbox bot with the real AI; messaging belongs in the dashboard (the owner: "no i want that in the voice agent dashboard but for now test the chatbot the ask tenant information always"), 10:45 UTC-
+- **The decision:** told what the chat shortcut is, the owner wants the one-click messaging in the Homies Voice dashboard, not a Chrome extension. The extension stays built and unused, and the zip no longer goes to the office. The dashboard feature comes after no. 2 (HANDOVER "Not started"; CONTEXT, standing decisions).
+- **The test:** `sandbox_drive.py` gets an `askwho` set, three chats on the sandbox bot (round 69, with no. 2 and the Hebrew labels), one persona each: Ido on file reports a stairwell light; Assaf on file at flat 2 says flat 5 for a stuck lift; Yariv asks how to pay. The reply to the first message must be the name-and-address question with no ticket and no "checking" note; then a ticket on the flat the tenant gave (5 for Assaf, flat 2 never said), and the link after Yariv's answer.
+  - `--cap D` stops the run before the next scenario once it has spent D dollars (the owner's $1 line). `--fresh` is not used: its rebuild passes `--section6` and none of the `--with` modules, so it would take no. 2 out of the copy.
+  - Spends OpenRouter: the driver's estimate is $0.45 for three scenarios; the wallet had $14.58.
+  - The sandbox function fakes every write (`guard.ts`: a ticket gets a 999-9… number and is never stored), so the team's note cannot show in the sandbox: `Read the new ticket` finds no row.
+
 ### File size limits for staff attachments, read (the owner: "what is the file size limit on the pdf or attachment"), 10:50 UTC
 - **Chatwoot:** 40 MB per file. That is `MAXIMUM_FILE_UPLOAD_SIZE`, unset on the box, so the default from `Attachment#validate_file_size`.
 - **WhatsApp:** from Meta's media reference, read through the web-fetch agent.

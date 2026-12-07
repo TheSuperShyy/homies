@@ -20,15 +20,14 @@ appended to.
 >   - no token or a wrong one: 401; not a PDF: 415;
 >   - the sample PDF: 200 and a 7-day link, which serves the same 940 bytes as `application/pdf`;
 >   - the tool path without the secret: still 401.
-> - **READY FOR THE OFFICE: the chat shortcut** (`chat-shortcut/`, 15 browser checks green). It works on a computer once loaded there.
+> - **BUILT, NOT GOING TO THE OFFICE: the chat shortcut** (`chat-shortcut/`, 15 browser checks green). The owner wants the one-click messaging in the Homies Voice dashboard instead (7 Dec: "no i want that in the voice agent dashboard"; not started, below). Kept as it is:
 >   - **What it does:** OXS's WhatsApp icon opens the tenant's chat in Chatwoot, or their contact page, or a form to create the contact. "קישור למסמך לתבנית" turns a PDF into the link for `homies_document_he`.
 >   - **The package:** `local/homies-chat-shortcut.zip` (gitignored, built from main): the folder `homies-chat-shortcut/` plus `התקנה.html`, the Hebrew install steps (Developer mode, Load unpacked, pin it, then the token "אסימון" from "הגדרות פרופיל").
 >   - **Unproven:** which link the real OXS icon opens. The rules cover `web.whatsapp.com/send`, `api.whatsapp.com/send` and `wa.me` from any `oxs.co.il` page, and right-click is the fallback. The first click on an office computer settles it.
 > - **Waiting on the owner:**
 >   - the go for the Hebrew labels (below);
 >   - the go for no. 2, every tenant asked who he is (below);
->   - the answers to the Yariv update's other asks, who sits in each team and a supplier team (Ido and Yariv agreed to no. 2, the owner said on 7 Dec);
->   - the zip, to hand to the office.
+>   - the answers to the Yariv update's other asks, who sits in each team and a supplier team (Ido and Yariv agreed to no. 2, the owner said on 7 Dec).
 > - **LIVE 7 Dec 10:17 UTC: the contact panel refreshes every hour.** The three repository secrets (`CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID`, `CHATWOOT_API_TOKEN`, from `.env` with `gh secret set`, ~09:40 UTC) let the "Chatwoot contact panel" step of `oxs-sync.yml` run; it skipped itself without them. First run 47798570686: the step passed at 10:29, with 58 contacts, 40 matched to a tenant, 2 updated, 0 refused, and no `+9720` contact. GitHub masks every "2" in the run logs, because the account id (2) is a secret: "83***6" is 8,326.
 > - **IN THE SANDBOX since 7 Dec 09:57 UTC (round 69 since 10:14), live on the owner's go: Michael asks every tenant their name, address and flat** (`scripts/n8n_whatsapp_askwho.py`; agreed by Ido and Yariv; WORKLOG 7 Dec; CONTEXT "Every tenant is asked who he is").
 >   - **What it does:** after the tenant says what it is about, and before any ticket or account check, every tenant, one OXS knows too, is asked "מה השם שלך, ובאיזו כתובת ודירה מדובר?". Not in an emergency or about gas. The ticket opens on his answer. When that differs from OXS, a private note in the chat says what he gave, what OXS has, and that the ticket went by his. The payment note ("checking it now") waits until he has been asked.
@@ -55,6 +54,7 @@ appended to.
 >     - Undo: `--restore`, then `--undo-labels --apply`.
 >   - **Until then, don't run `n8n_handover.py --apply`, `n8n_bot_health.py --apply` or `n8n_handback_escalate.py --apply`.** They now build the Hebrew version, whose filters would find no hand-over while account 2's labels are still English.
 > - **Not started:**
+>   - **Messaging a tenant from the Homies Voice dashboard** (the owner, 7 Dec: "i want that in the voice agent dashboard", after no. 2): search a tenant OXS knows, also one with no Chatwoot contact, click "message", and it goes through Chatwoot. `debt-tools` already has `chatwootConversationFor(admin, toE164, name, create)` and `sendTemplate`; the search is `dashboard/app/(app)/search/page.tsx`. Outside the 24-hour window a first message must be a template.
 >   - **A supplier team, and invoices routed to it:** the managers say who sits in it.
 >   - **Ido's:** the slides, the recording and the two videos, and the Homies Voice training once Yariv says go.
 >
