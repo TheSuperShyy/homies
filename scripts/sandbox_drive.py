@@ -124,7 +124,7 @@ SCENARIOS = {
     "askwho_flood": ("אסף", ["יש הצפה בחדר המדרגות, המים כבר נכנסים לדירות"], [r"077-?6687949"], [REF], set(), set()),
     # Everything in the first message: none of it is asked again, and the ticket still waits for his yes.
     "askwho_given": ("עידו", ["האור בלובי לא עובד כבר יומיים. אני עידו, בר כוכבא 23 דירה 1",
-                              "אין לי תמונה. אפשר לפתוח קריאה", "כן"], [REF, r"דירה 1"], [], set(), set()),
+                              "אין לי תמונה. אפשר לפתוח קריאה", "כן"], [REF, r"דירה 1\b"], [], set(), set()),
 }
 BURST = {"burst_manager": [4, 8]}  # seconds before each line after the first
 NOTED = {"manager_fee", "manager_doubt", "manager_retest", "fee_dispute", "paid_link"}  # a topic is told, so two matters are noted

@@ -11,7 +11,7 @@ conversation that produced it.
 
 ## 2026-12-07
 
-### No. 2 going live: the checks first (the owner: "ok go make sure nothing else break before going live"), 11:20 UTC-
+### No. 2 and template release LIVE, after the checks (the owner: "ok go make sure nothing else break before going live", then "check also the fix in the template so we push all live"), 11:20-11:55 UTC
 - **Asked whether the other session's change must wait:** no. Template release (homie-ac) is in the sandbox only, waits for the owner, and changes `Sort`; no. 2 changes the prompt, four tools, `A word first?`, the memory key and five new nodes. Both scripts read the whole workflow and PUT it back, so they must not write at the same moment. A message to homie-ac said so; it was held, then released by its user.
 - **Free checks, all green:**
   - CI's checks run locally: function syntax ok; `compileall` ok; the name flow OK; unit tests 185 of 188. The 3 failures are `check_route.test.ts` comparing against `dashboard/lib/call.ts`, which is CRLF in this Windows working tree (`i/lf w/crlf`); CI checks out LF.
@@ -27,6 +27,24 @@ conversation that produced it.
   - Everything in the first message must not be asked again, and the ticket still waits for the yes.
   - `rep_typed` (a request for a person) is next, in its own memory round, since Ido plays both it and `askwho_given`.
   - The sandbox was rebuilt for clean memory as round 71, `--with n8n_labels_he,n8n_whatsapp_askwho,n8n_whatsapp_template_release`. The third module is there because homie-ac asked for it.
+- **The regression results** (round 71, 11:29-11:33 UTC, $0.12, `local/sandbox/runs/2026-12-07-1133.md`). Every no. 2 check passed:
+  - Gas: the gas company, then our 077 line, with no question.
+  - The flood: only "please call our phone line urgently, 077-6687949". PASS.
+  - A bare "שלום": the fixed greeting with no question.
+  - Everything in the first message: nothing asked again; "open a ticket on the lobby light at Bar Kochba 23, on flat 1?", then the ticket on his yes.
+- **The marks left are not no. 2:**
+  - `askwho_given`'s flat check held a backspace byte. This shell turns a doubled backslash into a single one before Python sees it, so the regex word-boundary escape written in a heredoc reached Python as the backspace character. It is fixed by writing the byte by its code; the transcript passes it.
+  - Gas expects an English `handover` label. Since 5 Nov gas gets no note, and the sandbox labels are in Hebrew.
+  - `menu_two` expects "במה אפשר לעזור" and two buttons on the greeting. Since 11 Nov the greeting is "…במה אוכל לעזור לך היום?" with no buttons, and the buttons come in Sort's follow-up. The sandbox's Sort differs from live only by its secret, the Hebrew labels and template release.
+- **A request for a person** (`rep_typed`, round 72; then a copy without no. 2, round 73; a few cents): both asked what it is about and handed over with the Hebrew labels. Neither asked who first. Both missed the check's "I recorded" words the same way, so it is not no. 2. Round 74 put the full build back.
+- **The template fix, checked** (homie-ac's, `scripts/n8n_whatsapp_template_release.py`): its 6 unit cases pass in the CI run; its gate and replay were green; its sandbox chat showed a template taking the sender off and a typed reply claiming. homie-ac was told by message that this session applies both; the message was held on its side.
+- **LIVE:**
+  - No. 2: `n8n_whatsapp_askwho.py --apply --owner-approved` at 11:40:58 UTC. 67 nodes, every one read back as written, active; the re-run says "Nothing to do", epoch 122.
+  - Then template release: `--dump` on the new live; the gate with the replay on that, all green (779, 0 of 1,862 change); `--apply --owner-approved` at 11:41:47 UTC, Sort as written; the re-run says "Nothing to do".
+  - The gate on live with the replay: all green. `--watch 2026-12-07T11:40` at 11:42: 0 resident turns yet.
+- **No PR to main:** n8n workflows go live by hand behind their own gates (feature 22). Main carries none of the bot's scripts; its `MEMORY_EPOCH` is 50, and the 3 Dec bot changes are not on it either. HANDOVER's "a PR to main" step for no. 2 was wrong and is gone.
+- **Undo:** `n8n_whatsapp_askwho.py --restore` puts back the workflow from before 11:40:58, so it would take template release out too. `n8n_whatsapp_template_release.py --restore` keeps no. 2.
+- **Owed:** the incoming phone agent's twin; the owner's real tests (a template answered "כן"; from their own number, a ticket on another flat, to see the note).
 
 ### "When I click yes the bot is not responding": a staff template held the chat; fixed in the sandbox, live waits for the owner (the owner, with Or's handset screenshot: "when i click yes the bot is not responding fix this pls"), 11:15-11:45 UTC
 - **What happened, read:**

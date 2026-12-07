@@ -821,7 +821,7 @@ feature 21, "Connected on 3 Nov evening"). These hold from now on:
   - So the link comes from the chat shortcut's "קישור למסמך לתבנית" (feature 26; `debt-tools` `/doc-link`, open to a member of Homies' Chatwoot account only). The endpoint has been live since PR #51 (6 Dec, 15:45 UTC). The extension works on a computer only once loaded there, from `local/homies-chat-shortcut.zip` with its Hebrew `התקנה.html`.
   - **Ordinary attachments fail too, since 6 Dec (corrected 7 Dec; was "not affected").** Chatwoot sends them with the local disk's direct link (`file.blob.url`, `/rails/active_storage/disk/…`). The 3 staff files of 30 Nov-3 Dec were delivered or read, but Or's 494 KB PDF in #169 (7 Dec, msg 4887) failed with 131053, and Meta never requested it. The link answers 200 in 0.1 s on IPv4 and IPv6, and no request reached Rails. Since the 6 Dec template tests, Meta has not fetched any file from our Chatwoot host, while a Supabase storage link was delivered. The cause on Meta's side is not proven. **Fixed 7 Dec 10:30 UTC, on the box:** a Rails initializer in sidekiq (`deploy/chatwoot/overrides/homies_whatsapp_media_upload.rb`, `scripts/chatwoot_media_upload.py`) uploads each attachment to Meta's `/media` and sends its id; the link is used only when the upload fails. Proven the same day: the owner's test PDF (msg 4901) was uploaded, delivered in 10 s and read. A Chatwoot image update that renames `build_attachment_content` silently brings the link back: after any update, check sidekiq's boot line "[homies media upload] on" and one attachment's "uploaded" log.
   - **Size limits for a staff attachment (7 Dec):** Chatwoot caps every file at 40 MB (`MAXIMUM_FILE_UPLOAD_SIZE`, unset, so the default). WhatsApp's caps: documents 100 MB, images 5 MB (JPEG, PNG, static WebP; at most 4,096 px on an edge), video and audio 16 MB. So a PDF goes up to 40 MB, a photo up to 5 MB. The document template's `/doc-link` takes 16 MB.
-  - **Where a tenant's reply lands, and who holds a chat (7 Dec).** Chatwoot gives an incoming message to the newest unresolved chat of the contact's inbox entry, so with several open, a reply can land beside the template that asked for it, not under it. Chatwoot's new-conversation flow assigns the sender, and Sort's claim assigns any person who writes. Sort's switch then keeps the bot quiet, and the 15-minute handback reads OPEN chats only, so a pending one is never given back. Template release v1 (`scripts/n8n_whatsapp_template_release.py`; sandbox, live on the owner's go) makes a template hand the chat to Michael.
+  - **Where a tenant's reply lands, and who holds a chat (7 Dec).** Chatwoot gives an incoming message to the newest unresolved chat of the contact's inbox entry, so with several open, a reply can land beside the template that asked for it, not under it. Chatwoot's new-conversation flow assigns the sender, and Sort's claim assigns any person who writes. Sort's switch then keeps the bot quiet, and the 15-minute handback reads OPEN chats only, so a pending one is never given back. Template release v1 (`scripts/n8n_whatsapp_template_release.py`; LIVE since 7 Dec 11:41 UTC) makes a template hand the chat to Michael.
   - **Never run `rails runner` inside chatwoot-sidekiq-1** (1 GB cap): on 7 Dec a second Rails process there was OOM-killed together with sidekiq. Test in chatwoot-rails-1 (2 GB).
   - **Chatwoot's retry never re-sends a message WhatsApp accepted once.** `POST …/messages/<id>/retry` sets it back to `sent` and clears the error, then `SendReplyJob` skips any message with a `source_id`. A failed attachment that was retried therefore shows one tick and nothing went. Staff send it again as a new message.
 - **Chatwoot's contact panel shows each tenant's OXS name, building and flat (6 Dec).** These are contact attributes `oxs_name` "שם ב-OXS", `oxs_building` "בניין" and `oxs_unit` "דירה", written from `residents` by phone (`scripts/chatwoot_contact_details.py`).
@@ -3464,7 +3464,7 @@ depend"*.
   (the earlier one leaves them, by design); check with `--base` that the stack holds
   every text before claiming either is ready.
 
-## Every tenant is asked who he is (7 Dec; the owner's go the same day, "ok go make sure nothing else break before going live")
+## Every tenant is asked who he is (7 Dec; LIVE since 11:40:58 UTC, epoch 122, on the owner's go: "ok go make sure nothing else break before going live")
 
 Homies' onboarding meeting (6 Dec, item 2): OXS is not always right about who writes from a number. A new tenant
 is not in it yet, a tenant moves, an owner has several flats. Agreed by Ido and Yariv (7 Dec): after the tenant says
@@ -3485,8 +3485,9 @@ what it is about, and before any ticket or account check, Michael asks every ten
   (askwho v1) holds it in code until Michael has asked in this conversation: never on a conversation's first
   message, and only when one of `Anything newer?`'s 12 rows is his question with the name and the address or flat.
   The same rule as "A gatekeeper model's NONE is not a guard; the necessary condition goes in code".
-- **Until it is live,** the 22 Oct rule below stands on live: a tenant on file is named from the record and never
-  asked.
+- **On WhatsApp the 22 Oct rule below no longer holds** (since 7 Dec 11:40 UTC): a tenant on file is asked too, and
+  open_request takes his answer over the record's. The incoming phone agent still names a tenant on file from the
+  record and asks nothing until its twin is built.
 
 ## A ticket carries who reported it: the name is asked when a ticket opens (feature 17, 22 Oct)
 
