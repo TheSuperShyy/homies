@@ -11,6 +11,17 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### The owner's go for files ("i want the pdf to be seen and i want to send files as well"), 10:40-11:05 UTC: blocked at the send; the storage switch needs a Supabase S3 key
+- **Or's PDF to the tenant, by the route that worked on 6 Dec:** the PDF from msg 4887 (494,528 bytes, read back whole) goes through `/doc-link` into `template-docs`, then `homies_document_he` (APPROVED, UTILITY, POSITIONAL) goes into #169.
+  - The header is `{media_url, media_type: document, media_name: Or's file name}`, as Chatwoot 4.16's `template_processor_service.rb` reads it.
+  - `{{1}}` = "פירוט כל התשלומים שבוצעו בשנת 2025 בדירה 13, וכל הקבלות שהופקו בגינם".
+  - The dry run was clean: nothing went out in #169 after 4887.
+  - **The send was refused by this session's permission check** (auto mode: "Unsanctioned Communication"), so nothing was uploaded or sent. It waits for the owner to allow it, or Or sends it from Chatwoot's template box.
+- **Files from Chatwoot in general:** Chatwoot 4.16's `storage.yml` has `s3_compatible` (`STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY`, `STORAGE_REGION`, `STORAGE_BUCKET_NAME`, `STORAGE_ENDPOINT`, `STORAGE_FORCE_PATH_STYLE`) and keeps `local`, so old files stay readable.
+  - Supabase: region ap-northeast-1, S3 protocol on, files up to 50 MB.
+  - **S3 access keys can't be made with our token:** the Management API has no endpoint for them, and the dashboard's own answers "Unsupported access token". So the owner makes one in the dashboard.
+  - Then: a private bucket, `/opt/chatwoot/.env` backed up and switched to `s3_compatible`, the two Chatwoot containers recreated, a stored file's presigned link checked from outside, and one test PDF (a send, so with the owner's say-so).
+
 ### No. 2 built and in the sandbox: Michael asks every tenant their name, address and flat (the owner: "build the no.2 its agreed on ido and yariv"), 09:45-10:30 UTC
 - **What was agreed** (the meeting's item 2; proposed in the Yariv update, agreed by Ido and Yariv): after the tenant says what it is about, and before any ticket or account check, Michael asks every tenant, one on file too, "מה השם שלך, ובאיזו כתובת ודירה מדובר?". When the answer is not what OXS has, the ticket opens on what the tenant said, and the team sees the difference in a note.
 - **The service already does the ticket part.** On WhatsApp `open_request` stores the building and flat it is given, links the resident who lives at that flat (not the number's), and stores the name given unless it is part of the record's. So nothing in `debt-tools` changes.
