@@ -3679,6 +3679,12 @@ feature-19 copy with `scripts/n8n_sandbox.py --apply --with <carrier> --fresh-me
   redeploy `debt-tools-sandbox` (`sandbox_function.py --apply`, which uploads every module beside the live
   `index.ts`), and compare the fingerprint. On 29 Nov it was 34 epochs behind, and its function deploy would not
   have started (four modules missing).
+- **The guard must answer what the live code reads (7 Dec).** `debt-tools-sandbox/guard.ts` fakes every write, so
+  when the live function starts reading a write's answer, the fake must give that answer's shape. PR #49 (6 Dec)
+  moved open_request to the `open_request_insert` RPC and reads its row; the fake answered `null`, and every
+  sandbox ticket failed ("Cannot read properties of null (reading 'duplicate')") until the fake answered as a new
+  ticket (7 Dec, sandbox function v26). A change to how the live code writes is a change to `guard.ts` too, with
+  a case in `scripts/check_sandbox_guard.test.ts`.
 - **A copy can leak through what is not a URL.** "Hand to a person" sends email since 26 Nov, and the isolation check
   read URLs only. Every Send Email node in a copy now mails the sandbox's address alone, and the check fails on any
   other.
