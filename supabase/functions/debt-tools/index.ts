@@ -3925,9 +3925,11 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     if (error) return { ok: false, error: error.message };
 
     // THIS MONTH, WHEN IT IS STILL OPEN (29 Nov; Yariv: a tenant was told "אין לך חוב כרגע והכול
-    // מאופס" while OXS showed her November open). charges hold the months before this
-    // one; the tenant is answered from OXS's payments screen, where this month is open until paid.
-    // See openThisMonth. Not on a call we placed: the debt agent's figures are the Dialer's.
+    // מאופס" while OXS showed her November open). The tenant is answered from OXS's payments screen,
+    // where this month is open until paid. Since 7 Dec charges hold this month too for a flat with
+    // late months (itemsOf), and `listed` below keeps it from being counted twice; openThisMonth still
+    // adds it for a flat that owes only this month, which the sync does not write. Not on a call we
+    // placed: the debt agent's figures are the Dialer's, which now include this month from charges.
     const unpaid = (charges ?? []).filter((c) => c.status === "unpaid");
     const thisMonth = dialled(ctx) ? [] : await openNow(resident.id, askedUnit, namedFlat);
     const listed = new Set(unpaid.filter((c) => c.kind !== "special")
@@ -5812,7 +5814,8 @@ async function oxsDebtsSync(): Promise<Record<string, unknown>> {
         const got = itemsOf(detail, new Date());
         // Checked on 35 real flats (25 Nov): every one added up. A flat that does not is still
         // written, as OXS gives it month by month; the count is in the run's log line.
-        if (!agrees(got, f.overdue)) mismatched++;
+        // Against the total with this month since 7 Dec: itemsOf writes this month too.
+        if (!agrees(got, f.with_month)) mismatched++;
         const payer = payerOf.get(f.ref) ?? null;
         const res = await oxsApplyFlat({
           ref: f.ref, phone: payer?.phone ?? null, name: payer?.name ?? "", building: f.address, unit: f.number,
