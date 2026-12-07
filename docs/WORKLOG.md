@@ -11,6 +11,22 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### No. 2 built and in the sandbox: Michael asks every tenant their name, address and flat (the owner: "build the no.2 its agreed on ido and yariv"), 09:45-10:30 UTC
+- **What was agreed** (the meeting's item 2; proposed in the Yariv update, agreed by Ido and Yariv): after the tenant says what it is about, and before any ticket or account check, Michael asks every tenant, one on file too, "מה השם שלך, ובאיזו כתובת ודירה מדובר?". When the answer is not what OXS has, the ticket opens on what the tenant said, and the team sees the difference in a note.
+- **The service already does the ticket part.** On WhatsApp `open_request` stores the building and flat it is given, links the resident who lives at that flat (not the number's), and stores the name given unless it is part of the record's. So nothing in `debt-tools` changes.
+- **The change** (`scripts/n8n_whatsapp_askwho.py`):
+  - **The prompt.** The identity paragraph ("מבחינתך הוא כבר אמר לך אותם") is replaced by the rule: one question, once, right after the matter and before any tool; a tenant on file too; not in an emergency or about gas; his answer goes to the tools; what he won't give is left out. Five sentences that put the building and flat later are moved to the new order. The "open a ticket?" question that names the building and flat (epoch 119) is kept word for word. 29,606 → 29,868 characters.
+  - **Four tools.** `open_request` takes the name and flat the tenant gave. `get_balance`, `get_payment_link` and `get_request_status` are called once the one question is answered.
+    - `get_balance`'s `unit` stays empty, although every tenant now names his flat: the lookup filters his charges by it, so a flat that isn't his returns 0, a false all-clear.
+  - **Four nodes after the reply** (drawn below Type for a moment, so they run after the send): Ticket opened now? → Read the new ticket → Differs from OXS? → Note the difference, a private note with the bot's token, the way the hand-over pages a department. Nobody on file, or a ticket folded into an open one: no note.
+- **Checked, all free:**
+  - **Data:** all 8,326 residents' buildings are a `buildings.address` exactly, and so is every WhatsApp ticket with a building. A plain comparison is safe.
+  - **Code:** `check_askwho.test.ts`, 9 tests on the two Code nodes as deployed. Two deliberate bugs (the flat comparison, the duplicate check) each fail them.
+  - **The gate** (`--candidate --replay`): 769 cases pass. The replay changed 0 of 1,807 messages and 0 of 1,861 replies. The 5 failures are the pins of the texts that changed (the prompt and the 4 tools), re-pinned at the live step.
+  - `--doc` on a copy of prompt.md gives the candidate's prompt exactly.
+- **The sandbox, 09:57 UTC:** rebuilt from live with the Hebrew labels and this change (`n8n_sandbox.py --apply --with n8n_labels_he,n8n_whatsapp_askwho --fresh-memory`, memory round 68). The note node posts to account 3 with the sandbox bot token. Live unchanged (3 Dec 17:55).
+- **Claude-played run:** 7 free residents on the would-be live bot (`scripts/wa_qa_askwho.json`). Results below when graded.
+
 ### Or's PDF in #169 never reached the tenant: WhatsApp couldn't fetch the file (131053), and Chatwoot's retry sent nothing (the owner, with Or's message: "please check this out asap"), read only, 09:55-10:10 UTC
 - **What Or saw:** an error after sending, then one tick under the message (Michael's show two blue).
 - **What happened** (Chatwoot API and the rails log; nothing written or sent):
@@ -26,6 +42,16 @@ conversation that produced it.
 - **So:** since 6 Dec afternoon, every file sent to WhatsApp from our Chatwoot server has failed, and Meta has not fetched one. A file served from Supabase storage was delivered. The cause on Meta's side is not proven.
 - **Proposed, waiting for the owner's go:** Chatwoot's new attachments into Supabase storage (`ACTIVE_STORAGE_SERVICE` S3-compatible), so WhatsApp fetches them from there. Old files keep `service_name` `local`. Then one test PDF to the owner's own number before Or sends again.
 - **For Or:** a Hebrew reply drafted in chat. The message didn't arrive, retry doesn't resend, a text message works meanwhile, and what the ticks mean.
+
+### The contact panel refreshes by itself: the three repository secrets (the owner: "so the contact panel refresh by itself right"), about 09:40 UTC
+- `CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID` and `CHATWOOT_API_TOKEN` set on the repo with `gh secret set` (values from `.env`, never printed). The hourly OXS sync's "Chatwoot contact panel" step skipped itself without them.
+- The first run with them is the 10:17 UTC sync.
+
+### Are template sends working? Read only, 08:38-08:43 UTC
+- **Bot replies:** fine. 7 Dec: 4 delivered, 7 read, 4 sent, 0 failed.
+- **System UTILITY templates:** delivered and read.
+- **Every staff failure was a MARKETING template hitting 131049,** Meta's per-user marketing limit. It has no published number: it follows the person's recent marketing read rate and inbox. Marketing inside an open 24-hour window doesn't count, and UTILITY templates aren't subject to it.
+- No template has been sent since 6 Dec 15:23 UTC.
 
 ## 2026-12-06
 
