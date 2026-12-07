@@ -11,6 +11,23 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### No. 2 going live: the checks first (the owner: "ok go make sure nothing else break before going live"), 11:20 UTC-
+- **Asked whether the other session's change must wait:** no. Template release (homie-ac) is in the sandbox only, waits for the owner, and changes `Sort`; no. 2 changes the prompt, four tools, `A word first?`, the memory key and five new nodes. Both scripts read the whole workflow and PUT it back, so they must not write at the same moment. A message to homie-ac said so; it was held, then released by its user.
+- **Free checks, all green:**
+  - CI's checks run locally: function syntax ok; `compileall` ok; the name flow OK; unit tests 185 of 188. The 3 failures are `check_route.test.ts` comparing against `dashboard/lib/call.ts`, which is CRLF in this Windows working tree (`i/lf w/crlf`); CI checks out LF.
+  - The dry run against live: only no. 2's nodes change, with prompt `c32462ad6409` and tools `47696a7d8de3`, the same as tested.
+  - The rules gate on the would-be live bot: 779 pass, and the only failures were the 5 pins of the texts no. 2 changes. The replay of all 1,862 replies the bot ever sent changes none of them.
+- **The live step, done in the repo (live untouched so far):**
+  - `--doc` wrote prompt.md; the auto housekeeping commit ce6436f took it.
+  - `MEMORY_EPOCH` 122, with `EPOCH_COVERS` prompt `c32462ad6409`, tools `47696a7d8de3`.
+  - The 5 pins from `--pins`. The gate on the candidate: all green.
+- **The real AI on what no. 2 could break** (`sandbox_drive.py`, set `askwho_regress`, about $0.30, `--cap 1`):
+  - Gas and a flood must not get the question, and a flood gets 077-6687949 and no ticket.
+  - A bare "שלום" must not get it.
+  - Everything in the first message must not be asked again, and the ticket still waits for the yes.
+  - `rep_typed` (a request for a person) is next, in its own memory round, since Ido plays both it and `askwho_given`.
+  - The sandbox was rebuilt for clean memory as round 71, `--with n8n_labels_he,n8n_whatsapp_askwho,n8n_whatsapp_template_release`. The third module is there because homie-ac asked for it.
+
 ### "When I click yes the bot is not responding": a staff template held the chat; fixed in the sandbox, live waits for the owner (the owner, with Or's handset screenshot: "when i click yes the bot is not responding fix this pls"), 11:15-11:45 UTC
 - **What happened, read:**
   - Or sent `homies_request_followup_he` from #159 to her own number (10:57:54 UTC), then answered "כן" and "ההודעות שאני עונה לכם לא נשלחות" (10:58:37, 10:59:07). Both reached Chatwoot.

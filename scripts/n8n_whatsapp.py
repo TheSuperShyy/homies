@@ -230,7 +230,11 @@ TEMPERATURE = 1.0
 # was minted for, and check_memory_epoch() refuses the deploy when the live text
 # has moved and the epoch has not. Same shape as check_greeting(), for the same
 # reason -- two things that must move together, asserted rather than trusted.
-MEMORY_EPOCH = 121
+MEMORY_EPOCH = 122
+# 121 -> 122, 7 Dec (n8n_whatsapp_askwho.py; agreed by Ido and Yariv; the owner: "ok go make sure nothing else break
+# before going live"): every tenant, one on file too, is asked his name, address and flat once he has said what it is
+# about, before any ticket or account check; the ticket opens on his answer, and a difference from OXS is a private
+# note in the chat. `A word first?` holds the payment note until he has been asked (askwho v1).
 # 120 -> 121, 3 Dec, evening (n8n_whatsapp_recorded.py; the owner: "push live"): #140's words. A request only a
 # person can finish is recorded as a request ("רשמתי"), never "in the system"; quotes out of the moves bullet; and
 # Send's recorded v1 cuts "I / we / they update or enter you" and "passed it to management".
@@ -863,8 +867,9 @@ MEMORY_TURNS = 12
 # sha256[:12] of the two texts a buffer can contradict. Update BOTH the epoch
 # and the hash it covers, together; check_memory_epoch prints the new value.
 EPOCH_COVERS = {
-    "prompt": "6daf6df4850c",   # docs/features/11-whatsapp-bot/prompt.md (3 Dec, evening, epoch 121,
-    # n8n_whatsapp_recorded.py: a request is recorded as a request, #140). Before: 03b347284eae (epoch 120,
+    "prompt": "c32462ad6409",   # docs/features/11-whatsapp-bot/prompt.md (7 Dec, epoch 122,
+    # n8n_whatsapp_askwho.py: every tenant is asked his name, address and flat). Before: 6daf6df4850c (3 Dec, evening,
+    # epoch 121, n8n_whatsapp_recorded.py: a request is recorded as a request, #140). Before: 03b347284eae (epoch 120,
     # n8n_whatsapp_newbuildings.py: the new buildings' line, #128). Before: 0c10c8536828 (3 Dec, epoch 119, n8n_whatsapp_intake.py: the
     # picture before any ticket, and the question whether to open confirms the building and flat). Before: 5736a83e9646
     # (26 Nov, later, epoch 118: a price quote is asked
@@ -903,7 +908,9 @@ EPOCH_COVERS = {
     # empty note (n8n_whatsapp_procedure.py).
     # 19 Oct: get_request_status is called first, with nothing; the number they
     # write from finds their tickets (n8n_whatsapp_norepeat.py).
-    "tools": "09a99c6d4bb6",  # 3 Dec, epoch 119 (n8n_whatsapp_intake.py): open_request opens once the picture is there,
+    "tools": "47696a7d8de3",  # 7 Dec, epoch 122 (n8n_whatsapp_askwho.py): open_request takes the name and flat the
+    # tenant gave; get_balance, get_payment_link and get_request_status are called once the question is answered.
+    # Before: 09a99c6d4bb6, 3 Dec, epoch 119 (n8n_whatsapp_intake.py): open_request opens once the picture is there,
     # the place confirmed and the yes given; get_payment_link's no-link route goes through the same question, naming
     # the building and flat even when the tenant gave them (Yariv on #135).
     # Before: 37d512e861f8, 26 Nov, later, epoch 118 (n8n_whatsapp_quote.py): notify_team asks about a quote first,

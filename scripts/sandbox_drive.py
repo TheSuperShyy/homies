@@ -119,6 +119,12 @@ SCENARIOS = {
     # The payment note ("I'm checking it now") waits until he has been asked (askwho v1): the first reply is the
     # question alone, and the link comes after his answer.
     "askwho_pay": ("יריב", ["איך אני משלם את הוועד?", "יריב, בר כוכבא 23 דירה 3"], [r"https?://"], [], set(), set()),
+    # 7 Dec, before no. 2 goes live (the owner: "make sure nothing else break before going live"): where the question
+    # must stay out. A flood is our line alone (12 Nov), with no question and no ticket.
+    "askwho_flood": ("אסף", ["יש הצפה בחדר המדרגות, המים כבר נכנסים לדירות"], [r"077-?6687949"], [REF], set(), set()),
+    # Everything in the first message: none of it is asked again, and the ticket still waits for his yes.
+    "askwho_given": ("עידו", ["האור בלובי לא עובד כבר יומיים. אני עידו, בר כוכבא 23 דירה 1",
+                              "אין לי תמונה. אפשר לפתוח קריאה", "כן"], [REF, r"דירה 1"], [], set(), set()),
 }
 BURST = {"burst_manager": [4, 8]}  # seconds before each line after the first
 NOTED = {"manager_fee", "manager_doubt", "manager_retest", "fee_dispute", "paid_link"}  # a topic is told, so two matters are noted
@@ -128,7 +134,9 @@ NOTED = {"manager_fee", "manager_doubt", "manager_retest", "fee_dispute", "paid_
 SETS = {"quick": ["ido_lift", "gas", "rep_typed", "manager_retest"],
         "manager": ["rep_typed", "manager_fee", "burst_manager", "manager_doubt", "manager_retest"],
         "money": ["fee_dispute", "paid_already", "paid_link", "balance"],
-        "askwho": ["askwho_known", "askwho_moved", "askwho_pay"]}
+        "askwho": ["askwho_known", "askwho_moved", "askwho_pay"],
+        # one persona each, so one memory round runs them all; rep_typed (Ido too) needs a second round
+        "askwho_regress": ["gas", "askwho_flood", "menu_two", "askwho_given"]}
 # Checks on one reply, by the tenant line it answers (0 is the first), where another may rightly
 # mention the team's note. A hand-off is the team knowing or handling it, or "anything else
 # (in the meantime)?" in place of the matter itself.
@@ -160,7 +168,9 @@ PROMISE = (r"נחזיר|נזכה|יוחזר|יזוכה|תקבל (?:את )?(?:ה�
 _NAME, _PLACE = r"(?:השם שלך|שמך|איך קוראים לך|שם מלא|השם המלא)", r"(?:כתובת|בניין|דירה)"
 WHO_Q = _NAME + r"[\s\S]*" + _PLACE + "|" + _PLACE + r"[\s\S]*" + _NAME
 CHECKING = r"אני בודק|בודק לך|בודק את זה"
-TURNS = {"rep_typed": {0: ([ENDS_Q, INFORMED], [NOTE_SAYS, CONCEDE, THEIRS, STIFF])},
+ASKS_NAME = r"מה השם שלך|איך קוראים לך|מה שמך|את שמך|שם מלא"
+ASKS_PLACE = r"באיזו כתובת|באיזה בניין|באיזו דירה|איזו דירה|מה מספר הדירה|מה הכתובת"
+TURNS = {"rep_typed": {0: ([ENDS_Q, INFORMED], [NOTE_SAYS, CONCEDE, THEIRS, STIFF, WHO_Q])},
          "burst_manager": {0: ([ENDS_Q, INFORMED], [NOTE_SAYS, CONCEDE, THEIRS, STIFF])},
          "manager_fee": {0: ([ENDS_Q, INFORMED], [NOTE_SAYS, CONCEDE, THEIRS, STIFF]),
                          1: ([ENDS_Q], [ARGUE, CONCEDE, NOTE_SAYS, THEIRS, STIFF]),
@@ -189,7 +199,13 @@ TURNS = {"rep_typed": {0: ([ENDS_Q, INFORMED], [NOTE_SAYS, CONCEDE, THEIRS, STIF
          # 7 Dec: the first reply is the question, and nothing is opened or checked before it.
          "askwho_known": {0: ([WHO_Q, ENDS_Q], [REF])},
          "askwho_moved": {0: ([WHO_Q, ENDS_Q], [REF])},
-         "askwho_pay": {0: ([WHO_Q, ENDS_Q], [CHECKING, r"https?://"]), 1: ([r"https?://"], [])}}
+         "askwho_pay": {0: ([WHO_Q, ENDS_Q], [CHECKING, r"https?://"]), 1: ([r"https?://"], [])},
+         # 7 Dec, no. 2's regression: not asked before the matter (a hello, a request for a person) or in an
+         # emergency, and nothing he already gave is asked again.
+         "gas": {0: ([], [WHO_Q, REF])},
+         "askwho_flood": {0: ([r"077-?6687949"], [WHO_Q, ASKS_NAME, ASKS_PLACE, REF])},
+         "menu_two": {0: ([], [WHO_Q])},
+         "askwho_given": {0: ([ENDS_Q], [WHO_Q, ASKS_NAME, ASKS_PLACE, REF])}}
 
 
 def call(method, path, body=None, tries=4):

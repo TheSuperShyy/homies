@@ -291,7 +291,13 @@ PINS = {
     # 3 Dec, evening (n8n_whatsapp_recorded.py, epoch 121; the owner: "push live"): #140's words, 6b. Four edits:
     # "במערכת" -> "כבקשה" where a request only a person can finish is recorded, and quotes out of the moves bullet
     # (v2). Sandbox: the owner's try on v1 (#129), 8 tries on v2; Send's recorded v1 does the rest in code (cases above).
-    'Answer the resident / system': '6daf6df4850c',
+    # 7 Dec (n8n_whatsapp_askwho.py, epoch 122; agreed by Ido and Yariv; the owner: "ok go make sure nothing else
+    # break before going live"): every tenant, one on file too, is asked his name, address and flat once he has said
+    # what it is about; the ticket and the account tools go by his answer (open_request, get_balance,
+    # get_payment_link, get_request_status move with it). Claude-played on the candidate (scripts/wa_qa_askwho.json):
+    # 7 conversations, 37/37. Sandbox, the real AI: 3/3 (7 Dec, 10:57 and 11:11, after the guard fix); the replay
+    # of every message changes nothing.
+    'Answer the resident / system': 'c32462ad6409',
     'Could not answer / input': 'd9c06797ffa6',
     'Could not answer / system': '88ff96885ec3',
     # 5 Oct evening: the note's words are unchanged; HAY_ALT inside it gained
@@ -313,12 +319,12 @@ PINS = {
     'Try again / note': '89a706c8f03b',
     'Worth a word? / input': '0d3156ee53a4',
     'Worth a word? / system': 'f5f04e9b3f08',
-    'get_balance / tool': '1753e9c90dba',
-    'get_payment_link / tool': 'b8c3e74a3a64',   # 3 Dec, epoch 119 (Yariv on #135): with no link, the payment ticket goes through the question whether to open it, naming the building and flat even when given, and opens only on the yes (wa_qa_payaddr.json 6/6; the function's note says the same, PR #45); before: ace4be7fc6de; 19 Nov, epoch 115: card only, no other way offered; 5 Nov, epoch 96: a standing order is not a link; 17 Nov, epoch 110: it is the first answer to one; 18 Nov, epoch 111: a bank transfer is notify_team's
+    'get_balance / tool': '5eaf1b69c75d',   # 7 Dec, epoch 122 (askwho): called once the question is answered
+    'get_payment_link / tool': 'cb9f610ba946',   # 7 Dec, epoch 122 (askwho): called once the question is answered; 3 Dec, epoch 119 (Yariv on #135): with no link, the payment ticket goes through the question whether to open it, naming the building and flat even when given, and opens only on the yes (wa_qa_payaddr.json 6/6; the function's note says the same, PR #45); before: ace4be7fc6de; 19 Nov, epoch 115: card only, no other way offered; 5 Nov, epoch 96: a standing order is not a link; 17 Nov, epoch 110: it is the first answer to one; 18 Nov, epoch 111: a bank transfer is notify_team's
     'request_standing_order / tool': 'd7b6a79585b7',   # 19 Nov, later, epoch 116: the number also when already recorded; 19 Nov, epoch 115: also a standing order from the bank; 5 Nov, epoch 96: new; 9 Nov, epoch 100: collections will phone; 17 Nov, epoch 110: for that call or no link
     # 19 Oct: called first, with nothing; the number they write from finds their
     # tickets; a reference or a building only when it found nothing (norepeat.py).
-    'get_request_status / tool': 'd9a90bd9c2c0',   # 6 Nov, epoch 98: names each ticket by its reference
+    'get_request_status / tool': '7270996dc354',   # 7 Dec, epoch 122 (askwho): called once the question is answered; 6 Nov, epoch 98: names each ticket by its reference
     'get_service_info / tool': '18ca3d507731',
     'notify_team / tool': '0a24c1d6e120',     # 26 Nov, later, epoch 118 (quote.py): a quote is asked about first, recorded with a summary the email carries, and passed to the management team, who will get back; the other note the resident hears about. 19 Nov, later, epoch 116 (cardwords.py): cheques' representative "will write to them here". 19 Nov, epoch 115 (cardonly.py): cheques, cash or another way to collections, told like a bank transfer. 18 Nov, later still, epoch 113 (bankwhen.py): asked only when, no new call and no second hand-over sentence (moved on the owner's "push it live"; the Claude-played check of wa_qa_bankwhen.json then came back 8/8, no guard, no flag). 18 Nov, later, epoch 112 (bankagain.py): the bank-transfer hand-over is called every time it is asked, and a request for a person gets the same words (moved on the owner's "push it live"; the Claude-played check of wa_qa_bankagain.json then came back 15/15, no guard, no flag). 18 Nov, epoch 111 (banktransfer.py): a bank transfer is the one note the resident hears about. 18 Oct, late: the reason, never an empty note; 29 Oct, night: and
     # something new about an open ticket is add_request_detail's; 5 Nov (gas.py): never for gas; 11 Nov, night
@@ -334,7 +340,8 @@ PINS = {
     # anything urgent; a lift that is down with nobody inside is a fault, urgency high.
     # 3 Dec (n8n_whatsapp_intake.py, epoch 119): never without the picture and the yes; the question whether to open
     # confirms the building and apartment to be recorded, and a recognised sender's apartment is confirmed, never asked.
-    'open_request / tool': 'c4f21e6aa942',
+    # 7 Dec (n8n_whatsapp_askwho.py, epoch 122): the name and flat the tenant gave, over the record's.
+    'open_request / tool': '0148e2dd6e88',
     'show_menu / tool': '427d364be55d',
     'verify_address / tool': '1d0288dbbe17',   # 11 Nov, night (lineonly.py): no "location during an emergency"
 }

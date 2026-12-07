@@ -3464,7 +3464,7 @@ depend"*.
   (the earlier one leaves them, by design); check with `--base` that the stack holds
   every text before claiming either is ready.
 
-## Every tenant is asked who he is (7 Dec; IN THE SANDBOX, live on the owner's go)
+## Every tenant is asked who he is (7 Dec; the owner's go the same day, "ok go make sure nothing else break before going live")
 
 Homies' onboarding meeting (6 Dec, item 2): OXS is not always right about who writes from a number. A new tenant
 is not in it yet, a tenant moves, an owner has several flats. Agreed by Ido and Yariv (7 Dec): after the tenant says
