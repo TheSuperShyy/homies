@@ -42,6 +42,7 @@ conversation that produced it.
 - **Found and fixed: "checking it now", then a question.** On a first payment ask the payment note ("one moment, I'm checking it now") went out and Michael then asked the name. `A word first?` (askwho v1) now holds the note until he has asked, in code: not on a conversation's first message, and only when one of the chat's last 12 messages (`Anything newer?`) was his question with the name and the address or flat. Unreadable rows: as before. 10 gate cases; `wa_qa.js` now hands the gate the chat's recent rows as production does. `turn` on known_pay's first message: the note went out before, is held now; a later payment ask in a chat where he asked still gets it.
 - **The sandbox:** rebuilt from live with the Hebrew labels and this change (`n8n_sandbox.py --apply --with n8n_labels_he,n8n_whatsapp_askwho --fresh-memory`), at 09:57 UTC (memory round 68) and again at 10:14 UTC with the payment note's hold (round 69). The note node posts to account 3 with the sandbox bot token. Live unchanged (3 Dec 17:55).
 - **Live waits for the owner's go.** Then `--doc`, `MEMORY_EPOCH` 122 with prompt c32462ad6409 / tools 47696a7d8de3, the pins from `--pins`, `--apply --owner-approved`, the gate on live and `--watch`, and the repo through a PR to main. The incoming phone agent's twin is owed.
+- **Committed on feature/chatbot, not pushed:** the scripts in eb966af; this entry, HANDOVER and CONTEXT in 4673e17, the housekeeping commit, which took them a moment before (eb966af's message lists them anyway).
 
 ### Or's PDF in #169 never reached the tenant: WhatsApp couldn't fetch the file (131053), and Chatwoot's retry sent nothing (the owner, with Or's message: "please check this out asap"), read only, 09:55-10:10 UTC
 - **What Or saw:** an error after sending, then one tick under the message (Michael's show two blue).
@@ -61,7 +62,7 @@ conversation that produced it.
 
 ### The contact panel refreshes by itself: the three repository secrets (the owner: "so the contact panel refresh by itself right"), about 09:40 UTC
 - `CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID` and `CHATWOOT_API_TOKEN` set on the repo with `gh secret set` (values from `.env`, never printed). The hourly OXS sync's "Chatwoot contact panel" step skipped itself without them.
-- The first run with them is the 10:17 UTC sync.
+- The first run with them is the 10:17 UTC sync (run 47798570686, ~11 minutes like the runs before it). "Write .env from secrets" passed at 10:17; the panel step runs at the sync's end.
 
 ### Are template sends working? Read only, 08:38-08:43 UTC
 - **Bot replies:** fine. 7 Dec: 4 delivered, 7 read, 4 sent, 0 failed.
