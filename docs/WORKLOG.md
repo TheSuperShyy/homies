@@ -19,7 +19,7 @@ conversation that produced it.
   - The gate with the replay: all green.
 - **Proven on the sandbox Chatwoot account, for real:** fresh chats for the unknown persona (#90) and Ido (#91). The label went on the unknown's chats and not on Ido's. Counted as known, all 19 of the unknown's chats lost it, 0 refused. `chatwoot_contact_details_test.py` 5/5.
 - **Live:** one `--apply` by hand created the label (orange, in the sidebar). All 9 open WhatsApp chats are from numbers in OXS, so none was labelled.
-- **For the hourly run:** PR #52 to main (the job runs main's script), built in a worktree from main. The script now imports without a `.env`, so the test runs in a clean checkout.
+- **For the hourly run:** PR #52 to main (the job runs main's script), built in a worktree from main. The script now imports without a `.env`, so the test runs in a clean checkout. CI green; squash-merged 14:27 UTC (9b5aad9); the branch and worktree removed.
 
 ### Service and collections made ONE team, sandbox first (the owner: "ok go make it one team make sure nothing breaks before touching it and make sure the redirection works ... without touching the prod until its proven"), 13:15-14:10 UTC
 - **What depends on the team numbers, read first:**
