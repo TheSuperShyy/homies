@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### Or: "my messages don't show on the computer, it opened a new conversation" (her two screenshots in the Homies group, forwarded by the owner), 12:20-12:30 UTC, read only
+- **What happened:** her phone's messages at 12:17:46 ("???") and 12:19:06 ("פתיחת קריאת שירות") went into chat #162. Michael answered both in #162 (n8n 240825, 240836), and WhatsApp delivered both answers (wamid, "delivered"). Or was looking at #159, where she had sent the follow-up template at 10:57 UTC.
+- **Why:** her contact (157) has five unresolved chats in the WhatsApp inbox: #156 and #157 pending (the trunk-0 entry), #159 open, #161 pending, #162 open, all unassigned and all from the 6 Dec meeting's tests. Chatwoot puts an incoming message in the newest unresolved chat of the contact's inbox entry (CONTEXT, 7 Dec), which is #162. A template sent from an older open chat is answered in the newest one.
+- **Proposed, waiting on the owner:** close her four extra chats now, keeping #162; and for good, when staff send a template the bot closes that tenant's other open chats that nobody holds, so the answer lands under the template (sandbox first). The planned dashboard sending would use the newest open chat.
+
 ### No. 2 and template release LIVE, after the checks (the owner: "ok go make sure nothing else break before going live", then "check also the fix in the template so we push all live"), 11:20-11:55 UTC
 - **Asked whether the other session's change must wait:** no. Template release (homie-ac) is in the sandbox only, waits for the owner, and changes `Sort`; no. 2 changes the prompt, four tools, `A word first?`, the memory key and five new nodes. Both scripts read the whole workflow and PUT it back, so they must not write at the same moment. A message to homie-ac said so; it was held, then released by its user.
 - **Free checks, all green:**
