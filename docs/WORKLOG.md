@@ -33,7 +33,7 @@ conversation that produced it.
   - `check_template_release.test.ts`, 6 cases, pass.
   - `check_whatsapp_rules.py --candidate --replay`: all green, 0 of 1,862 replies change, nothing broken.
   - **The sandbox,** patched in place with `--sandbox`, so the other session's labels and askwho edits stay. In sandbox chat #154 (a new contact, no AI turn), the sender was put on, then a template took them off, then a typed reply put them back. The chat was resolved after.
-- **The other session:** told by message to keep `n8n_whatsapp_template_release` in its next sandbox `--with` list. The message was **held, not delivered** (a different permission mode).
+- **The other session:** told by message to keep `n8n_whatsapp_template_release` in its next sandbox `--with` list. The message was held at first (a different permission mode), then approved on that side and delivered.
 - **Not changed, a gap left:** a TYPED staff reply in a pending chat still holds it for good, because the handback reads open chats only.
 - **Live step, waiting for the owner:** `python scripts/n8n_whatsapp_template_release.py --apply --owner-approved`, then the rules on live and one real template answered "yes".
 
