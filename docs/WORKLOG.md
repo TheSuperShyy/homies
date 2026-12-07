@@ -11,6 +11,28 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### Service and collections made ONE team, sandbox first (the owner: "ok go make it one team make sure nothing breaks before touching it and make sure the redirection works ... without touching the prod until its proven"), 13:15-14:10 UTC
+- **What depends on the team numbers, read first:**
+  - Hand to a person's "Decide the routing": TEAMS (department to team number) and HEBREW (the name in the mention). A second escalation's every-team mention would name a merged team twice.
+  - `chatwoot_teams.py` (its own tables; its test holds them to the workflow's).
+  - `n8n_sandbox.py`, which swapped live's exact TEAMS line for the sandbox's numbers, and so would break the day live's line moved.
+  - The bot has no team number. The labels change anchors on other lines.
+- **The change, `scripts/n8n_handover_oneteam.py` (one team v1):**
+  - collections takes service's number, both are named שירות וגבייה, and the every-team mention names each team once.
+  - Chatwoot: rename the service team, move every conversation of the collections team to it, then delete the collections team. Moving the closed ones too keeps their history on a team.
+  - Its own snapshot and restore, since the bot's helpers are tied to the bot's webhook secret.
+- **Sandbox first:**
+  - `--sandbox`: the copy now routes collections to 8. Team 8 renamed שירות וגבייה; its 21 conversations moved; team 5 deleted; `.env` SANDBOX_CW_TEAMS sends collections to 8.
+  - `--prove`: one real hand-over per department through the sandbox copy, read back. A disputed charge with the department left to the reason went to team 8, service to 8, operations to 6, management to 7. Each note mentioned its team. 4 of 4 PASS.
+  - A second escalation (scratchpad): new, escalate1, escalate2. The level-2 note mentioned 8, 6 and 7 once each. PASS.
+- **Offline, before live:**
+  - `n8n_handover.py` and `chatwoot_teams.py` got the same tables.
+  - `n8n_sandbox.py` now swaps the TEAMS line by pattern.
+  - chatwoot_teams_test 12/12, check_n8n_sandbox ok, a dry-run sandbox build ok, compileall ok, unit tests 196/199 (the 3 are the CRLF dialer tests).
+- **LIVE 14:01:46 UTC:** the routing was written and read back (collections 4, operations 2, management 3, service 4). Team 4 is now שירות וגבייה, 20 conversations moved, and team 1 was deleted. `chatwoot_teams.py` exits 0.
+- **Proven on live:** `n8n_handover_test.py --manager` on 53 (Clix Solution's test chat). A manager request went to management (#3) and a disputed charge to collections, now #4. Each note mentioned its team, each chat carried it, and this login was told: all PASS.
+  - The first run failed "the conversation is with the team" for both, management too. The check compared the team's NAME with the English key, and the teams are named in Hebrew since 6 Dec. "Give it to the team" had answered #3 and #4. The check now compares the team number.
+
 ### The teams, seated from Homies' own list (the owner forwarded Or's "from 4 teams to 3" and the department list), 12:59-13:10 UTC
 - **The list:**
   - service and collections: Yonatan, Gila, Or Ratbi;

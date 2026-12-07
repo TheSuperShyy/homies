@@ -55,8 +55,9 @@ import n8n_whatsapp as W  # noqa: E402
 CW = "https://chat.srv1879140.hstgr.cloud"
 ACCOUNT = 2
 # The same four, with the same ids, as TEAMS in n8n_handover.py ("Decide the routing").
-DEPARTMENTS = {"collections": 1, "operations": 2, "management": 3, "service": 4}
-HEBREW = {"collections": "גבייה", "operations": "תפעול", "management": "הנהלה", "service": "שירות"}
+# 7 Dec (one team v1, scripts/n8n_handover_oneteam.py): service and collections are one team, שירות וגבייה.
+DEPARTMENTS = {"collections": 4, "operations": 2, "management": 3, "service": 4}
+HEBREW = {"collections": "שירות וגבייה", "operations": "תפעול", "management": "הנהלה", "service": "שירות וגבייה"}
 
 
 # --------------------------------------------------------------------------

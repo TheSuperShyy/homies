@@ -138,8 +138,10 @@ const aa = conv.additional_attributes || {};
 const where = phoneCall ? String(inp.address || ca0.handover_address || '').trim()
                         : [aa.building, aa.unit ? 'דירה ' + aa.unit : ''].filter(Boolean).join(', ');
 
-const TEAMS = { collections: 1, operations: 2, management: 3, service: 4 };
-const HEBREW = { collections: 'גבייה', operations: 'תפעול', management: 'הנהלה', service: 'שירות' };
+// one team v1 (7 Dec 2026, Homies' own list, and Or: one team for service and collections): collections and
+// service go to the same team, and a mention of every team names it once.
+const TEAMS = { collections: 4, operations: 2, management: 3, service: 4 };
+const HEBREW = { collections: 'שירות וגבייה', operations: 'תפעול', management: 'הנהלה', service: 'שירות וגבייה' };
 const mention = (d) => '[@' + HEBREW[d] + '](mention://team/' + TEAMS[d] + '/' + d + ')';
 
 const ca = conv.custom_attributes || {};
@@ -364,7 +366,7 @@ if (addition) {
                    : phoneCall ? 'מישהו צריך לענות לו כאן עכשיו, או להתקשר אליו.'
                    : 'מישהו צריך לענות לו כאן עכשיו.');
 } else {
-  lines.push(VALID.map(mention).join(' ') + ' דייר מחכה כבר ' + minutes + ' דקות, גם אחרי שההנהלה קיבלה את זה.');
+  lines.push(VALID.filter((d, i) => VALID.findIndex((x) => TEAMS[x] === TEAMS[d]) === i).map(mention).join(' ') + ' דייר מחכה כבר ' + minutes + ' דקות, גם אחרי שההנהלה קיבלה את זה.');
   lines.push('סיבה: ' + (REASON[reason] || reason) + '.' + (phone ? ' הטלפון של הדייר: ' + phone : ''));
   lines.push(voice ? 'זאת הייתה שיחת טלפון: מישהו חייב להתקשר לדייר עכשיו' + (phone ? ' (' + phone + ')' : (where ? ' (' + where + ')' : '')) + ' ואז לסגור את השיחה הזאת כאן (Resolve).'
                    : phoneCall ? 'מישהו חייב לענות לו כאן עכשיו, או להתקשר אליו.'

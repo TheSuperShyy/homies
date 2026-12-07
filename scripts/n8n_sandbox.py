@@ -42,7 +42,9 @@ from supabase_functions import env, set_env
 LIVE_IDS = {"u2JjrbcNPYyyh3yl", "oB66atFlWwtkSGgN", "lXofknAbE5wu5nwQ", "IVNR5iNn7bQS8JgP",
             "i3VMdCnXZGooI1Dj", "pduAdXjX1EU7cA6E", "pvMuradcJOASapF0"}
 LIVE_BOT, LIVE_HANDOVER, LIVE_ROUTER = "u2JjrbcNPYyyh3yl", "oB66atFlWwtkSGgN", "lXofknAbE5wu5nwQ"
-LIVE_TEAMS = "const TEAMS = { collections: 1, operations: 2, management: 3, service: 4 };"
+# Live's routing table in "Decide the routing", whatever its numbers (7 Dec, one team v1: collections shares the
+# service team's), swapped for the sandbox account's. An exact string broke the build the day live's numbers moved.
+LIVE_TEAMS = re.compile(r"const TEAMS = \{ collections: \d+, operations: \d+, management: \d+, service: \d+ \};")
 NODE_W, NODE_H = 200, 100
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -219,10 +221,11 @@ def sandboxify_handover(wf, cfg):
         sandbox_mail(n, cfg)
         if n["name"] == "Decide the routing":
             t = cfg["teams"]
-            n["parameters"]["jsCode"] = replace_once(
-                n["parameters"]["jsCode"], LIVE_TEAMS,
+            code = n["parameters"]["jsCode"]
+            assert len(LIVE_TEAMS.findall(code)) == 1, "the TEAMS line is not in Decide the routing exactly once"
+            n["parameters"]["jsCode"] = LIVE_TEAMS.sub(
                 "const TEAMS = { collections: %d, operations: %d, management: %d, service: %d };"
-                % (t["collections"], t["operations"], t["management"], t["service"]))
+                % (t["collections"], t["operations"], t["management"], t["service"]), code)
     note(out, NOTE % (wf["name"], cfg["account_id"]))
     return out
 

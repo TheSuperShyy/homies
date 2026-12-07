@@ -111,7 +111,8 @@ def state(cid):
     notes = [x for x in (msgs.get("payload", []) if isinstance(msgs, dict) else [])
              if x.get("private") and x.get("message_type") == 1]
     return {"status": c.get("status"), "priority": c.get("priority"), "labels": c.get("labels"),
-            "team": (m.get("team") or {}).get("name"), "assignee": (m.get("assignee") or {}).get("name"),
+            "team": (m.get("team") or {}).get("name"), "team_id": (m.get("team") or {}).get("id"),
+            "assignee": (m.get("assignee") or {}).get("name"),
             "custom": c.get("custom_attributes"), "notes": len(notes),
             "last_note": (notes[-1]["content"][:170].replace("\n", " | ") if notes else None)}
 
@@ -182,7 +183,8 @@ def manager_proof(call):
             ("a new private note was posted", fresh),
             ("it mentions the %s team" % dept, fresh and want in text),
             ("the department decided is %s" % dept, r.get("department") == dept),
-            ("the conversation is with the %s team" % dept, st.get("team") == dept),
+            # By number: the teams are named in Hebrew since 6 Dec, so a name never equals the key (7 Dec).
+            ("the conversation is with the %s team (#%d)" % (dept, teams[dept]), st.get("team_id") == teams[dept]),
             ("labelled handover-%s" % dept, "handover-" + dept in (st.get("labels") or [])),
         ]
         if in_team:
