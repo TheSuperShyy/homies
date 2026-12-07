@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### Flats that owe only this month join the Dialer (the owner: "go add the December-only flats to the dialer too"), 15:58-16:40 UTC
+- **Where the late-only rule lived:** `oxs_debt_seen`'s backlog (`overdue > 0`), `oxs_debt_finish`'s clean-up (`overdue <= 0`, twice), and `homeFlats()`.
+- **Migration 048:** the two functions taken verbatim from 044 by a script, with the three conditions on `with_month`; a line diff shows only those three. Applied by hand 16:04:39 with `supabase_sql.py` and read back from `pg_proc`.
+- **The function, PR #55:** `homeFlats()` filters on `with_month`; the most overdue still wins. Test first: failed, then 20/20. CI green; merged 16:03:40 (a64a97c); `deploy-function` green.
+- **Who is affected:** the Dialer page lists from `charges`, so these flats show there. The call router reads `v_debt_call_queue_person`, which needs `residents.handed_over`. Only 7 residents carry it (8,321 do not), so the debt agent still takes no real tenant: Homies Voice is not live.
+- **The count:** 1,076 flats owed only this month at 16:04, against 582 late. It is early in the month, and standing-order payers are among them. Written by back-to-back `wait: true` passes of about 48.
+
 ### The debt sync's cut-off fixed: pg_cron waits for the pass (the owner: "go fix the sync cut off too"), 15:35-16:00 UTC
 - **Why this fix:** a background pass was cut off at about 85-90 s (15:00 and 15:10), while every pass run with `"wait": true` finished: eleven, at 96-98 s each. So the trigger waits, and the sync's code is unchanged.
 - **Migration 047, `supabase/047_oxs_debts_sync_wait.sql`:** `cron.schedule('oxs-debts-sync', ...)` replaces job 7 by name, with the body `{"message":{"type":"oxs-debts-sync","wait":true}}` and `timeout_milliseconds` 150000 (was 10000). net.http_post still returns at once; pg_net waits in its own worker.
