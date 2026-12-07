@@ -11,6 +11,28 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### LIVE 10:30 UTC: WhatsApp attachments from Chatwoot go to Meta by upload, not by a link (the owner: "so cant we integrate it directly in the kvm"), 10:15-10:40 UTC
+- **Read first, the box:** nothing blocks Meta.
+  - No fail2ban, no CrowdSec, ufw inactive, only Docker's own iptables rules.
+  - Traefik 3.7.10 has no middlewares (no rate limit, no IP filter), and its access log is off.
+  - So the fix doesn't depend on Meta fetching: Meta's own upload, `/<phone id>/media`, then the message carries the returned id.
+- **The change:** `deploy/chatwoot/overrides/homies_whatsapp_media_upload.rb`, a Rails initializer that prepends to `Whatsapp::Providers::WhatsappCloudService#build_attachment_content`.
+  - Chatwoot builds the content as before (caption, document file name, voice flag), then `link` is swapped for the uploaded `id`.
+  - If the upload fails, the link stays.
+  - It is mounted read-only into **sidekiq only** (SendReplyJob sends from there), beside the Hebrew invite, through `deploy/chatwoot/docker-compose.override.yml`.
+  - Deployed by the new `scripts/chatwoot_media_upload.py --apply`. The box's override was kept as `.bak-20261207102945`. `docker compose config` passed, and only sidekiq was recreated (10:30:17 UTC).
+  - Checks: its boot log says "[homies media upload] on", jobs run, there are no errors, and the code inside equals the repo's.
+- **Tested before, with no message sent** (in chatwoot-rails-1):
+  - a throwaway 303-byte PDF blob was uploaded to Meta in 0.6 s and came back with a numeric id;
+  - `build_attachment_content` returned `caption, filename, id`, with no `link`;
+  - the blob was purged.
+- **An outage I caused, 10:26:21-10:26:39 UTC:** the first try of that test ran `rails runner` inside chatwoot-sidekiq-1. That container is capped at 1 GB. The second Rails process went over the cap, and the OOM kill took sidekiq with it (exit 137).
+  - Docker restarted it in 0.6 s, and it processed again at 10:26:39.
+  - The only job that had been running was the IMAP check, and it had finished. No webhook arrived in the gap, and there were no errors after. Nothing was lost.
+  - **Rule:** never run a runner in the sidekiq container; use the rails one (2 GB, 478 MB used).
+- **The S3 route is not needed** for this, so no key is asked of the owner. The template route stays as it was.
+- **Not proven by a real send yet:** the first staff attachment after 10:30 UTC logs "[homies media upload] blob N … uploaded", then delivered. Or's PDF in #169 can go again as a new message (not retry). The tenant's window is open until about 07:01 UTC on 8 Dec.
+
 ### The owner's go for files ("i want the pdf to be seen and i want to send files as well"), 10:40-11:05 UTC: blocked at the send; the storage switch needs a Supabase S3 key
 - **Or's PDF to the tenant, by the route that worked on 6 Dec:** the PDF from msg 4887 (494,528 bytes, read back whole) goes through `/doc-link` into `template-docs`, then `homies_document_he` (APPROVED, UTILITY, POSITIONAL) goes into #169.
   - The header is `{media_url, media_type: document, media_name: Or's file name}`, as Chatwoot 4.16's `template_processor_service.rb` reads it.

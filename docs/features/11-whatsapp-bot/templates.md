@@ -297,7 +297,7 @@ variable, which Meta's reviewers read).
 - **How staff attach the PDF:** Chatwoot 4.16's template box asks for a link to the PDF and a file name, not an upload (`WhatsAppTemplateParser.vue`, read 6 Dec).
   - **The link must come from our storage, not from Chatwoot** (tested 6 Dec on the owner's +63, chat #133). A PDF attached in Chatwoot gives a link that redirects: Meta fetched it twice, got the 302 and stopped (message 4723). Its direct proxy form was never fetched (4728). Both failed with 131053 "Your server hosting media content did not respond back in time". A signed link from the private `template-docs` bucket was delivered in 7 seconds (4729).
   - So staff make the link with the chat shortcut's "קישור למסמך לתבנית" (feature 26): choose the PDF, and the 7-day link is copied. Then paste it into "הזן כתובת URL", write the file name the tenant sees, and fill `{{1}}`.
-  - Ordinary attachments in an open chat are not affected: Chatwoot sends those with the storage's own direct link, and they deliver.
+  - Ordinary attachments in an open chat failed the same way from 6 Dec (Or's PDF in #169). Since 7 Dec 10:30 UTC they go to Meta by upload instead (`scripts/chatwoot_media_upload.py`), so they need no link Meta fetches.
 - **Approved:** 6 Dec 2026, UTILITY, and in Chatwoot inbox 1 since the sync that day.
 - **Decided:** the owner, 6 Dec 2026, as for `homies_request_followup_he`.
 - **Sender:** a staff member, by hand, from Chatwoot. Nothing automatic sends it.

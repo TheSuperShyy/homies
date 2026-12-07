@@ -18,7 +18,15 @@
 #
 # Deployed by scripts/chatwoot_invite_he.py. Undo: delete this file and the
 # overrides/ file on the box, then `docker compose up -d --no-deps sidekiq`.
+#
+# 7 Dec 2026, a second file: WhatsApp attachments go to Meta by upload
+# (overrides/homies_whatsapp_media_upload.rb, which explains itself), as a Rails
+# initializer. Since 6 Dec Meta has fetched none of Chatwoot's attachment links
+# (131053, Or's PDF in #169). sidekiq only, for the same reason: SendReplyJob sends
+# from there. Deployed by scripts/chatwoot_media_upload.py. Undo: remove its line
+# below and the file on the box, then `docker compose up -d --no-deps sidekiq`.
 services:
   sidekiq:
     volumes:
       - ./overrides/confirmation_instructions.he.html.erb:/app/app/views/devise/mailer/confirmation_instructions.he.html.erb:ro
+      - ./overrides/homies_whatsapp_media_upload.rb:/app/config/initializers/zz_homies_whatsapp_media_upload.rb:ro
