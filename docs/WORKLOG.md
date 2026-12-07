@@ -11,6 +11,22 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### Moving Supabase to Yariv's account with no downtime: transfer the project, don't migrate (the owner: "i got a hold of yariv supabase account i want to migrate there without any downtime what credentials do you need from there"), read only, 10:55-11:10 UTC
+- **Read with both tokens in `.env`:**
+  - **Ours:** org "chocomen30@gmail.com's Org" (`pipdmonutlvkodqcqoki`), **Free**, one member, chocomen30@ (Owner). It holds HOMIES `nmxlhlmcnnggnnuxyelt` (Tokyo, live, no paid add-ons, so Nano) and JobNimbus (paused).
+  - **Yariv's** (`SUPABASE_NEW_ACCESS_TOKEN`, still valid): org "yariv@homies-management.co.il's Org" (`yjjidfjmsskexvpwxkow`), **Free**, one member, yariv@ (Owner). It holds `tfldjbwtghfgdwoyauio`, the 13 Aug copy, in Seoul, now **ACTIVE_HEALTHY** again.
+- **Supabase's project transfer** (docs read through the web-fetch agent):
+  - It moves a project between organizations and keeps the ref, URL, keys, JWT secret, connection strings, database, auth users, storage, Edge Functions with their secrets, cron jobs and the region.
+  - Free to Free: no downtime listed. "Any transfer to Free also restarts Auth."
+  - The same account must be Owner of the source org and Owner, Administrator or Developer of the target org.
+  - Blockers: a GitHub connection on the project, project-scoped members, a usage restriction on a Free source, and more than two active Free projects for an Owner or Administrator. Paused projects don't count.
+  - It is done in the dashboard (Project settings, General, "Transfer project"). The Management API has no transfer endpoint, and support can't do it.
+- **What depends on Auth:** the dashboard only. Its login uses `signInWithPassword`, and its middleware calls `auth.getUser()` on every request. The bot, the phone agents, the function and the syncs use server keys.
+- **Recommended:** a transfer, not a migration. A migration means copying 8,000+ tenants live, redeploying the function and its secrets, recreating the cron jobs, moving stored files, and repointing Vapi, n8n, the dashboard, GitHub and the chat shortcut. A transfer changes none of them.
+  - The steps: Yariv's org invites chocomen30@ (Owner, or at least Developer); the transfer is done from chocomen30@ at a quiet hour (Auth restarts briefly); our token keeps working while chocomen30@ stays a member.
+  - The Seoul copy holds stale tenant data; the owner and Yariv decide whether it is paused or deleted.
+- Nothing changed.
+
 ### No. 2 on the sandbox bot with the real AI; messaging belongs in the dashboard (the owner: "no i want that in the voice agent dashboard but for now test the chatbot the ask tenant information always"), 10:45 UTC-
 - **The decision:** told what the chat shortcut is, the owner wants the one-click messaging in the Homies Voice dashboard, not a Chrome extension. The extension stays built and unused, and the zip no longer goes to the office. The dashboard feature comes after no. 2 (HANDOVER "Not started"; CONTEXT, standing decisions).
 - **The test:** `sandbox_drive.py` gets an `askwho` set, three chats on the sandbox bot (round 69, with no. 2 and the Hebrew labels), one persona each: Ido on file reports a stairwell light; Assaf on file at flat 2 says flat 5 for a stuck lift; Yariv asks how to pay. The reply to the first message must be the name-and-address question with no ticket and no "checking" note; then a ticket on the flat the tenant gave (5 for Assaf, flat 2 never said), and the link after Yariv's answer.
