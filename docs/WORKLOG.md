@@ -9,6 +9,24 @@ conversation that produced it.
 
 ---
 
+## 2026-12-07
+
+### Or's PDF in #169 never reached the tenant: WhatsApp couldn't fetch the file (131053), and Chatwoot's retry sent nothing (the owner, with Or's message: "please check this out asap"), read only, 09:55-10:10 UTC
+- **What Or saw:** an error after sending, then one tick under the message (Michael's show two blue).
+- **What happened** (Chatwoot API and the rails log; nothing written or sent):
+  - **The send:** msg 4887 (09:18:14 UTC, text plus a 494 KB PDF) was accepted by Meta, which gave it a wamid.
+  - **The failure:** at 09:24:17 Meta reported it `failed` with **131053**, "Media upload error: your server hosting media content did not respond back in time". The whole message failed, text included.
+  - **The retry:** at 09:48:37 Or pressed retry (`POST …/messages/4887/retry`). That sets the status back to `sent` and clears the error, and then `SendReplyJob` skips any message with a `source_id` (`outgoing_message_originated_from_channel?`). It ran in 71 ms, and nothing went to Meta. **So one tick on a retried message means nothing was sent.**
+  - The tenant's window is open (they wrote at 07:01 UTC), so free text can still go.
+- **The file link:** Chatwoot sends `attachment.download_url`, which is `file.blob.url` on the `local` disk service: `https://chat…/rails/active_storage/disk/<signed>/<file>.pdf`. It answers 200 in 0.04 s over IPv4 and 0.1 s over IPv6 (HEAD from the server; my two HEADs show in the log).
+- **Meta never asked for it:** no `GET /rails/active_storage…` reached Rails between 09:18 and 09:25 UTC.
+  - On 6 Dec too: the proxy link (4728) got no request, and the redirect link (4723) was fetched by 57.141.20.x but its 302 was not followed.
+  - A Supabase storage signed link was delivered in 7 s that day (4729).
+- **Earlier attachments were fine:** 30 Nov (73 KB PDF, Hebrew name), 2 Dec (43 KB PDF) and 3 Dec (7 KB PNG) were read or delivered. That is before the rails container's restart on 4 Dec 07:47 UTC, which is where its log now starts.
+- **So:** since 6 Dec afternoon, every file sent to WhatsApp from our Chatwoot server has failed, and Meta has not fetched one. A file served from Supabase storage was delivered. The cause on Meta's side is not proven.
+- **Proposed, waiting for the owner's go:** Chatwoot's new attachments into Supabase storage (`ACTIVE_STORAGE_SERVICE` S3-compatible), so WhatsApp fetches them from there. Old files keep `service_name` `local`. Then one test PDF to the owner's own number before Or sends again.
+- **For Or:** a Hebrew reply drafted in chat. The message didn't arrive, retry doesn't resend, a text message works meanwhile, and what the ticks mean.
+
 ## 2026-12-06
 
 ### The 12/06 report (in chat, `/reporter`, about 00:15 Philippine time on 7 Dec), 16:15 UTC

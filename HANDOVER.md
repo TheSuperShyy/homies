@@ -8,6 +8,8 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **7 Dec, URGENT, read only: files sent from Chatwoot to WhatsApp fail.** Or's PDF in #169 (msg 4887, 09:18 UTC) failed with 131053, because Meta never fetched the file from our server. Chatwoot's retry then reset it to one tick without sending anything (a message with a `source_id` is skipped). The tenant got nothing. Since 6 Dec afternoon no file from our server has been fetched by Meta, while a Supabase storage link was delivered in 7 s. **Proposed, waiting for the owner's go:** new attachments into Supabase storage, then one test PDF to the owner's number (WORKLOG 7 Dec).
+>
 > **6 Dec: THE ONBOARDING MEETING'S FEEDBACK, BEING FIXED (the owner: "ok lets fix every feedback they gave"; WORKLOG 6 Dec; CONTEXT "UTILITY templates", "contact panel", "Hebrew names", "A label renamed"; the meeting in English is `local/meetings/2026-12-06-chatbot-onboarding-session.md`).**
 > - **Why their sends failed:** Meta's per-user marketing limit (131049) hit all 9 staff template sends to Or, Yariv and Ido, all of them MARKETING templates. Thursday's bank details were typed in the Voice inbox before PR #47.
 > - **LIVE, sending:** `homies_request_followup_he`, `homies_request_update_he` and `homies_document_he` are UTILITY, approved on Homies' account and in Chatwoot inbox 1. The limit doesn't touch them.
