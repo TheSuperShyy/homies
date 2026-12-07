@@ -27,7 +27,7 @@ conversation that produced it.
   - The Seoul copy holds stale tenant data; the owner and Yariv decide whether it is paused or deleted.
 - Nothing changed.
 
-### No. 2 on the sandbox bot with the real AI; messaging belongs in the dashboard (the owner: "no i want that in the voice agent dashboard but for now test the chatbot the ask tenant information always"), 10:45 UTC-
+### No. 2 on the sandbox bot with the real AI; messaging belongs in the dashboard (the owner: "no i want that in the voice agent dashboard but for now test the chatbot the ask tenant information always"), 10:45-11:25 UTC
 - **The decision:** told what the chat shortcut is, the owner wants the one-click messaging in the Homies Voice dashboard, not a Chrome extension. The extension stays built and unused, and the zip no longer goes to the office. The dashboard feature comes after no. 2 (HANDOVER "Not started"; CONTEXT, standing decisions).
 - **The test:** `sandbox_drive.py` gets an `askwho` set, three chats on the sandbox bot (round 69, with no. 2 and the Hebrew labels), one persona each: Ido on file reports a stairwell light; Assaf on file at flat 2 says flat 5 for a stuck lift; Yariv asks how to pay. The reply to the first message must be the name-and-address question with no ticket and no "checking" note; then a ticket on the flat the tenant gave (5 for Assaf, flat 2 never said), and the link after Yariv's answer.
   - `--cap D` stops the run before the next scenario once it has spent D dollars (the owner's $1 line). `--fresh` is not used: its rebuild passes `--section6` and none of the `--with` modules, so it would take no. 2 out of the copy.
@@ -47,7 +47,12 @@ conversation that produced it.
   - `sandbox_function.py --apply`: version 26, ACTIVE.
   - CONTEXT ("Sandbox first") now says the guard must answer what the live code reads.
 - **The sandbox bot was rebuilt for clean memory:** round 70 at 11:10:31 UTC, `n8n_sandbox.py --apply --with n8n_labels_he,n8n_whatsapp_askwho --fresh-memory`, 69 nodes, askwho v1 present. The live bot is untouched: updatedAt 3 Dec 17:55:09, 62 nodes, no askwho.
-- **Running again: only the two ticket chats** (`sandbox_drive.py --run askwho_known,askwho_moved --cap 1`, about $0.40).
+- **The two ticket chats again, 11:11-11:17 UTC** ($0.31; `local/sandbox/runs/2026-12-07-1117.md`), 2 of 2 passed:
+  - Ido: the question first; then "open a ticket on the light at Bar Kochba 23, on flat 1?"; on his yes the ticket opened on flat 1 (999-952626-26).
+  - Assaf (flat 2 on file): the question first; then "is there more than one lift?"; his "there is only one, you can open a ticket" opened it on flat 5, the flat he gave (999-920461-26). Flat 2 was never put to him.
+  - Assaf's own request was the yes: "an explicit request is a yes" (`n8n_whatsapp_confirm.py`).
+  - The line "we are passing it to the lift company and following it" is live wording from Yariv's feedback 9 ("except the lift company and the collection team"), not from no. 2.
+- **So all three chats have passed with the real AI** ($0.90 in all, under the owner's $1). The private note about the difference cannot show in the sandbox, since no ticket is stored; it is first seen live. Live is unchanged and waits for the owner's go.
 
 ### File size limits for staff attachments, read (the owner: "what is the file size limit on the pdf or attachment"), 10:50 UTC
 - **Chatwoot:** 40 MB per file. That is `MAXIMUM_FILE_UPLOAD_SIZE`, unset on the box, so the default from `Attachment#validate_file_size`.
