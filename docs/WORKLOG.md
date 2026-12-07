@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### Proven by the owner's own test, 10:40 UTC: a PDF from Chatwoot reaches WhatsApp by upload (the owner: "let me test it out", then "give me sample pdf test pdf")
+- **The sample:** `local/test-files/homies-test-file.pdf` (gitignored), one page, 94,085 bytes, no tenant data.
+- **The send:** the owner sent it from Chatwoot to their own number. That is a new chat, #171, since #133 was resolved and its window had shut on 2 Dec. The message was 4901, at 10:40:20 UTC.
+  - sidekiq logged "[homies media upload] blob 67, 94085 bytes, application/pdf: uploaded" (10:40:28).
+  - The status went `sent`, then `delivered` within 10 s, then `read`. No error.
+  - A read-only watcher (scratchpad) followed it, printing no number or link.
+- **So** attachments work again for every staff member. Or's PDF in #169 can go as a new message.
+
 ### LIVE 10:30 UTC: WhatsApp attachments from Chatwoot go to Meta by upload, not by a link (the owner: "so cant we integrate it directly in the kvm"), 10:15-10:40 UTC
 - **Read first, the box:** nothing blocks Meta.
   - No fail2ban, no CrowdSec, ufw inactive, only Docker's own iptables rules.
