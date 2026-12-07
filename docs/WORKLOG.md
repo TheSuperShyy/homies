@@ -11,6 +11,16 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### File size limits for staff attachments, read (the owner: "what is the file size limit on the pdf or attachment"), 10:50 UTC
+- **Chatwoot:** 40 MB per file. That is `MAXIMUM_FILE_UPLOAD_SIZE`, unset on the box, so the default from `Attachment#validate_file_size`.
+- **WhatsApp:** from Meta's media reference, read through the web-fetch agent.
+  - Documents (PDF, Word, Excel, PowerPoint, TXT): 100 MB.
+  - Images (JPEG, PNG, static WebP): 5 MB, 8-bit RGB/RGBA, at most 4,096 px on an edge. WebP is turned into JPEG.
+  - Video (MP4, 3GP, H.264 + AAC): 16 MB. Audio (AAC, AMR, MP3, M4A, OGG Opus): 16 MB.
+  - Stickers: 100 KB static, 500 KB animated.
+- **So, from Chatwoot:** a PDF up to 40 MB (Chatwoot's cap is the lower one), a photo up to 5 MB, a video or audio file up to 16 MB.
+- **The document template's link** (`/doc-link`): 16 MB.
+
 ### Images too, checked with no message sent (the owner: "so right now images and pdf will push through?"), 10:43 UTC
 - In chatwoot-rails-1 (never sidekiq), the module ran on two throwaway images:
   - a 76-byte PNG and a 133 KB JPEG, both uploaded to Meta;
