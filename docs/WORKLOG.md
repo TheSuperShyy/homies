@@ -11,10 +11,16 @@ conversation that produced it.
 
 ## 2026-12-07
 
-### Or: "my messages don't show on the computer, it opened a new conversation" (her two screenshots in the Homies group, forwarded by the owner), 12:20-12:30 UTC, read only
+### Or: "my messages don't show on the computer, it opened a new conversation" (her two screenshots in the Homies group, forwarded by the owner), then both fixes on the owner's "ok go do both", 12:20-12:45 UTC
 - **What happened:** her phone's messages at 12:17:46 ("???") and 12:19:06 ("פתיחת קריאת שירות") went into chat #162. Michael answered both in #162 (n8n 240825, 240836), and WhatsApp delivered both answers (wamid, "delivered"). Or was looking at #159, where she had sent the follow-up template at 10:57 UTC.
 - **Why:** her contact (157) has five unresolved chats in the WhatsApp inbox: #156 and #157 pending (the trunk-0 entry), #159 open, #161 pending, #162 open, all unassigned and all from the 6 Dec meeting's tests. Chatwoot puts an incoming message in the newest unresolved chat of the contact's inbox entry (CONTEXT, 7 Dec), which is #162. A template sent from an older open chat is answered in the newest one.
-- **Proposed, waiting on the owner:** close her four extra chats now, keeping #162; and for good, when staff send a template the bot closes that tenant's other open chats that nobody holds, so the answer lands under the template (sandbox first). The planned dashboard sending would use the newest open chat.
+- **Fix 1, by hand, 12:27 UTC:** #156, #157, #159 and #161 resolved through the API, each checked first to be her contact's with nobody holding it, and read back resolved. #162 stays open. Nothing reached her: the inbox's CSAT survey is off, and Sort drops every event but `message_created`.
+- **Fix 2, LIVE 12:39:51 UTC, one chat v1** (`scripts/n8n_whatsapp_onechat.py`, `n8n_whatsapp_onechat.js`, `check_onechat.test.ts`):
+  - A sixth branch off Sort, drawn lowest so it runs last: `Staff template?` (Sort's `_template`), `The tenant's chats` (GET the contact's conversations, admin token), `Others to close`, and `Close the other chat` (toggle_status resolved, the bot's token).
+  - A chat closes only when it is the tenant's, in the same inbox, unresolved, not the template's own, and nobody handles it: no person, no team, no label. A team's hand-over and an after-hours chat stay open.
+  - **The sandbox caught a gap:** every sandbox chat is assigned to the bot itself (`assignee_type`), so "any assignee" closed nothing (run 240886). A person is now told from the bot the way Sort and template release v1 do it. The test failed first; 11 of 11 pass now.
+  - **Sandbox, four chats on one test contact:** a template in A; B plain, C labelled, D held by a person. After the fix, B was resolved and A, C and D stayed (run 240906, close answered "resolved"). Sandbox chats start "pending", not "open", which is why the script's literal check read FAIL.
+  - The gate on the candidate twice and then on live: all green (779), replay 0 of 1,862. No live run yet at 12:41.
 
 ### No. 2 and template release LIVE, after the checks (the owner: "ok go make sure nothing else break before going live", then "check also the fix in the template so we push all live"), 11:20-11:55 UTC
 - **Asked whether the other session's change must wait:** no. Template release (homie-ac) is in the sandbox only, waits for the owner, and changes `Sort`; no. 2 changes the prompt, four tools, `A word first?`, the memory key and five new nodes. Both scripts read the whole workflow and PUT it back, so they must not write at the same moment. A message to homie-ac said so; it was held, then released by its user.
