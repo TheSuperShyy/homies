@@ -62,7 +62,7 @@ conversation that produced it.
 
 ### The contact panel refreshes by itself: the three repository secrets (the owner: "so the contact panel refresh by itself right"), about 09:40 UTC
 - `CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID` and `CHATWOOT_API_TOKEN` set on the repo with `gh secret set` (values from `.env`, never printed). The hourly OXS sync's "Chatwoot contact panel" step skipped itself without them.
-- The first run with them is the 10:17 UTC sync (run 47798570686, ~11 minutes like the runs before it). "Write .env from secrets" passed at 10:17; the panel step runs at the sync's end.
+- The first run with them is the 10:17 UTC sync (run 47798570686, ~11 minutes like the runs before it). "Write .env from secrets" passed at 10:17, and **the panel step passed at 10:29**: 58 contacts in Chatwoot, 0 `+9720` contacts, 40 matched to a tenant, 2 needing an update and 2 written, 0 refused. The log shows every "2" as `***`, since the account id (2) is a secret: "83***6" is 8,326 residents with a phone.
 
 ### Are template sends working? Read only, 08:38-08:43 UTC
 - **Bot replies:** fine. 7 Dec: 4 delivered, 7 read, 4 sent, 0 failed.

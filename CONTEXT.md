@@ -823,7 +823,7 @@ feature 21, "Connected on 3 Nov evening"). These hold from now on:
   - They are facts from OXS. What the tenant says in the chat still decides a ticket.
   - `--zero` fixes a contact saved as `+9720…`, or merges it into the contact with the right number.
   - Written by hand on 6 Dec: 40 contacts, and 3 merges (159→54, 158→44, 156→118).
-  - The hourly sync runs both. It needs the three Chatwoot secrets on the repository (`CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID`, `CHATWOOT_API_TOKEN`), set since 7 Dec ~09:40 UTC; without them the step skips itself. The first run with them is 7 Dec 10:17 UTC.
+  - The hourly sync runs both. It needs the three Chatwoot secrets on the repository (`CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID`, `CHATWOOT_API_TOKEN`), set since 7 Dec ~09:40 UTC; without them the step skips itself. The first run with them (7 Dec 10:17 UTC) wrote 2 of the 40 matched contacts. GitHub masks every "2" in that step's log, because the account id (2) is one of the secrets.
 - **The four Chatwoot teams have Hebrew names since 6 Dec:** 1 גבייה, 2 תפעול, 3 הנהלה, 4 שירות.
   - Nothing of ours reads a team's name. "Hand to a person" assigns and mentions by id (its mention text was Hebrew already), and `chatwoot_teams.py` accepts either name.
 - **A label renamed in Chatwoot moves on every chat that has it** (`Labels::UpdateService`, read 6 Dec). Our code matched labels by their English text: `handover`, `handover-<department>`, `after-hours`, `escalated`, `bank-transfer` and `bot-off`.
