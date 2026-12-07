@@ -30,7 +30,6 @@ appended to.
 >   - **Unproven:** which link the real OXS icon opens. The rules cover `web.whatsapp.com/send`, `api.whatsapp.com/send` and `wa.me` from any `oxs.co.il` page, and right-click is the fallback. The first click on an office computer settles it.
 > - **Waiting on the owner:**
 >   - the go for the Hebrew labels (below);
->   - the go for no. 2, every tenant asked who he is (below);
 >   - the answers to the Yariv update's other asks, who sits in each team and a supplier team (Ido and Yariv agreed to no. 2, the owner said on 7 Dec).
 > - **LIVE 7 Dec 10:17 UTC: the contact panel refreshes every hour.** The three repository secrets (`CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID`, `CHATWOOT_API_TOKEN`, from `.env` with `gh secret set`, ~09:40 UTC) let the "Chatwoot contact panel" step of `oxs-sync.yml` run; it skipped itself without them. First run 47798570686: the step passed at 10:29, with 58 contacts, 40 matched to a tenant, 2 updated, 0 refused, and no `+9720` contact. GitHub masks every "2" in the run logs, because the account id (2) is a secret: "83***6" is 8,326.
 > - **LIVE 7 Dec 11:40:58 UTC, epoch 122, on the owner's go ("ok go make sure nothing else break before going live"): Michael asks every tenant their name, address and flat** (67 nodes; `--apply --owner-approved`, every node read back as written; a re-run says "Nothing to do").
