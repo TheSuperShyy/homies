@@ -77,6 +77,8 @@ test("the fingerprint changes with the totals, not with the order OXS lists them
   assert.equal(fingerprint(a), fingerprint(b));
   assert.notEqual(fingerprint(a), fingerprint({ ...a, totalDebt: 500 }));
   assert.notEqual(fingerprint(a), fingerprint({ ...a, specialPayments: [{ _id: "s1", amount: 300, debt: 100 }] }));
+  // 7 Dec: this month is written now, so its total is in the fingerprint (a paid open month reads again).
+  assert.notEqual(fingerprint({ ...a, totalDebtWithCurrentMonth: 1342 }), fingerprint({ ...a, totalDebtWithCurrentMonth: 900 }));
 });
 
 test("this month is Israel's: the first of December starts at 22:00 UTC", () => {
@@ -99,6 +101,7 @@ test("a flat's overdue months: every year, this month and later left out, what i
     ],
   };
   const got = itemsOf(detail, NOV25);
+  // 7 Dec (Yariv: "גם חודש נוכחי באם לא שולם - הוא חוב"): this month (November here) counts too.
   assert.deepEqual(got.items, [
     { kind: "monthly", period: "2025-10-01", amount: 400 },
     { kind: "monthly", period: "2025-11-01", amount: 400 },
@@ -106,14 +109,16 @@ test("a flat's overdue months: every year, this month and later left out, what i
     { kind: "monthly", period: "2026-01-01", amount: 400 },
     { kind: "monthly", period: "2026-02-01", amount: 170 },
     { kind: "monthly", period: "2026-10-01", amount: 600 },
+    { kind: "monthly", period: "2026-11-01", amount: 442 },
     { kind: "special", ref: "s1", label: "קרן חירום", amount: 1273 },
     { kind: "special", ref: "s2", label: "שיפוץ לובי", amount: 436 },
   ]);
-  assert.equal(got.monthly, 2370);
+  assert.equal(got.monthly, 2812);
   assert.equal(got.special, 1709);
   assert.deepEqual(got.oxs, { monthly: 2370, special: 1709 });
-  assert.equal(agrees(got, 4079), true);
-  assert.equal(agrees(got, 4200), false);
+  // The sum agrees with OXS's total WITH this month, and no longer with the late months alone.
+  assert.equal(agrees(got, 4521), true);
+  assert.equal(agrees(got, 4079), false);
 });
 
 test("the lean answer has no monthly total, and that is not read as a zero", () => {
@@ -134,11 +139,11 @@ test("amounts arrive as numbers or as strings, and are kept to the agora", () =>
   assert.equal(got.monthly, 211.45);
 });
 
-test("on the first of December, November is overdue", () => {
+test("this month counts (Yariv, 7 Dec); a later month does not", () => {
   const detail = { regularPayments: [{ year: 2026, yearlyVector: [null, null, null, null, null, null, null, null, null, null, 442, 442] }] };
-  assert.deepEqual(itemsOf(detail, NOV25).items, []);
+  assert.deepEqual(itemsOf(detail, NOV25).items, [{ kind: "monthly", period: "2026-11-01", amount: 442 }]);
   assert.deepEqual(itemsOf(detail, new Date("2026-12-01T08:00:00Z")).items,
-    [{ kind: "monthly", period: "2026-11-01", amount: 442 }]);
+    [{ kind: "monthly", period: "2026-11-01", amount: 442 }, { kind: "monthly", period: "2026-12-01", amount: 442 }]);
 });
 
 test("a GET /debts row as the sync keeps it", () => {
