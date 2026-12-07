@@ -104,9 +104,11 @@ export function fingerprint(row: any): string {
   const specials = (Array.isArray(row?.specialPayments) ? row.specialPayments : [])
     .map((s: any) => [String(s?._id ?? ""), round2(num(s?.debt ?? s?.amount))])
     .sort((a: any[], b: any[]) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  // totalDebtWithCurrentMonth since 7 Dec, when this month joined the months written (itemsOf): a flat
+  // whose open month changes is read again, and every flat was read once more when it was added.
   return JSON.stringify([
     round2(num(row?.totalDebt)), round2(num(row?.regularPaymentsDebtTotal)),
-    round2(num(row?.specialPaymentsDebt)), years, specials,
+    round2(num(row?.specialPaymentsDebt)), years, specials, round2(num(row?.totalDebtWithCurrentMonth)),
   ]);
 }
 
@@ -124,13 +126,17 @@ export type Item =
   | { kind: "special"; ref: string; label: string; amount: number };
 
 /**
- * One flat's overdue debt from its month-by-month detail (GET /apartments/:id/debts?lean=true):
- * each month owed before this one, from every year (`regularPayments[].yearlyVector`, January first,
- * the amount left on that month), and each open special payment (`debt` when partly paid, else
- * `amount`). This month and later ("future") are not overdue, which is OXS's `totalDebt`. A null
- * detail is a flat that owes nothing. `oxs` is what the detail itself totals, where it says: the
- * lean answer carries no monthly total, so the sync checks the sum against GET /debts' `totalDebt`
- * (agrees(), below).
+ * One flat's debt from its month-by-month detail (GET /apartments/:id/debts?lean=true): each month
+ * owed up to and including this one, from every year (`regularPayments[].yearlyVector`, January
+ * first, the amount left on that month), and each open special payment (`debt` when partly paid, else
+ * `amount`). Later months ("future") are not owed yet. A null detail is a flat that owes nothing.
+ * `oxs` is what the detail itself totals, where it says: the lean answer carries no monthly total, so
+ * the sync checks the sum against GET /debts' `totalDebtWithCurrentMonth` (agrees(), below).
+ *
+ * THIS MONTH COUNTS (7 Dec 2026; Yariv: "גם חודש נוכחי באם לא שולם - הוא חוב"). Until then the
+ * months stopped before this one, OXS's `totalDebt`, so the Dialer and the debt agent said October
+ * and November while OXS's payments screen showed October to December open (#142, 3 Dec; Yariv's own
+ * dialer call, 7 Dec). The balance answer already added this month from `with_month` (openThisMonth).
  */
 export function itemsOf(detail: any, at: Date): {
   items: Item[]; monthly: number; special: number;
@@ -151,7 +157,7 @@ export function itemsOf(detail: any, at: Date): {
       const amount = round2(num(v));
       if (!(amount > 0)) continue;
       const month = i + 1;
-      if (year > y || (year === y && month >= m)) continue;
+      if (year > y || (year === y && month > m)) continue;
       items.push({ kind: "monthly", period: `${year}-${String(month).padStart(2, "0")}-01`, amount });
       monthly += amount;
     }
@@ -175,7 +181,7 @@ export function itemsOf(detail: any, at: Date): {
   };
 }
 
-/** The months and special payments written add up to what OXS's list says is overdue (to the shekel). */
+/** The months and special payments written add up to what OXS's list says is owed with this month (to the shekel). */
 export function agrees(got: { monthly: number; special: number }, totalDebt: number): boolean {
   return Math.abs(got.monthly + got.special - totalDebt) <= 1;
 }
