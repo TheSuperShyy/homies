@@ -11,6 +11,17 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### Images too, checked with no message sent (the owner: "so right now images and pdf will push through?"), 10:43 UTC
+- In chatwoot-rails-1 (never sidekiq), the module ran on two throwaway images:
+  - a 76-byte PNG and a 133 KB JPEG, both uploaded to Meta;
+  - `build_attachment_content('image', …)` returned `caption, id` with no `link`;
+  - both blobs were purged.
+- The PDF path is proven by the owner's send (msg 4901).
+- **The limits still stand:**
+  - free messages, files included, only inside the tenant's 24 hours; outside them a template;
+  - Meta's types and sizes: images JPG or PNG up to 5 MB, documents up to 100 MB.
+  - A refused upload falls back to the link, which still fails.
+
 ### Proven by the owner's own test, 10:40 UTC: a PDF from Chatwoot reaches WhatsApp by upload (the owner: "let me test it out", then "give me sample pdf test pdf")
 - **The sample:** `local/test-files/homies-test-file.pdf` (gitignored), one page, 94,085 bytes, no tenant data.
 - **The send:** the owner sent it from Chatwoot to their own number. That is a new chat, #171, since #133 was resolved and its window had shut on 2 Dec. The message was 4901, at 10:40:20 UTC.
