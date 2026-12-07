@@ -21,6 +21,10 @@ conversation that produced it.
   - `get_balance` needed no change: it skips a month charges hold (`listed`).
   - **Not changed:** a flat that owes only this month is not written (the SQL reads flats with something overdue), so it stays off the Dialer. Its balance answer adds the month as before.
 - **Checked:** `check_oxs_debts.test.ts` 19/19 (the two tests that pinned the old rule now pin the new one, plus a fingerprint case); the function syntax check; unit tests 197/200 (the 3 CRLF dialer tests). Cherry-picked onto a branch from main, since main's `dialer.ts` differs and was not part of this. CI green; squash-merged 14:49:47; `deploy-function` green. `debt-tools-sandbox` redeployed as v27 on the same code.
+- **Live, read back:**
+  - By 15:05, 28 flats had a December row, each summing to OXS's total with this month to the agora (for example 3,360 = 3,360).
+  - At 15:10 Yariv's flat read "אוקטובר, נובמבר ודצמבר", ₪4,068: three months of ₪1,356.
+- **The background passes never finished.** The 15:00 and 15:10 passes wrote rows until about 87 s and then stopped, before `oxs_debt_finish` (`last_run_at` stayed 14:50). One pass run with `"wait": true` at 15:14 finished in 97 s: 48 flats, 0 mismatched, 0 failed, finish ran, backlog 448. So the cut-off is on background work. The backlog is being drained with back-to-back `wait: true` passes (CONTEXT, the sync).
 
 ### The unrecognised label, לא-מזוהה, off when in OXS (the owner: "go the label for unrecognized people, off when in OXS"), 14:10-14:35 UTC
 - **Where it lives:** the hourly OXS sync's Chatwoot step, `chatwoot_contact_details.py --apply`, which already matches every contact's number to `residents`. Every unresolved chat in the WhatsApp inbox whose number is not there gets the label; the run after the number is there takes it off. What the tenant says in the chat does not take it off. `label_plan()` decides, and each chat's labels are read again just before the write, because Chatwoot's labels call sets the whole list.
