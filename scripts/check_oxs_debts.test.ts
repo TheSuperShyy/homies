@@ -175,6 +175,19 @@ test("each phone's own flat is the one it owes most on", () => {
   assert.equal(home.get("+972502"), "c");
 });
 
+// 8 Dec (the owner: "go add the December-only flats to the dialer too"; migration 048): a flat that owes only
+// this month is a phone's own flat too, when the phone has no flat with something late.
+test("a phone whose only debt is this month's has that flat as its own; a late flat still wins", () => {
+  const mk = (ref: string, overdue: number, with_month: number) => ({ ref, building_ref: "", address: "", number: "",
+    phones: [], payers: [], overdue, with_month, fp: "" });
+  const flats = [mk("a", 0, 442), mk("b", 900, 1342), mk("c", 0, 442), mk("d", 0, 0)];
+  const phone: Record<string, string> = { a: "+972501", b: "+972502", c: "+972502", d: "+972503" };
+  const home = homeFlats(flats, (f) => phone[f.ref]);
+  assert.equal(home.get("+972501"), "a");
+  assert.equal(home.get("+972502"), "b");
+  assert.equal(home.has("+972503"), false);
+});
+
 test("a list far shorter than the last one is not read as everyone having paid", () => {
   assert.equal(looksWhole(874, 870), true);
   assert.equal(looksWhole(500, 874), true);
