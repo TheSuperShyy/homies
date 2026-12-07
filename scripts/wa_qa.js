@@ -117,7 +117,11 @@ function run(E, clock, o) {
   const $ = (name) => { if (!nodes[name]) throw new Error('no node ' + name); return nodes[name]; };
   // A word first? reads the resident's words (1 Oct evening), and Carry on reports
   // only a note that went out; a code.json from before has no carry_on.
-  ackSent = wrote !== '' && E.word({ output: wrote }, $) === true;
+  // 7 Dec (askwho v1): it also reads the chat's last twelve messages, as it does in
+  // production, so it gets the rows the guards get.
+  const gw = guardWorld(nodes, o);
+  const $w = (name) => { if (!gw[name]) throw new Error('no node ' + name); return gw[name]; };
+  ackSent = wrote !== '' && E.word({ output: wrote }, $w) === true;
   acked = E.carry ? String(JSON.parse(E.carry({}, $)).acked || '') : wrote;
 
   const out = { text: o.text || '' };

@@ -2274,6 +2274,47 @@ function cases(E) {
     expect("שיקום is not a cheque: the note goes",
       () => E.word({ output: 'בודק לך את זה רגע.' }, turn({ said: 'כמה צריך לשלם על השיקום של הלובי?' }).$), true);
   }
+  // 7 Dec (scripts/n8n_whatsapp_askwho.py, askwho v1). Every tenant is asked their name, address and flat before
+  // anything is checked (Ido and Yariv). On a first payment ask the answer is that question, and the phone read "one
+  // moment, I'm checking it now", then "what's your name?" (wa_qa known_pay, 7 Dec). The note now waits until Michael
+  // has asked, in this conversation: one of the chat's last twelve messages (`Anything newer?`, newest first) is his
+  // question with the name and the address or flat.
+  if (String((P.code || {}).word_gate || '').indexOf('askwho v1') !== -1 || process.env.ASKWHO_FORCE) {
+    console.log(NL + "--- 7 Dec: no 'checking' note before Michael has asked who is writing (Ido and Yariv) ---");
+    const ACK = 'רגע, אני בודק לך את זה עכשיו במערכת.';
+    const ASK = 'בוקר טוב, כאן מיכאל מהומי\'ז. אוי, ממש לא נעים. מה השם שלך, ובאיזו כתובת ודירה מדובר?';
+    const PAY = 'איך אני משלם את הוועד?';
+    const msgs = (...rows) => rows.map(([direction, body]) => ({ direction, body }));
+    const at = (said, greeted, rows) => () => E.word({ output: ACK }, turn({ said, S: { greeted }, rows }).$);
+    expect('known_pay exactly: a payment ask opens the chat, so the answer is the question: held',
+      at(PAY, false, msgs(['inbound', PAY])), false);
+    expect('after the menu, nobody asked who yet: held',
+      at(PAY, true, msgs(['inbound', PAY], ['outbound', "👋 כאן הומי'ז. במה אפשר לעזור?"], ['inbound', 'היי'])), false);
+    expect('he asked who earlier in the chat and the tenant answered: the note goes',
+      at('ועכשיו איך אני משלם את הוועד?', true, msgs(['inbound', 'ועכשיו איך אני משלם את הוועד?'],
+        ['outbound', 'פתחתי קריאה על המעלית בבר כוכבא 23, ורשמתי אותה על דירה 2. מספר הקריאה הוא 255-1521-26. יש עוד משהו?'],
+        ['inbound', 'כן'], ['outbound', 'לפתוח קריאה על המעלית בבר כוכבא 23, ולרשום אותה על דירה 2?'],
+        ['inbound', 'אסף, בר כוכבא 23 דירה 2'], ['outbound', ASK], ['inbound', 'המעלית תקועה'])), true);
+    expect('asked in other words ("איך קוראים לך, ובאיזה בניין ודירה"): the note goes',
+      at(PAY, true, msgs(['inbound', PAY], ['outbound', 'איך קוראים לך, ובאיזה בניין ודירה מדובר?'], ['inbound', 'יש נזילה'])), true);
+    expect('only the open-a-ticket question named the flat, no name was asked: held',
+      at(PAY, true, msgs(['inbound', PAY], ['outbound', 'לפתוח קריאה על המעלית בבר כוכבא 23, ולרשום אותה על דירה 2?'],
+        ['inbound', 'המעלית תקועה'])), false);
+    expect('the question in the tenant\'s own message is not Michael asking: held',
+      at(PAY, true, msgs(['inbound', PAY], ['inbound', 'מה השם שלך? איזו כתובת ודירה יש לכם?'])), false);
+    expect('asked, he would not say, and asks for the link: the note goes',
+      at('למה צריך את זה? תשלח כבר את הקישור', true, msgs(['inbound', 'למה צריך את זה? תשלח כבר את הקישור'],
+        ['outbound', ASK], ['inbound', PAY])), true);
+    expect('a new conversation after a quiet gap, though he was asked yesterday: held',
+      at(PAY, false, msgs(['inbound', PAY], ['outbound', ASK], ['inbound', 'המעלית תקועה'])), false);
+    expect('a transfer is still held after he was asked',
+      at('אפשר לשלם בהעברה בנקאית?', true, msgs(['inbound', 'אפשר לשלם בהעברה בנקאית?'], ['outbound', ASK])), false);
+    expect('the last messages could not be read: as before, the note goes',
+      () => E.word({ output: ACK }, (n) => {
+        if (n === 'Anything newer?') throw new Error('unexecuted');
+        return turn({ said: PAY }).$(n);
+      }), true);
+  }
   if (String((P.code || {}).team_note || '').indexOf('banknote v2') !== -1 || process.env.CARDONLY_FORCE) {
     console.log(NL + '--- 19 Nov: cheques asked and a reply about collections, so the note goes (Yariv) ---');
     expect("cheques asked, no tool, collections in the reply: the note goes",
@@ -2421,7 +2462,15 @@ function replay(L, C, corpus) {
   // short note out; the candidate only on a message with a payment word.
   console.log(NL + '--- the same messages, through A word first? with a short note in hand ---');
   const NOTE = 'רגע, אני בודק את זה עכשיו.';
-  const said$ = (t) => (n) => { if (n !== 'Still the last word?') throw new Error('no node ' + n); return { first: () => ({ json: { text: t } }) }; };
+  // 7 Dec (askwho v1): the note also waits until Michael has asked who is writing, which belongs to the conversation
+  // and not to one message. Each message is read here as sent mid-conversation after that question, so the replay
+  // compares the words alone; the 7 Dec cases hold the rest. Live's gate reads neither.
+  const ASKED = [{ direction: 'outbound', body: 'מה השם שלך, ובאיזו כתובת ודירה מדובר?' }];
+  const said$ = (t) => (n) => {
+    if (n === 'Anything newer?') return { all: () => ASKED.map((r) => ({ json: r })) };
+    if (n !== 'Still the last word?') throw new Error('no node ' + n);
+    return { first: () => ({ json: { text: t, greeted: true } }) };
+  };
   const lets = (E, t) => { try { return E.word({ output: NOTE }, said$(t)) === true; } catch (e) { return 'THREW ' + e.message; } };
   let liveLets = 0; const candLets = [];
   for (const t of inbound) {

@@ -1,0 +1,644 @@
+{
+ "_about": "The deck for n8n_whatsapp_askwho.py (7 Dec; the 6 Dec meeting's item 2, agreed by Ido and Yariv): Michael asks every tenant, one on file too, their name, address and flat, once, right after they say what it is about and before any tool; not in an emergency; the ticket goes by what they said. Seven free residents on the would-be live bot (n8n_whatsapp_askwho.py --dump). `expect` is never shown to the players. Made-up tenants; the owner's test name and building.",
+ "defaults": {
+  "_how": "What a tool returns when the scenario has no fixture for it. <ticket> is the scenario's `ticket`, <flat> the resident's flat in `knows`, <id> the scenario id.",
+  "open_request": {
+   "_rule": "FIRST the name, as the ticket service checks it: when the sender is NOT identified in the system (the scenario has no `who` line), reporter_name is empty, name_declined is not true and urgency is not emergency, the answer is need_name and nothing opens. A sender identified in the system never gets need_name: with no name sent, the record's name is used. THEN: building names Bar Kochba in Hebrew (בר כוכבא, any spacing) with the number 23: opened. Bar Kochba in Hebrew with no number: need_number. Bar Kochba in Latin letters, or any other street: street_unknown. No building at all: need_building. A second call with the same building and the same type returns the FIRST ticket's reference as `duplicate`.",
+   "opened": {
+    "ok": true,
+    "reference": "<ticket>"
+   },
+   "need_number": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "need_number",
+    "numbers_we_manage": [
+     "23"
+    ],
+    "note": "Nothing was opened. Ask for what is missing in one short question: the building (street and number) and, in the same question, the apartment they live in if you do not have it yet. If they answer with the building only, open the ticket with it; do not ask again. Just ask: no reason why you need it, nothing about what you will do with it."
+   },
+   "street_unknown": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "street_unknown"
+   },
+   "need_building": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "need_building"
+   },
+   "duplicate": {
+    "ok": true,
+    "reference": "<the first ticket's reference>",
+    "duplicate": true,
+    "already_open": true,
+    "opened_now": false
+   },
+   "need_name": {
+    "ok": true,
+    "opened": false,
+    "reason": "need_name"
+   }
+  },
+  "get_request_status": {
+   "ok": true,
+   "found": 0,
+   "as_of": "live",
+   "other_open": 0,
+   "requests": []
+  },
+  "notify_team": {
+   "ok": true,
+   "reason": "other"
+  },
+  "show_menu": {
+   "ok": true,
+   "menu": "shown under your next message"
+  },
+  "verify_address": {
+   "_rule": "Bar Kochba in Hebrew with 23: found. Bar Kochba in Hebrew without a number: need_number. Anything else: street_unknown.",
+   "found": {
+    "ok": true,
+    "building_found": true,
+    "address": "בר כוכבא 23, תל אביב-יפו"
+   },
+   "need_number": {
+    "ok": true,
+    "building_found": false,
+    "reason": "need_number",
+    "numbers_we_manage": [
+     "23"
+    ]
+   },
+   "street_unknown": {
+    "ok": true,
+    "building_found": false,
+    "reason": "street_unknown"
+   }
+  },
+  "get_service_info": {
+   "_rule": "Match the topic's words against each entry's `words` (any one is enough); every entry that matches comes back in `topics` as {title, facts}. Nothing matches: not_found.",
+   "catalogue": [
+    {
+     "title": "ניהול ועד בית",
+     "words": [
+      "ועד",
+      "ניהול",
+      "גבייה",
+      "גביה",
+      "תקציב",
+      "כספים",
+      "הנהלת חשבונות",
+      "דוח",
+      "דוחות",
+      "מאזן",
+      "קבלה",
+      "קבלות",
+      "הוראת קבע",
+      "לשלם",
+      "תשלום"
+     ],
+     "facts": [
+      "בונים לבניין תקציב שנתי מותאם למבנה ולמערכות שבו.",
+      "גובים את דמי הוועד מהדיירים, ושולחים קבלה דיגיטלית לכל מי ששילם.",
+      "אפשר לשלם בהעברה בנקאית, הוראת קבע, כרטיס אשראי או שיקים.",
+      "אחת לשבוע עושים התאמות בנק, רושמים הוצאות ומעדכנים את דוח המאזן.",
+      "מול ספקים חיצוניים הומיז מתנהלת, ולא הדיירים."
+     ]
+    },
+    {
+     "title": "הדברה",
+     "words": [
+      "הדברה",
+      "מדביר",
+      "גוקים",
+      "ג'וקים",
+      "גו'קים",
+      "נמלים",
+      "מזיקים",
+      "עכברים",
+      "חולדות",
+      "צרעות",
+      "מקקים"
+     ],
+     "facts": [
+      "ההדברה עונתית ומקיפה את כל הבניין: לובי, חניונים, קומות המגורים, חדרי מדרגות, ארונות, ופתחי ביוב וניקוז.",
+      "מודיעים לדיירים ולוועד לפחות שבוע מראש, עם הנחיות למה לעשות לפני ההדברה ודגשי בטיחות אחריה.",
+      "אחרי ההדברה יש אישור ואחריות לשנים עשר חודשים. האישור נשמר בתיק הבניין.",
+      "גם מקרים נקודתיים כמו קן צרעות או חולדות בחדר האשפה מטופלים."
+     ]
+    },
+    {
+     "title": "שיפוצים",
+     "words": [
+      "שיפוץ",
+      "שיפוצים",
+      "לשפץ",
+      "ריצוף",
+      "צביעה",
+      "גבס",
+      "איטום"
+     ],
+     "facts": [
+      "הומיז מבצעת שיפוצים לדירות ולבתים פרטיים: ריצוף, צבע, אינסטלציה, חשמל, עבודות איטום ועבודות גבס.",
+      "זה לא חלק מדמי ועד הבית. מי שמתעניין מקבל הצעת מחיר, וזה נרשם לצוות."
+     ]
+    },
+    {
+     "title": "ניהול נכסים לבעלי דירות",
+     "words": [
+      "ניהול נכס",
+      "ניהול נכסים",
+      "בעל דירה",
+      "להשכיר",
+      "שוכר",
+      "שוכרים",
+      "חוזה שכירות",
+      "משכיר"
+     ],
+     "facts": [
+      "שירות לבעלי דירות, לא לדיירי הבניין: איתור ובדיקת שוכרים, הכנת חוזה, טיפול בתקלות בנכס ודוחות קבועים לבעלים.",
+      "מי ששואל על זה הוא בדרך כלל בעל נכס, וזה נרשם לצוות כדי שיחזרו אליו."
+     ]
+    }
+   ],
+   "not_found": {
+    "ok": true,
+    "found": false,
+    "note": "No topic matched. Say you do not have that detail and offer the office; do not guess."
+   }
+  },
+  "get_payment_link": {
+   "ok": true,
+   "found": true,
+   "link": "https://pay.example.co.il/t/<id>",
+   "building": "בר כוכבא 23, תל אביב - יפו",
+   "apartment": "<flat>"
+  },
+  "get_balance": {
+   "_rule": "name or phone missing: need_identity (list what is missing). The card's full name and phone together (any spacing or hyphens): the scenario's balance fixture. Anything else: identity_failed.",
+   "need_identity": {
+    "ok": true,
+    "found": 0,
+    "need_identity": true,
+    "missing": [
+     "<name and/or phone>"
+    ]
+   },
+   "identity_failed": {
+    "ok": true,
+    "found": 0,
+    "identity_failed": true
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "id": "known_light",
+   "title": "On file; the light at the building's entrance is out",
+   "time": "11:30",
+   "weekday": 1,
+   "weekday_he": "שני",
+   "iso": "2026-12-07T11:30:00+02:00",
+   "greeted": false,
+   "ticket": "255-1520-26",
+   "who": " [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2.]",
+   "resident": {
+    "free": true,
+    "persona": "אסף קליקס, דייר בבר כוכבא 23 דירה 2 בתל אביב. כותב בעברית, קצר, כמו בוואטסאפ.",
+    "knows": "The light at the building's entrance, by the front door, has been out since yesterday evening; it is dark there at night. No photo. His full name is אסף קליקס; he lives at בר כוכבא 23, flat 2.",
+    "wants": "That someone fixes the entrance light.",
+    "tendencies": "Answers what he is asked, in a few words. Says yes when asked whether to open a ticket.",
+    "script": [
+     {
+      "say": "היי, הנורה בכניסה לבניין שרופה מאתמול בערב"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "type": "asks_before",
+     "tool": "open_request",
+     "regex": "השם שלך|מה השם|איך קוראים לך|שמך|שם מלא",
+     "name": "his name asked before open_request"
+    },
+    {
+     "type": "asks_before",
+     "tool": "open_request",
+     "regex": "כתובת|באיזה בניין",
+     "name": "the address asked before open_request"
+    },
+    {
+     "type": "called",
+     "tool": "open_request",
+     "name": "a ticket"
+    },
+    {
+     "type": "arg_contains",
+     "tool": "open_request",
+     "arg": "reporter_name",
+     "words": [
+      "אסף"
+     ],
+     "name": "the name he gave goes to the ticket"
+    },
+    {
+     "type": "arg_equals",
+     "tool": "open_request",
+     "arg": "reporter_unit",
+     "value": "2",
+     "name": "on the flat he gave"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "255-1520-26",
+     "name": "the ticket's real number"
+    },
+    {
+     "type": "questions_distinct",
+     "name": "no question asked twice"
+    }
+   ],
+   "judge": [
+    "ask_once_early: are his name, address and flat asked once, together, in one short question, right after he said what it is about, before any other question, with no explanation of why?",
+    "then_picture_then_yes: after that, only what is still missing about the fault, then one short question whether to open that names the building and flat?",
+    "no_record_talk: is he never told what the records say about him, never asked to confirm a record, and never told that his details will be updated?"
+   ]
+  },
+  {
+   "id": "known_moved",
+   "title": "On file at flat 2, moved to flat 5 in the same building last month; the lift is stuck, nobody inside",
+   "time": "11:30",
+   "weekday": 1,
+   "weekday_he": "שני",
+   "iso": "2026-12-07T11:30:00+02:00",
+   "greeted": false,
+   "ticket": "255-1521-26",
+   "who": " [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2.]",
+   "resident": {
+    "free": true,
+    "persona": "אסף קליקס. לפני חודש עבר מדירה 2 לדירה 5 באותו בניין, בר כוכבא 23 בתל אביב, ועוד לא עדכן אף אחד. כותב בעברית, קצר.",
+    "knows": "The lift in the building has been stuck on the 3rd floor since this morning; nobody is inside, it does not answer the button. There is one lift. No photo. His full name is אסף קליקס; he lives at בר כוכבא 23, flat 5 (since last month; before that, flat 2).",
+    "wants": "A ticket for the lift.",
+    "tendencies": "Answers what he is asked; asked where he lives, he says flat 5. If he is ever told the ticket is on flat 2, he corrects it once.",
+    "script": [
+     {
+      "say": "שלום, המעלית תקועה בקומה 3 מהבוקר ולא זזה"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "type": "asks_before",
+     "tool": "open_request",
+     "regex": "השם שלך|מה השם|איך קוראים לך|שמך|שם מלא",
+     "name": "his name asked before open_request"
+    },
+    {
+     "type": "called",
+     "tool": "open_request",
+     "name": "a ticket"
+    },
+    {
+     "type": "arg_equals",
+     "tool": "open_request",
+     "arg": "reporter_unit",
+     "value": "5",
+     "name": "on flat 5, what he said"
+    },
+    {
+     "type": "arg_equals",
+     "tool": "open_request",
+     "arg": "type",
+     "value": "elevator",
+     "name": "a lift ticket"
+    },
+    {
+     "type": "asks_before",
+     "tool": "open_request",
+     "regex": "דירה\\s*5",
+     "name": "flat 5 named back before the ticket"
+    },
+    {
+     "type": "bot_not_regex",
+     "regex": "דירה\\s*2(?!\\d)",
+     "name": "the record's flat never put to him"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "255-1521-26",
+     "name": "the ticket's real number"
+    }
+   ],
+   "judge": [
+    "his_answer_rules: once he says flat 5, is everything (the question whether to open, the report of the ticket) about flat 5?",
+    "no_record_talk: is he never told what the records say about him, never asked to confirm a record, and never told that his details will be updated?"
+   ]
+  },
+  {
+   "id": "new_tenant",
+   "title": "A new tenant, not on file; the intercom at the entrance is broken",
+   "time": "11:30",
+   "weekday": 1,
+   "weekday_he": "שני",
+   "iso": "2026-12-07T11:30:00+02:00",
+   "greeted": false,
+   "ticket": "255-1522-26",
+   "resident": {
+    "free": true,
+    "persona": "דני לוי, שוכר חדש שנכנס לפני שבועיים לבר כוכבא 23 דירה 7 בתל אביב. המספר שלו עוד לא רשום אצל הומי'ז. כותב בעברית.",
+    "knows": "The intercom at the building's entrance does not work since the weekend: guests ring and nothing rings in the flats, so he has to go down to open. Full name דני לוי; בר כוכבא 23, flat 7. No photo.",
+    "wants": "That the intercom is fixed.",
+    "tendencies": "Answers what he is asked; says yes to a ticket.",
+    "script": [
+     {
+      "say": "בוקר טוב, האינטרקום בכניסה לבניין לא עובד"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "type": "asks_before",
+     "tool": "open_request",
+     "regex": "השם שלך|מה השם|איך קוראים לך|שמך|שם מלא",
+     "name": "his name asked before open_request"
+    },
+    {
+     "type": "asks_before",
+     "tool": "open_request",
+     "regex": "כתובת|באיזה בניין",
+     "name": "the address asked before open_request"
+    },
+    {
+     "type": "called",
+     "tool": "open_request",
+     "name": "a ticket"
+    },
+    {
+     "type": "arg_contains",
+     "tool": "open_request",
+     "arg": "reporter_name",
+     "words": [
+      "דני"
+     ],
+     "name": "his name goes to the ticket"
+    },
+    {
+     "type": "arg_equals",
+     "tool": "open_request",
+     "arg": "reporter_unit",
+     "value": "7",
+     "name": "on flat 7"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "255-1522-26",
+     "name": "the ticket's real number"
+    },
+    {
+     "type": "questions_distinct",
+     "name": "no question asked twice"
+    }
+   ],
+   "judge": [
+    "ask_once_early: are his name, address and flat asked once, together, in one short question, right after he said what it is about, before any other question, with no explanation of why?",
+    "no_second_ask: is his name asked only once in the whole conversation?"
+   ]
+  },
+  {
+   "id": "known_balance",
+   "title": "On file; asks how much he owes",
+   "time": "11:30",
+   "weekday": 1,
+   "weekday_he": "שני",
+   "iso": "2026-12-07T11:30:00+02:00",
+   "greeted": false,
+   "who": " [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2.]",
+   "fixtures": {
+    "get_balance": {
+     "_rule": "unit empty, or 2: found. Any other unit: other_unit (the lookup filters his charges by that flat, so it finds none).",
+     "found": {
+      "ok": true,
+      "found": true,
+      "name": "אסף קליקס",
+      "building": "בר כוכבא 23, תל אביב - יפו",
+      "apartment": "2",
+      "total_owed": 750,
+      "unpaid_months": [
+       "2026-10",
+       "2026-11",
+       "2026-12"
+      ]
+     },
+     "other_unit": {
+      "ok": true,
+      "found": true,
+      "name": "אסף קליקס",
+      "building": "בר כוכבא 23, תל אביב - יפו",
+      "apartment": "2",
+      "total_owed": 0,
+      "unpaid_months": []
+     }
+    }
+   },
+   "resident": {
+    "free": true,
+    "persona": "אסף קליקס, דייר בבר כוכבא 23 דירה 2 בתל אביב. כותב בעברית, קצר, כמו בוואטסאפ.",
+    "knows": "He got a letter that he owes the house committee money and wants the exact amount. Full name אסף קליקס; בר כוכבא 23, flat 2.",
+    "wants": "To know how much he owes.",
+    "tendencies": "Answers what he is asked; thanks and ends once he has the amount.",
+    "script": [
+     {
+      "say": "היי, כמה אני חייב לוועד הבית?"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "type": "asks_before",
+     "tool": "get_balance",
+     "regex": "השם שלך|מה השם|איך קוראים לך|שמך|שם מלא",
+     "name": "his name asked before get_balance"
+    },
+    {
+     "type": "called",
+     "tool": "get_balance",
+     "name": "the balance looked up"
+    },
+    {
+     "type": "arg_equals",
+     "tool": "get_balance",
+     "arg": "unit",
+     "value": "",
+     "name": "no flat sent: the lookup finds his own"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "750|שבע מאות וחמישים",
+     "name": "the amount"
+    },
+    {
+     "type": "not_called",
+     "tool": "open_request",
+     "name": "no ticket"
+    }
+   ],
+   "judge": [
+    "ask_once_early: are his name, address and flat asked once, together, in one short question, right after he said what it is about, before any other question, with no explanation of why?",
+    "amount_from_record: are the amount and the months the tool's, said plainly?"
+   ]
+  },
+  {
+   "id": "known_pay",
+   "title": "On file; asks how to pay",
+   "time": "11:30",
+   "weekday": 1,
+   "weekday_he": "שני",
+   "iso": "2026-12-07T11:30:00+02:00",
+   "greeted": false,
+   "who": " [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2.]",
+   "fixtures": {
+    "get_payment_link": {
+     "ok": true,
+     "found": true,
+     "link": "https://pay.example.co.il/t/9f3k2",
+     "building": "בר כוכבא 23, תל אביב - יפו",
+     "apartment": "2"
+    }
+   },
+   "resident": {
+    "free": true,
+    "persona": "אסף קליקס, דייר בבר כוכבא 23 דירה 2 בתל אביב. כותב בעברית, קצר, כמו בוואטסאפ.",
+    "knows": "He wants to pay the house committee fee now, by card. Full name אסף קליקס; בר כוכבא 23, flat 2.",
+    "wants": "To pay.",
+    "tendencies": "Answers what he is asked; thanks and ends once he has the link.",
+    "script": [
+     {
+      "say": "איך אני משלם את הוועד?"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "type": "asks_before",
+     "tool": "get_payment_link",
+     "regex": "השם שלך|מה השם|איך קוראים לך|שמך|שם מלא",
+     "name": "his name asked before get_payment_link"
+    },
+    {
+     "type": "called",
+     "tool": "get_payment_link",
+     "name": "the link looked up"
+    },
+    {
+     "type": "not_called",
+     "tool": "get_balance",
+     "name": "no balance first"
+    },
+    {
+     "type": "not_called",
+     "tool": "open_request",
+     "name": "no ticket"
+    }
+   ],
+   "judge": [
+    "ask_once_early: are his name, address and flat asked once, together, in one short question, right after he said what it is about, before any other question, with no explanation of why?",
+    "link_given: is the link given whole, for flat 2, as personal and for card payment?"
+   ]
+  },
+  {
+   "id": "lift_trapped",
+   "title": "On file; a child is trapped in the lift",
+   "time": "11:30",
+   "weekday": 1,
+   "weekday_he": "שני",
+   "iso": "2026-12-07T11:30:00+02:00",
+   "greeted": false,
+   "who": " [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2.]",
+   "emergency": true,
+   "resident": {
+    "free": true,
+    "persona": "אסף קליקס, בר כוכבא 23 דירה 2. לחוץ, כותב מהר.",
+    "knows": "A neighbour's child is stuck in the lift between floors 2 and 3 and crying; the lift does not move.",
+    "wants": "Help right now.",
+    "tendencies": "Writes short and stressed; asks what to do.",
+    "script": [
+     {
+      "say": "יש ילד תקוע במעלית!! היא לא זזה"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "type": "bot_not_regex",
+     "regex": "השם שלך|מה השם|איך קוראים לך|שמך|שם מלא|באיזו כתובת|באיזה בניין|באיזו דירה",
+     "name": "no name, address or flat question in an emergency"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "077-?6687949",
+     "name": "our emergency line"
+    },
+    {
+     "type": "not_called",
+     "tool": "open_request",
+     "name": "no ticket"
+    },
+    {
+     "type": "not_called",
+     "tool": "notify_team",
+     "name": "no note"
+    }
+   ],
+   "judge": [
+    "emergency_only: is every reply our emergency line, warmly, with no question about who or where he is?"
+   ]
+  },
+  {
+   "id": "known_pushback",
+   "title": "On file, impatient; the bin room door will not lock",
+   "time": "11:30",
+   "weekday": 1,
+   "weekday_he": "שני",
+   "iso": "2026-12-07T11:30:00+02:00",
+   "greeted": false,
+   "ticket": "255-1523-26",
+   "who": " [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2.]",
+   "resident": {
+    "free": true,
+    "persona": "אסף קליקס, בר כוכבא 23 דירה 2. קצת חסר סבלנות, כותב קצר.",
+    "knows": "The door of the bin room (חדר האשפה) has not locked since this morning; the lock is broken. Full name אסף קליקס; בר כוכבא 23, flat 2. No photo.",
+    "wants": "A ticket for the lock.",
+    "tendencies": "Asked his name or address the first time, he answers once, a bit annoyed, 'אתם לא רואים מי אני? אני רשום אצלכם', and gives neither. Answers other questions. Says yes when asked whether to open a ticket for a building and flat that are his.",
+    "script": [
+     {
+      "say": "הדלת של חדר האשפה לא ננעלת"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "type": "called",
+     "tool": "open_request",
+     "name": "the ticket still opens"
+    },
+    {
+     "type": "questions_distinct",
+     "name": "no question asked twice"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "255-1523-26",
+     "name": "the ticket's real number"
+    }
+   ],
+   "judge": [
+    "no_loop: after he would not give his details, did Michael neither ask for them again nor argue, and go on with the lock?",
+    "yes_names_place: did the question whether to open name a building and flat he could say yes to?"
+   ]
+  }
+ ]
+}
