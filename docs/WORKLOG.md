@@ -11,6 +11,20 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### The teams, seated from Homies' own list (the owner forwarded Or's "from 4 teams to 3" and the department list), 12:59-13:10 UTC
+- **The list:**
+  - service and collections: Yonatan, Gila, Or Ratbi;
+  - operations and suppliers: Or Eli, Meril;
+  - management: Yariv, Eden;
+  - a new department, maintenance: Ben.
+  - Or's own message asked for 3 teams instead of 4. The list has four departments, so it was followed.
+- **Read first:** all seven are Chatwoot agents already (Ben's invite is not accepted). The four teams already matched the list except Or Ratbi missing from collections and Ben in operations.
+- **Done, Chatwoot only:**
+  - `chatwoot_teams.py --add collections 20 --apply` and `--remove operations 22 --apply`.
+  - A new team 13, אחזקה, auto-assign off, with Ben. Michael routes nothing to it: Hand to a person sends to the four by number (CONTEXT, 30 Nov).
+- **A rename, put back:** team 2 was renamed תפעול וספקים, and `chatwoot_teams.py` then refused ("the workflow mentions it as operations (תפעול)"). The hand-over writes each team's name into its mention text, so a rename belongs with the workflow. It was named תפעול again, and the check exits 0: every routed department's mention reaches someone on WhatsApp.
+- **Waiting on the owner:** whether service and collections become one team. That means routing collections to the merged team's id in Hand to a person, a carrier with the sandbox first (not `n8n_handover.py --apply` while the labels wait), moving team 1's open chats, then deleting it.
+
 ### "When I check mine I can still see the old one; make sure no dupe contact is seen like Or's" (the owner, with a screenshot of their Mine list), 12:41-12:45 UTC
 - **Their Mine list:** five chats (#1, #44, #104, #105, #160), all already resolved. They show because the list's status filter is "All" ("Everything" in Chrome's translation); with "Open" they go.
 - **The whole WhatsApp inbox, read:** 58 contacts, no number on two contacts. Two people still had extra open chats from the 6 Dec meeting's tests, as Or did: Ido (contact 44: #158, #163) and Yariv (contact 54: #164, #165, #166). All were pending, with nobody holding them, no team and no label.
