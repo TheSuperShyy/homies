@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-12-07
 
+### "When I check mine I can still see the old one; make sure no dupe contact is seen like Or's" (the owner, with a screenshot of their Mine list), 12:41-12:45 UTC
+- **Their Mine list:** five chats (#1, #44, #104, #105, #160), all already resolved. They show because the list's status filter is "All" ("Everything" in Chrome's translation); with "Open" they go.
+- **The whole WhatsApp inbox, read:** 58 contacts, no number on two contacts. Two people still had extra open chats from the 6 Dec meeting's tests, as Or did: Ido (contact 44: #158, #163) and Yariv (contact 54: #164, #165, #166). All were pending, with nobody holding them, no team and no label.
+- **Closed, 12:43 UTC, the same checks as Or's:** #158, #164 and #165 resolved and read back. The newest of each (#163, #166) stays, since that is where an answer lands. After: 9 unresolved WhatsApp chats for 9 people, none with two.
+
 ### Or: "my messages don't show on the computer, it opened a new conversation" (her two screenshots in the Homies group, forwarded by the owner), then both fixes on the owner's "ok go do both", 12:20-12:45 UTC
 - **What happened:** her phone's messages at 12:17:46 ("???") and 12:19:06 ("פתיחת קריאת שירות") went into chat #162. Michael answered both in #162 (n8n 240825, 240836), and WhatsApp delivered both answers (wamid, "delivered"). Or was looking at #159, where she had sent the follow-up template at 10:57 UTC.
 - **Why:** her contact (157) has five unresolved chats in the WhatsApp inbox: #156 and #157 pending (the trunk-0 entry), #159 open, #161 pending, #162 open, all unassigned and all from the 6 Dec meeting's tests. Chatwoot puts an incoming message in the newest unresolved chat of the contact's inbox entry (CONTEXT, 7 Dec), which is #162. A template sent from an older open chat is answered in the newest one.
