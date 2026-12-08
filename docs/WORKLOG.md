@@ -11,6 +11,36 @@ conversation that produced it.
 
 ## 2026-12-08
 
+### LIVE 09:50:14-09:51:17 UTC: the labels in Hebrew (the owner: "go push the hebrew labels live")
+- **Before:**
+  - The other Homie session (homie-a7) was idle and told by message. It was held at first, then delivered, and it answered: no write pending.
+  - The dry run against today's live found every anchor. That live already had recorded v2 (09:13), one chat v2, template release and one team.
+  - The gate on the would-be bot passed all 785 cases. The replay changed 0 of 1,829 resident messages and 0 of 1,884 replies.
+- **The write:** `n8n_labels_he.py --apply --owner-approved`.
+  - The four workflows were written and read back equal, all active: the bot (Sort), Hand to a person (Decide the routing), the handback (Quiet for 15 minutes?, Fetch waiting handovers, Waiting for a person?, Handovers to check) and the health watch (Read the open hand-overs, Decide what to tell). Snapshots are in `local/n8n-*-before-labels-he.json`.
+  - Then account 2's nine labels were renamed one at a time and swept:
+
+    | Label | Chats |
+    |---|---|
+    | הועבר-לנציג | 12 |
+    | הועבר-לגבייה | 5 |
+    | הועבר-לתפעול | 2 |
+    | הועבר-להנהלה | 2 |
+    | הועבר-לשירות | 3 |
+    | מחוץ-לשעות | 0 |
+    | לא-נענה-בזמן | 2 |
+    | העברה-בנקאית | 7 |
+    | בוט-כבוי | 0 |
+
+  - Each label kept its count, none is left on its old name, and no chat carries the English `handover`. לא-מזוהה was left as it is.
+- **After:**
+  - The gate on live passes all 785.
+  - The handback ran 5 times by 09:56, all success, and its Hebrew filter found the one open hand-over (#172; #72 is pending, which the handback doesn't read, as before).
+  - The health watch ran at 09:55:50, success, and read the same open hand-over.
+  - The bot and Hand to a person had no runs yet, since no message has come in.
+- **Owed:** `check_whatsapp_rules.py --watch 2026-12-08T09:51` once residents write. `n8n_handover.py`, `n8n_bot_health.py` and `n8n_handback_escalate.py --apply` are safe again: they build the Hebrew version.
+- **Undo:** `--restore` (the four snapshots), then `--undo-labels --apply`.
+
 ### What is left, answered in chat from HANDOVER (the owner: "ok so what is left to do"), read only, 09:10 UTC
 - **On the owner:**
   - the go for the Hebrew labels;
