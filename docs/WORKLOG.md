@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-12-08
 
+### Chat #172: the hand-over note's address, built and in the sandbox; "מספר פניה" answered (Homies via the owner: "check this out"), 10:40-11:15 UTC
+- **Homies:** "כשהבוט בוואטסאפ הפנה את השיחה לצוות הוא לא כתב לנו את הכתובת ומספר הדירה של הפונה (בכתום)" and "מיכאל כותב לו 'מספר פניה' מה זה המספר הזה? סתם?"
+- **Why the address was missing:** "Decide the routing" (Hand to a person) wrote a כתובת line for voice and phone-call notes only. #172's run (execution 243145, 08:03:54 UTC) read the conversation with the contact's OXS building and flat on it (`meta.sender.custom_attributes` oxs_building, oxs_unit: the contact panel's בניין and דירה, written hourly by `chatwoot_contact_details.py`), and the note never used them.
+- **The fix, address v1** (`scripts/n8n_handover_address.py`; `scripts/n8n_handover.py`'s DECIDE carries the same lines, asserted equal on import): a new or 09:00-paged WhatsApp note gets "כתובת לפי OXS: <building>, דירה <flat>" right after the phone, or "כתובת: לא ידועה, המספר לא מופיע ב-OXS." Voice and phone-call notes keep their own line; escalations, added details, labels, team and stamp are unchanged. No bot change, no epoch.
+- **Checked, free:** `scripts/check_handover_address.test.ts` 6/6; on the old code 4 fail (the 2 "unchanged" tests pass). The whole suite is 204/207: the 3 failures are `check_route.test.ts` reading `dashboard/lib/call.ts` (GENDER_FORMS, FIXED), not this. The sandbox copy is patched (`--sandbox`), and `--prove` passed 3/3 (sandbox chats 182-184, made-up tenants, notes read back). Dry run on live: Decide the routing only, 18,752 to 19,426 characters.
+- **Live:** `python scripts/n8n_handover_address.py --apply --owner-approved`, on the owner's go. Until then the repo's DECIDE is ahead of live, so `n8n_handover.py --apply` would put it live too.
+- **"מספר פניה", answered:** 255-1479-26 is the request Michael opened in our system (our numbers in OXS's shape, 020_reference_format.sql). It was a standing-order request, which never goes to OXS: it was emailed to the collections mailbox at 07:34:57 UTC (09:34 Israel), subject "בקשה להוראת קבע: <name>, <building>, דירה <flat>", the number in it. A fault ticket goes into OXS with "[בוט, סימוכין 255-…]" in the call's description.
+
 ### A video of this week's changes, with how to add a team (the owner: "ok right now the changes happened this week create a video tutorial for it also include how to add a new channel like collection or something"), from 10:07 UTC
 - **Read as:** one Hebrew video in Ayala's voice, for Homies' staff and managers, on what changed 6-8 Dec in Chatwoot and the dialer. "A new channel like collection" is read as a new team (a department), as Homies asked in the 6 Dec meeting.
 - **Built, in `local/chatwoot-video/` (gitignored):**

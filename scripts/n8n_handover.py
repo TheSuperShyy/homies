@@ -320,6 +320,15 @@ if (addition) {
   if (mode === 'new' && SOURCE[inp.source]) lines.push(SOURCE[inp.source]);
   if (phone) lines.push('הטלפון של הדייר: ' + phone);
   if ((voice || phoneCall) && where) lines.push('כתובת: ' + where);
+  // address v1 (8 Dec 2026, Homies on chat #172: "הוא לא כתב לנו את הכתובת ומספר הדירה של הפונה"): a WhatsApp
+  // note carries the building and flat OXS holds for the tenant's number, the contact panel's בניין and דירה
+  // (scripts/chatwoot_contact_details.py writes them every hour), or says the number is not in OXS.
+  if (!voice && !phoneCall) {
+    const oxs = (meta.sender || {}).custom_attributes || {};
+    const unit = String(oxs.oxs_unit || '').trim();
+    const home = [String(oxs.oxs_building || '').trim(), unit ? 'דירה ' + unit : ''].filter(Boolean).join(', ');
+    lines.push(home ? 'כתובת לפי OXS: ' + home : 'כתובת: לא ידועה, המספר לא מופיע ב-OXS.');
+  }
   // A phone call's words: given on `new`, read back from the stamp at the 09:00 page.
   const said = String(inp.description || (phoneCall ? ca.handover_said || '' : '')).trim();
   if (said) lines.push((urgent ? 'מה קרה: ' : 'מה הדייר רוצה: ') + said.slice(0, 500));
