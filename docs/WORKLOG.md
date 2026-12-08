@@ -11,6 +11,15 @@ conversation that produced it.
 
 ## 2026-12-08
 
+### Is Yariv's "this month is debt too" fixed? Yes, read live (the owner, with Yariv's 7 Dec message and his dialer row, October-November, ₪2,712: "is this fixed?"), read only, 09:00 UTC
+- **His flat** (the 7 Dec 14:28 UTC dialer call, no answer):
+  - `charges` holds October, November and December at ₪1,356 each, unpaid, updated 7 Dec 16:00 UTC;
+  - `v_debt_call_queue` lists all three months;
+  - `v_debt_call_queue_person`, which the call reads, has ₪4,068 and "אוקטובר, נובמבר ודצמבר".
+  - The Dialer's list reads `charges` (`dashboard/lib/dialer-queue.ts`), and the call reads the person view (`dashboard/lib/dialer.ts`), so both carry December.
+- **The row Yariv forwarded** is that call's own record. `dialer_calls` keeps the amount it was placed with (₪2,712, before PR #53). No call to the flat since.
+- Nothing changed.
+
 ### The watch on real chats since no. 2 went live, 08:15 UTC (read only)
 - `check_whatsapp_rules.py --watch 2026-12-07T11:40`: 17 resident turns, 1 flagged, and the filter cut a promise from 1.
 - **Flagged, 243083 (07:34 UTC):** after a payment-site error, the answer said "רשמתי את הבקשה שלך (מספר 255-1479-26), ומישהו מצוות הגבייה ייצור איתך קשר": a team promise the one-voice and no-promise rules forbid. Send's filter cut "יחזרו אליך" in 243141 but has no pattern for this wording. Not from 7 Dec's changes. Open (HANDOVER).
