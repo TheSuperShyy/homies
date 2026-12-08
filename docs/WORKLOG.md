@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-08
 
+### The two WhatsApp slips of 4-6 Dec, explained in chat (the owner: "what is the 2 whatsapp slips"), read only, 10:05 UTC
+- **#144 (4 Dec 06:17 UTC), the team voice:** "הוספתי אליה עכשיו את העדכון שלך, ככה שהצוות יראה שהשירותים שם עדיין לא נוקו". This is against one voice, "I" only (and "כהערה פנימית לצוות" earlier in the chat, per the 6 Dec health check).
+- **#149 (6 Dec 07:42-07:44 UTC), a ticket with no yes:** "כדי שאוכל לסדר את זה, לפתוח קריאה על תשלום ועד הבית עבור הרצל 112, ובאיזו דירה אתה גר?" folded the yes question into the flat question. The tenant gave "2" and his name, and 255-1477-26 opened in OXS with no yes.
+- **Not fixed.** No. 2 (7 Dec) now asks name, address and flat before the yes, which may keep #149's fold from happening; it is not proven.
+- Nothing changed.
+
 ### LIVE 09:50:14-09:51:17 UTC: the labels in Hebrew (the owner: "go push the hebrew labels live")
 - **Before:**
   - The other Homie session (homie-a7) was idle and told by message. It was held at first, then delivered, and it answered: no write pending.
