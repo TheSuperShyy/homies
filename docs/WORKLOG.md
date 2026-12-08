@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-12-08
 
+### LIVE 16:01:39 UTC: the phone hand-over note names homies_request_update_he (the owner: "ok push it live"), 16:01 UTC
+- **Before the go, in chat:** the owner asked what I had done (read only on live; one sentence in the sandbox copy; commit local), what "account details" means (the building's bank account: bank, branch, account number, name on it), why put it live when we hold no bank details (Homies' staff have them in OXS and send them; the note tells them which template), what goes live (one sentence of the staff note, before and after shown), what the voice agent says (unchanged: card link first; on a transfer ask, someone from collections will contact him with the account details, never when), and whether it is a new template (no: approved 6 Dec, already in Chatwoot).
+- **Live:** `n8n_handover_template.py --apply --owner-approved`, 16:01:39 UTC. Snapshot `local/n8n-handover-live-before-template.json`. The re-run says nothing to do; the workflow is active, its versionId equals activeVersionId, the new template is in Decide the routing and the old name is gone.
+- **Not seen on a real phone hand-over yet.** No live test: it needs a real call that ends in a hand-over.
+
 ### Eden's question on a phone caller's bank details, answered; the hand-over note's template fixed in the sandbox (Eden via the owner, a screenshot), 12:50-13:20 UTC
 - **Eden:** "כן דרך הנציג הקולי. אז בעצם כל מי שיבקש ממיכאל פרטי חשבון, הפנייה תגיע לוואטסאפ ונצטרך קודם לשלוח תבנית ורק אז את הפרטי חשבון?"
 - **Her test, read on Chatwoot (phones masked):** a debt call at about 11:51 UTC. The payment link template reached her (#178, read), and the bank-transfer hand-over went into her WhatsApp chat #178 as it should since 3 Dec, to שירות וגבייה. Yonatan took it and let it go twice and set it pending. At 12:08 he opened a new chat (#179) with `homies_document_he` and "ג" in its blank, with no file: it never left (one tick, no WhatsApp id, no error). At 12:13 Eden wrote in WhatsApp herself; Michael asked her name and flat and handed her over a second time ("כתובת לפי OXS" in that note: address v1 on a real chat). Nobody sent the account details; she resolved both at 13:09-13:10.
