@@ -1,6 +1,6 @@
 # HANDOVER — Homies, everything you need to take over
 
-**Current as of 2026-12-07.** If you have just been told "read the handover",
+**Current as of 2026-12-08.** If you have just been told "read the handover",
 this file plus `CONTEXT.md` is the whole briefing. Read both, then start
 working. Go to `docs/WORKLOG.md` only when you need to know *why* something
 was decided — it is the chronology with full reasoning, newest first.
@@ -37,7 +37,6 @@ appended to.
 >   - **The package:** `local/homies-chat-shortcut.zip` (gitignored, built from main): the folder `homies-chat-shortcut/` plus `התקנה.html`, the Hebrew install steps (Developer mode, Load unpacked, pin it, then the token "אסימון" from "הגדרות פרופיל").
 >   - **Unproven:** which link the real OXS icon opens. The rules cover `web.whatsapp.com/send`, `api.whatsapp.com/send` and `wa.me` from any `oxs.co.il` page, and right-click is the fallback. The first click on an office computer settles it.
 > - **Waiting on the owner:**
->   - the go for the Hebrew labels (below);
 >   - **The teams, seated 7 Dec from Homies' list** (WORKLOG 7 Dec): Or Ratbi added to collections, Ben moved out of operations into a new team 13 אחזקה (auto-assign off, not routed). **LIVE 14:01 UTC: service and collections are ONE team, שירות וגבייה (#4)** (`scripts/n8n_handover_oneteam.py`): Hand to a person routes both to 4, team 1 deleted after its 20 chats moved. Proven on the sandbox first (one hand-over per department and a second escalation, all PASS), then on live with `n8n_handover_test.py --manager` on 53 (all PASS). Undo: `--restore` puts the routing back, but team 1 must be made again in Chatwoot and its number put into TEAMS. Earlier ask, for reference: who sits in each team and a supplier team (Ido and Yariv agreed to no. 2, the owner said on 7 Dec).
 > - **LIVE 7 Dec 10:17 UTC: the contact panel refreshes every hour.** The three repository secrets (`CHATWOOT_URL`, `CHATWOOT_ACCOUNT_ID`, `CHATWOOT_API_TOKEN`, from `.env` with `gh secret set`, ~09:40 UTC) let the "Chatwoot contact panel" step of `oxs-sync.yml` run; it skipped itself without them. First run 47798570686: the step passed at 10:29, with 58 contacts, 40 matched to a tenant, 2 updated, 0 refused, and no `+9720` contact. GitHub masks every "2" in the run logs, because the account id (2) is a secret: "83***6" is 8,326.
 > - **LIVE 7 Dec 11:40:58 UTC, epoch 122, on the owner's go ("ok go make sure nothing else break before going live"): Michael asks every tenant their name, address and flat** (67 nodes; `--apply --owner-approved`, every node read back as written; a re-run says "Nothing to do").
@@ -50,7 +49,7 @@ appended to.
 >   - **Checked before live:** CI's checks locally (185 of 188; the 3 are CRLF in `dashboard/lib/call.ts` on Windows); the gate on the candidate, 779, replay 0 of 1,862; the real AI on what it could break (gas, a flood, a bare hello, everything given at once, a request for a person): no question where none belongs, nothing given asked again, the flood gets only 077. The marks left are stale checks, not no. 2: gas's English `handover` label (gas has no note since 5 Nov, and sandbox labels are Hebrew); the hello's old wording and buttons (11 Nov, the buttons come in a follow-up); `rep_typed`'s "I recorded" fails the same without no. 2.
 >   - **After live:** the gate on live all green; `--watch 2026-12-07T11:40` had 0 resident turns at 11:42, so run it again. n8n goes live by hand behind its own gate, not through main (main has no bot scripts; its `MEMORY_EPOCH` is 50). Undo: `--restore`, but its snapshot predates template release, so it would take that out too.
 >   - **Owed:** the incoming phone agent's twin (it still names a tenant on file from the record); the owner's real test of the note (from their number, on file as Assaf at flat 2, report something and give flat 5: the ticket goes on flat 5 and a private note shows the difference).
-> - **IN THE SANDBOX since 6 Dec 16:05 UTC, live on the owner's go: the labels in Hebrew** (`scripts/n8n_labels_he.py`; CONTEXT "The labels' Hebrew names").
+> - **LIVE 8 Dec 09:51 UTC: the labels in Hebrew** (the owner: "go push the hebrew labels live"; `scripts/n8n_labels_he.py`; CONTEXT "The labels' Hebrew names"). The four workflows were written and read back equal, and the nine labels were renamed and swept with every count kept and none on an old name. The gate on live passes all 785, and the handback and the health watch run clean on the Hebrew filter. **Owed:** `--watch 2026-12-08T09:51` once residents write. Undo: `--restore`, then `--undo-labels --apply`. The sandbox history follows.
 >   - **The names:**
 >     - hand-overs: הועבר-לנציג, and per department הועבר-לגבייה, הועבר-לתפעול, הועבר-להנהלה, הועבר-לשירות;
 >     - the rest: מחוץ-לשעות, לא-נענה-בזמן, העברה-בנקאית, בוט-כבוי.
@@ -68,7 +67,7 @@ appended to.
 >     - It changes the four workflows, then renames account 2's nine labels one at a time and sweeps (15 chats).
 >     - Then run `check_whatsapp_rules.py` on live, and `--watch`.
 >     - Undo: `--restore`, then `--undo-labels --apply`.
->   - **Until then, don't run `n8n_handover.py --apply`, `n8n_bot_health.py --apply` or `n8n_handback_escalate.py --apply`.** They now build the Hebrew version, whose filters would find no hand-over while account 2's labels are still English.
+>   - **Since the live step, `n8n_handover.py`, `n8n_bot_health.py` and `n8n_handback_escalate.py --apply` are safe again:** they build the Hebrew version, which matches account 2's labels.
 > - **Not started:**
 >   - **Messaging a tenant from the Homies Voice dashboard** (the owner, 7 Dec: "i want that in the voice agent dashboard", after no. 2): search a tenant OXS knows, also one with no Chatwoot contact, click "message", and it goes through Chatwoot. `debt-tools` already has `chatwootConversationFor(admin, toE164, name, create)` and `sendTemplate`; the search is `dashboard/app/(app)/search/page.tsx`. Outside the 24-hour window a first message must be a template.
 >   - ~~A supplier team~~: settled by Homies' 7 Dec list, suppliers sit with operations (תפעול: Or Eli, Meril); invoices are collections', now שירות וגבייה.
