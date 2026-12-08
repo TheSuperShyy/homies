@@ -9,6 +9,13 @@ conversation that produced it.
 
 ---
 
+## 2026-12-08
+
+### The watch on real chats since no. 2 went live, 08:15 UTC (read only)
+- `check_whatsapp_rules.py --watch 2026-12-07T11:40`: 17 resident turns, 1 flagged, and the filter cut a promise from 1.
+- **Flagged, 243083 (07:34 UTC):** after a payment-site error, the answer said "רשמתי את הבקשה שלך (מספר 255-1479-26), ומישהו מצוות הגבייה ייצור איתך קשר": a team promise the one-voice and no-promise rules forbid. Send's filter cut "יחזרו אליך" in 243141 but has no pattern for this wording. Not from 7 Dec's changes. Open (HANDOVER).
+- No turn broke the no. 2 rules.
+
 ## 2026-12-07
 
 ### The 12/07 report (in chat, `/reporter`, about 00:20 Philippine time on 8 Dec), 16:20 UTC

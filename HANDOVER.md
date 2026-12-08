@@ -71,7 +71,8 @@ appended to.
 >   - **Until then, don't run `n8n_handover.py --apply`, `n8n_bot_health.py --apply` or `n8n_handback_escalate.py --apply`.** They now build the Hebrew version, whose filters would find no hand-over while account 2's labels are still English.
 > - **Not started:**
 >   - **Messaging a tenant from the Homies Voice dashboard** (the owner, 7 Dec: "i want that in the voice agent dashboard", after no. 2): search a tenant OXS knows, also one with no Chatwoot contact, click "message", and it goes through Chatwoot. `debt-tools` already has `chatwootConversationFor(admin, toE164, name, create)` and `sendTemplate`; the search is `dashboard/app/(app)/search/page.tsx`. Outside the 24-hour window a first message must be a template.
->   - **A supplier team, and invoices routed to it:** the managers say who sits in it.
+>   - ~~A supplier team~~: settled by Homies' 7 Dec list, suppliers sit with operations (תפעול: Or Eli, Meril); invoices are collections', now שירות וגבייה.
+>   - **A promise the filter missed (found 8 Dec):** 243083, 07:34 UTC, "ומישהו מצוות הגבייה ייצור איתך קשר" went out (a payment-site error, ticket 255-1479-26). Send's promise filter cut "יחזרו אליך" the same morning, but not this wording. One voice / no promise rules; a Send fix through the sandbox and the gate.
 >   - **Ido's:** the slides, the recording and the two videos, and the Homies Voice training once Yariv says go.
 >
 > **6 Dec, LIVE 10:17 UTC: SUPABASE STARTS THE OXS SYNC EVERY HOUR; GITHUB'S CRON IS A DAILY BACKSTOP (PR #50, main fcc1fe2)** (the owner: "ok its in the .env now", then a new token, "ok done"; WORKLOG 6 Dec).
