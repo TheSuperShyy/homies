@@ -11,6 +11,22 @@ conversation that produced it.
 
 ## 2026-12-08
 
+### A video of this week's changes, with how to add a team (the owner: "ok right now the changes happened this week create a video tutorial for it also include how to add a new channel like collection or something"), from 10:07 UTC
+- **Read as:** one Hebrew video in Ayala's voice, for Homies' staff and managers, on what changed 6-8 Dec in Chatwoot and the dialer. "A new channel like collection" is read as a new team (a department), as Homies asked in the 6 Dec meeting.
+- **Built, in `local/chatwoot-video/` (gitignored):**
+  - `voice_week.py`, the narration: 15 lines; 4 are word for word the teams and onboarding videos' (copied, not paid again), 11 are new (1,774 characters).
+  - `build_week.py`, the recorder: the real Chatwoot 4.16.2 screens with made-up people and chats. Every write is answered in the browser and none reaches the server; the real teams are read first and must be 2, 3, 4 and 13.
+- **What it shows:**
+  - sending fixed, files included (PDF up to 40 MB, an image up to 5 MB);
+  - after 24 hours, the two new UTILITY templates, and why the old ones may not arrive;
+  - template release and one chat;
+  - Michael asking every tenant his name, address and flat, and the private note when it differs from OXS;
+  - the OXS details in the contact panel;
+  - the labels in Hebrew, and לא-מזוהה;
+  - the teams as they are now, then adding a team (גבייה) step by step;
+  - the dialer's current month, as an illustration card (made-up rows, marked so).
+- In progress: the silent draft (first run stopped at the templates: the reply box stayed on Private Note; fixed).
+
 ### The two WhatsApp slips, in the sandbox (the owner: "go fix both slips in the sandbox"), 10:05-10:20 UTC
 - **#144, the team voice: voice v5, built and in the sandbox** (`scripts/n8n_whatsapp_voice5.py`).
   - **The cause, read first:** nothing invites it. The prompt already says "אף אחד אחר לא מופיע בהודעות שלך כמי שבודק, רואה, מטפל, יודע או יחזור אליו, לא צוות", and add_request_detail ends "say what you added, not who will see it". So, like voice v1-v4, Send mends it.
