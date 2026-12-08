@@ -27,21 +27,31 @@ conversation that produced it.
 - **Live:** `python scripts/n8n_handover_address.py --apply --owner-approved`, on the owner's go. Until then the repo's DECIDE is ahead of live, so `n8n_handover.py --apply` would put it live too.
 - **"מספר פניה", answered:** 255-1479-26 is the request Michael opened in our system (our numbers in OXS's shape, 020_reference_format.sql). It was a standing-order request, which never goes to OXS: it was emailed to the collections mailbox at 07:34:57 UTC (09:34 Israel), subject "בקשה להוראת קבע: <name>, <building>, דירה <flat>", the number in it. A fault ticket goes into OXS with "[בוט, סימוכין 255-…]" in the call's description.
 
-### A video of this week's changes, with how to add a team (the owner: "ok right now the changes happened this week create a video tutorial for it also include how to add a new channel like collection or something"), from 10:07 UTC
+### A video of this week's changes, with how to add a team (the owner: "ok right now the changes happened this week create a video tutorial for it also include how to add a new channel like collection or something"), 10:07-11:35 UTC
 - **Read as:** one Hebrew video in Ayala's voice, for Homies' staff and managers, on what changed 6-8 Dec in Chatwoot and the dialer. "A new channel like collection" is read as a new team (a department), as Homies asked in the 6 Dec meeting.
-- **Built, in `local/chatwoot-video/` (gitignored):**
-  - `voice_week.py`, the narration: 15 lines; 4 are word for word the teams and onboarding videos' (copied, not paid again), 11 are new (1,774 characters).
-  - `build_week.py`, the recorder: the real Chatwoot 4.16.2 screens with made-up people and chats. Every write is answered in the browser and none reaches the server; the real teams are read first and must be 2, 3, 4 and 13.
+- **Done:** `local/chatwoot-video/chatwoot-week-2026-12-08-he.mp4` (gitignored), 3:05, 1920x1080, 15 segments, opened for the owner in File Explorer.
+- **Built, in `local/chatwoot-video/`:**
+  - `voice_week.py`, the narration: 15 lines; 4 are word for word the teams and onboarding videos' (copied, not paid again).
+  - `build_week.py`, the recorder: the real Chatwoot 4.16.2 screens with made-up people and chats. Every write is answered in the browser; the guard proof counted 31 writes, 0 sent to the server. The real teams are read first and must be 2, 3, 4 and 13.
 - **What it shows:**
-  - sending fixed, files included (PDF up to 40 MB, an image up to 5 MB);
-  - after 24 hours, the two new UTILITY templates, and why the old ones may not arrive;
-  - template release and one chat;
+  - files sending again (PDF up to 40 MB, an image up to 5 MB);
+  - after 24 hours, the two new UTILITY templates (inbox 1 read today: both APPROVED; the old staff openers are MARKETING), and why the old ones may not arrive;
+  - one chat, seen: the tenant's older chat with Michael leaves the list when the template goes; his answer lands in this chat and Michael answers; a typed reply takes the chat;
   - Michael asking every tenant his name, address and flat, and the private note when it differs from OXS;
   - the OXS details in the contact panel;
-  - the labels in Hebrew, and לא-מזוהה;
-  - the teams as they are now, then adding a team (גבייה) step by step;
+  - the labels in Hebrew (all nine on the sidebar; בוט-כבוי is not on it), and לא-מזוהה filtered from the sidebar;
+  - the teams as they are now, then adding a team (גבייה) step by step, moving a chat to it and tagging someone in a note;
   - the dialer's current month, as an illustration card (made-up rows, marked so).
-- In progress: the silent draft (first run stopped at the templates: the reply box stayed on Private Note; fixed).
+- **Six silent drafts** fixed the choreography: the reply box left on Private Note, waits on lines scrolled out of view, the 24-hour caption covering the red strip, a list row's preview found instead of the message bubble, and the sidebar's labels scrolling inside their own group.
+- **The words, checked:**
+  - The sending line first said "messages, templates and files" were fixed; only files were, so it says files.
+  - Whisper heard "לגבייה", "וגבייה", "ולידה" and "מסר" wrong. Short test phrases (no prompt) settled the spellings: pointed "לַגְּבִיָּה" and "וּגְבִיָּה", plain "הועבר" and "כבוי"; "ועוד" and "הפרטים שהדייר נתן" replace the other two. Every line now reads back right.
+- **Cartesia (Ronit key):** 2,612 characters, the short tests and three re-voiced lines included.
+
+### Why the Dialer does not redial, answered in chat (the owner: "why did we deliberately turn off auto redial", then "whats the reason like what are we preventing something to happen"), read only, 10:34-10:37 UTC
+- **The rule:** the owner's own, 25 Aug: "we need a button in the dashboard to make the calls ... so it's a trigger, the agent won't auto call" (`docs/features/15-call-button/context.md`). One press is one call to one named tenant.
+- **What it prevents:** a call about money that no person chose. Nothing else guards a call: no calling-hours check and no do-not-call list (both put off 25 Aug), and Omni has no calling hours on their side. So Omni was asked for one attempt per number, no retries (our 28 Sep list; set by 25 Oct).
+- **If wanted:** Omni offers redial attempts, one ask to them; 208 takes one call at a time.
 
 ### The two WhatsApp slips, in the sandbox (the owner: "go fix both slips in the sandbox"), 10:05-10:20 UTC
 - **#144, the team voice: voice v5, built and in the sandbox** (`scripts/n8n_whatsapp_voice5.py`).
