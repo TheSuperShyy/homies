@@ -278,6 +278,11 @@ The user is the builder. The client is Homies.
   - "קריאה למחלקת הניקיון" becomes "קריאה" (notify_team: "Never which department").
   - A cut that would leave under three words of its sentence, or end on a lead-in ("מה שבטוח."), is not made. A sentence that is nothing but the team ("היא אצל צוות החשמל.") stays too.
   - The replay changes 10 more replies, each one of these forms.
+- **voice v5 (8 Dec, #144; in the sandbox, live on the owner's go, `scripts/n8n_whatsapp_voice5.py`):** two more forms.
+  - The clause cut knows "ככה ש", "כך ש" and "בשביל ש" beside "כדי ש" / "על מנת ש", with the same subjects: "…, ככה שהצוות יראה שהשירותים שם עדיין לא נוקו" goes. "כך שתוכל" (him) stays, and "לכך ש" is a word.
+  - " כהערה (פנימית) (לצוות|למשרד)" after a recording verb goes: "רשמתי את זה אצלנו כהערה פנימית לצוות, במקום ..." -> "רשמתי את זה אצלנו, במקום ...". "השארתי הערה לצוות" keeps v1's "... במערכת".
+  - The replay changes exactly #144's two replies of 1,884.
+- **A ticket never opens without a yes because of the order, not a guard (8 Dec):** since no. 2 (7 Dec) the details come first and the yes is its own question naming the building and flat, so #149's fold ("לפתוח קריאה ... ובאיזו דירה אתה גר?") has nothing to fold. #149's replay is `sandbox_drive.py --run slips` (passed 8 Dec), and the watch still flags a ticket opened with no yes.
 
 **A request for a manager is never "recorded" to the tenant (8 Nov, later, Send's manager v1, code only).** The note a manager request gets is quiet, and the prompt says so: "על הרישום הזה אתה לא מספר לו, גם לא אחר כך כשהוא שואל מתי יחזרו אליו". In the tester's fifth run (C9.4, 164822) the truth check sent the first draft back, and the retry wrote "וגם הבקשה שלך לדבר עם מנהל רשומה", from C9.1's notify_team. The same claim went out on 29 Oct and in the 5 Nov run's C9.4. So Send cuts it.
 - **What counts:** a request to speak with a manager, a person or the management ("לדבר עם מנהל", "הבקשה שלך למנהל"), and a recording or passing word ("רשומה", "נרשמה", "רשמתי", "העברתי", "עדכנתי", "התקבלה" …), within five words of each other in one clause. "אני מבין שאתה רוצה לדבר עם מנהל" alone is untouched.
