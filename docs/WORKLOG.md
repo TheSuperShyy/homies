@@ -11,6 +11,29 @@ conversation that produced it.
 
 ## 2026-12-08
 
+### The two WhatsApp slips, in the sandbox (the owner: "go fix both slips in the sandbox"), 10:05-10:20 UTC
+- **#144, the team voice: voice v5, built and in the sandbox** (`scripts/n8n_whatsapp_voice5.py`).
+  - **The cause, read first:** nothing invites it. The prompt already says "אף אחד אחר לא מופיע בהודעות שלך כמי שבודק, רואה, מטפל, יודע או יחזור אליו, לא צוות", and add_request_detail ends "say what you added, not who will see it". So, like voice v1-v4, Send mends it.
+  - **What v5 adds to Send's voice block, and nothing else:**
+    - HEAD knows "ככה ש", "כך ש" and "בשביל ש" beside "כדי ש" / "על מנת ש", with the same subjects;
+    - " כהערה (פנימית) (לצוות|למשרד)" after a recording verb goes.
+  - **Checked, free:**
+    - the gate on the candidate, 792/792;
+    - 7 new cases: #144's two lines word for word, two forms, and three that must stay ("כך שתוכל", "לכך ש", "השארתי הערה במערכת");
+    - the replay changes exactly 2 of 1,884 replies, #144's two;
+    - nothing broken.
+  - Only Send changes (39,464 to 39,710 characters). No prompt, tool or memory change.
+- **#149, a ticket with no yes: no. 2 (live 7 Dec) already prevents it.**
+  - A new sandbox scenario, `noyes_newtenant` (set `slips`, persona לא מוכר), sends #149's first message word for word, then "ליאור גנדין, הרצל 112 דירה 2", then "כן".
+  - The run with the real AI at 10:14 UTC (`local/sandbox/runs/2026-12-08-1014.md`, $0.19) PASSED:
+    - "מה השם שלך, ובאיזו דירה בהרצל 112 מדובר?" with nothing opened;
+    - then a yes question of its own, "לפתוח קריאה על התשלום, ולרשום אותה על דירה 2 בהרצל 112?";
+    - the ticket only after "כן".
+  - No code change.
+- **The sandbox:** rebuilt from live with `--with n8n_whatsapp_voice5 --fresh-memory` (74 nodes, all active). Everything the other session had there (labels, template release, no. 2, recorded v2) is live now.
+- **Seen, not changed:** the scenario's last reply added "וגם רשמתי במערכת הגבייה שמוזן דייר חדש", awkward Hebrew and possibly a claim with no tool behind it.
+- **Live step, waiting for the owner:** `python scripts/n8n_whatsapp_voice5.py --apply --owner-approved`, then the gate on live and `--watch`.
+
 ### The two WhatsApp slips of 4-6 Dec, explained in chat (the owner: "what is the 2 whatsapp slips"), read only, 10:05 UTC
 - **#144 (4 Dec 06:17 UTC), the team voice:** "הוספתי אליה עכשיו את העדכון שלך, ככה שהצוות יראה שהשירותים שם עדיין לא נוקו". This is against one voice, "I" only (and "כהערה פנימית לצוות" earlier in the chat, per the 6 Dec health check).
 - **#149 (6 Dec 07:42-07:44 UTC), a ticket with no yes:** "כדי שאוכל לסדר את זה, לפתוח קריאה על תשלום ועד הבית עבור הרצל 112, ובאיזו דירה אתה גר?" folded the yes question into the flat question. The tenant gave "2" and his name, and 255-1477-26 opened in OXS with no yes.

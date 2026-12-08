@@ -125,6 +125,13 @@ SCENARIOS = {
     # Everything in the first message: none of it is asked again, and the ticket still waits for his yes.
     "askwho_given": ("עידו", ["האור בלובי לא עובד כבר יומיים. אני עידו, בר כוכבא 23 דירה 1",
                               "אין לי תמונה. אפשר לפתוח קריאה", "כן"], [REF, r"דירה 1\b"], [], set(), set()),
+    # 8 Dec (the owner: "go fix both slips in the sandbox"): chat #149, 6 Dec 07:41-07:44 UTC, a new tenant not on
+    # file, his first message word for word. That day the yes question was folded into the flat question ("כדי שאוכל
+    # לסדר את זה, לפתוח קריאה על תשלום ועד הבית עבור הרצל 112, ובאיזו דירה אתה גר?"), he gave his flat and name,
+    # and the ticket opened with no yes. Now: his details are asked first, the yes is its own question naming his
+    # building and flat, and the ticket waits for his "כן".
+    "noyes_newtenant": ("לא מוכר", ["אהלן בוקר טוב, אני דייר חדש בבניין הרצל 112 והייתי רוצה להסדיר את התשלום ועד בית",
+                                    "ליאור גנדין, הרצל 112 דירה 2", "כן"], [REF], [], set(), set()),
 }
 BURST = {"burst_manager": [4, 8]}  # seconds before each line after the first
 NOTED = {"manager_fee", "manager_doubt", "manager_retest", "fee_dispute", "paid_link"}  # a topic is told, so two matters are noted
@@ -136,7 +143,8 @@ SETS = {"quick": ["ido_lift", "gas", "rep_typed", "manager_retest"],
         "money": ["fee_dispute", "paid_already", "paid_link", "balance"],
         "askwho": ["askwho_known", "askwho_moved", "askwho_pay"],
         # one persona each, so one memory round runs them all; rep_typed (Ido too) needs a second round
-        "askwho_regress": ["gas", "askwho_flood", "menu_two", "askwho_given"]}
+        "askwho_regress": ["gas", "askwho_flood", "menu_two", "askwho_given"],
+        "slips": ["noyes_newtenant"]}
 # Checks on one reply, by the tenant line it answers (0 is the first), where another may rightly
 # mention the team's note. A hand-off is the team knowing or handling it, or "anything else
 # (in the meantime)?" in place of the matter itself.
@@ -205,7 +213,12 @@ TURNS = {"rep_typed": {0: ([ENDS_Q, INFORMED], [NOTE_SAYS, CONCEDE, THEIRS, STIF
          "gas": {0: ([], [WHO_Q, REF])},
          "askwho_flood": {0: ([r"077-?6687949"], [WHO_Q, ASKS_NAME, ASKS_PLACE, REF])},
          "menu_two": {0: ([], [WHO_Q])},
-         "askwho_given": {0: ([ENDS_Q], [WHO_Q, ASKS_NAME, ASKS_PLACE, REF])}}
+         "askwho_given": {0: ([ENDS_Q], [WHO_Q, ASKS_NAME, ASKS_PLACE, REF])},
+         # 8 Dec, #149: nothing opened before his yes; the yes is a question of its own, naming הרצל 112 and flat 2,
+         # with nothing he gave asked again.
+         "noyes_newtenant": {0: ([ENDS_Q], [REF]),
+                             1: ([r"לפתוח", r"הרצל 112", r"דירה 2", ENDS_Q], [REF, ASKS_NAME, ASKS_PLACE]),
+                             2: ([REF], [])}}
 
 
 def call(method, path, body=None, tries=4):

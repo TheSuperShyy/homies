@@ -639,6 +639,30 @@ function cases(E) {
     }
   }
 
+  // 8 Dec (scripts/n8n_whatsapp_voice5.py, voice v5; the owner: "go fix both slips in the sandbox"): chat #144,
+  // 4 Dec 06:16-06:17 UTC, the team voice in two forms the earlier versions did not know. The drafts are the
+  // chat's own, word for word.
+  if (P.code && voiceV(P.code.send_body) >= 5) {
+    console.log(NL + "--- Send: Michael speaks for himself, \"ככה ש\" and \"כהערה לצוות\" (8 Dec, #144) ---");
+    expect('#144 06:17 exactly: ", ככה שהצוות יראה ..." goes to the end of its clause, the ticket stays',
+      say({ reply: 'הבנתי אותך לגמרי. המערכת באמת מראה את הקריאה הפתוחה (מספר 255-1460-26), אז הוספתי אליה עכשיו את העדכון שלך, ככה שהצוות יראה שהשירותים שם עדיין לא נוקו. יש עוד משהו שאוכל לעזור איתו בינתיים?' }),
+      'הבנתי אותך לגמרי. המערכת באמת מראה את הקריאה הפתוחה (מספר 255-1460-26), אז הוספתי אליה עכשיו את העדכון שלך. יש עוד משהו שאוכל לעזור איתו בינתיים?');
+    expect('#144 06:16 exactly: " כהערה פנימית לצוות" goes, what he recorded stays',
+      say({ reply: 'אני מבין פלאית, אז רשמתי את זה אצלנו כהערה פנימית לצוות, במקום כקריאת שירות באפליקציה. יש עוד משהו שאני יכול לעשות בשבילך היום?' }),
+      'אני מבין פלאית, אז רשמתי את זה אצלנו, במקום כקריאת שירות באפליקציה. יש עוד משהו שאני יכול לעשות בשבילך היום?');
+    expect('"כך שידעו" goes like "כדי שידעו"',
+      say({ reply: 'הוספתי את זה לקריאה, כך שידעו שזה דחוף. משהו השתנה?' }), 'הוספתי את זה לקריאה. משהו השתנה?');
+    expect('"בשביל שהצוות יבדוק" goes',
+      say({ reply: 'רשמתי את הפרטים בשביל שהצוות יבדוק את זה. יש עוד משהו?' }), 'רשמתי את הפרטים. יש עוד משהו?');
+    for (const same of [
+      'אפשר לשלם בקישור, כך שתוכל לסגור את זה עוד היום. לשלוח לך אותו?',
+      'הודות לכך שהצוות של הבניין שלך כבר יודע, אין צורך בקריאה נוספת. משהו נוסף?',
+      'השארתי הערה במערכת על זה. משהו נוסף?',
+    ]) {
+      expect('untouched (v5): ' + same.slice(0, 40), say({ reply: same }), same);
+    }
+  }
+
   // 8 Nov, evening (scripts/n8n_whatsapp_voice2.py, the owner's own test, executions 164367 and 164410): the
   // matter "אצל הצוות" (the form of the owner's 29 Oct chat that started the one-voice rule), and a ticket
   // "למחלקת הניקיון" (notify_team: "Never which department"). The drafts are the executions' own.
