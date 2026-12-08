@@ -3687,6 +3687,16 @@ keys, only what they are.
 Check a build by eye before handing it over: `pypdfium2` renders each page to an image (the Read tool cannot open a PDF here). The guides so far: `WhatsApp-Bot-Migration-Guide.md` (30 Nov), and the 23 Nov Meta setup guide, which predates this and lives with its own builder in `local/meta-guide/`.
 The guides use Inter and Heebo, like the first one; the design hook's "overused font" finding on Inter is ignored by choice in `.impeccable/config.json`.
 
+## Tutorial videos: the real Chatwoot with made-up data, and a voice checked word by word (8 Dec)
+
+`local/chatwoot-video/` (gitignored) holds a recorder and a voice script per video; "what's new this week" (8 Dec) is `build_week.py` and `voice_week.py`. The recorder drives the live Chatwoot with Playwright. Inboxes, labels and teams come from the server by GET. The people, chats and messages are made up. Every write is answered inside the browser, and each run ends with a guard proof that no write reached the server. The voice is Cartesia's Ayala on the Ronit guides' key. A clip is cached by its text, so only a changed line is paid again.
+
+What the 8 Dec video taught:
+- **Ayala mispronounces גבייה after a prefix.** Plain "לגבייה" and "וגבייה" read back as "לגבי" and "וגוי"; the pointed "לַגְּבִיָּה" and "וּגְבִיָּה" read back right (the teams video found the same on 30 Nov). Plain "הועבר" is fine (whisper writes "הוא עבר"). "ולידה" can be read "and birth", so the line says "ועוד". A word that reads back wrong inside a long line but right alone ("מסר", heard "נסר") is reworded.
+- **A doubtful word is tested alone first:** a few characters, read back by whisper with no prompt. The prompt pulls whisper toward the script.
+- **Chatwoot 4.16.2's sidebar shows seven labels** and scrolls the rest inside its own group. בוט-כבוי is not on the sidebar at all (its show-on-sidebar is off).
+- **A list row's preview is one long line that runs left under the chat column.** A text search for a message bubble must require the whole box inside the column, or it finds the list row.
+
 ## How a WhatsApp change ships
 
 **Sandbox first, since 29 Nov (the owner: "i want to create a sandbox first so we dont touch the prod with something
