@@ -23,6 +23,8 @@ conversation that produced it.
 - **The function, PR #55:** `homeFlats()` filters on `with_month`; the most overdue still wins. Test first: failed, then 20/20. CI green; merged 16:03:40 (a64a97c); `deploy-function` green.
 - **Who is affected:** the Dialer page lists from `charges`, so these flats show there. The call router reads `v_debt_call_queue_person`, which needs `residents.handed_over`. Only 7 residents carry it (8,321 do not), so the debt agent still takes no real tenant: Homies Voice is not live.
 - **The count:** 1,076 flats owed only this month at 16:04, against 582 late. It is early in the month, and standing-order payers are among them. Written by back-to-back `wait: true` passes of about 48.
+- **OXS said 429 at 16:37 UTC** after 20 back-to-back passes, 965 flats in. The sync stopped itself as built, and the finish step still ran. The block held for about 30 minutes: the 16:40 and 16:50 passes were refused too. Scheduled passes took the last 111 from 17:00, and the backlog was 0 at 17:20, with no error.
+- **8 Dec 08:09 UTC, read back:** the 08:00 pass finished clean (`last_ok_at` 08:00:11, backlog 0, no error); 1,436 unpaid December rows (some flats paid December since). Lesson, in CONTEXT: the schedule drains a backlog by itself since 047; hand passes trip OXS's limit.
 
 ### The debt sync's cut-off fixed: pg_cron waits for the pass (the owner: "go fix the sync cut off too"), 15:35-16:00 UTC
 - **Why this fix:** a background pass was cut off at about 85-90 s (15:00 and 15:10), while every pass run with `"wait": true` finished: eleven, at 96-98 s each. So the trigger waits, and the sync's code is unchanged.
