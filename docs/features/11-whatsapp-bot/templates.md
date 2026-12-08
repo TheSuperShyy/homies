@@ -272,6 +272,7 @@ variable, which Meta's reviewers read).
 - **Why it exists:** on 3 Dec Eden posed as a tenant and asked the phone agent for bank details. Yonatan's answer could not go as free text: Eden had never written on WhatsApp, so no 24-hour window was open. The MARKETING openers meet Meta's per-user limit (131049).
 - **Decided:** the owner, 6 Dec 2026, as for `homies_request_followup_he`.
 - **Sender:** a staff member, by hand, from Chatwoot. Nothing automatic sends it.
+- **Named in the phone hand-over note** (update template v1, 8 Dec, `scripts/n8n_handover_template.py`): outside the 24 hours the team writes the account details in its blank. One message; nobody waits for the tenant to answer first.
 - **Accounts:** Homies' own (`--account homies`). Then Chatwoot's sync.
 - **What staff type:** one paragraph. Meta refuses a filled-in blank that holds a line break, a tab or four spaces in a row.
 - **Why UTILITY:** it opens "בהמשך לפנייה שלך", so the message is about the tenant's own request. Meta may still judge the free box as marketing. If the category comes back MARKETING, this section says so.

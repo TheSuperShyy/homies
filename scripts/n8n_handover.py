@@ -339,13 +339,16 @@ if (addition) {
   const shown = phoneCall ? [] : voice ? recent.filter(r => r !== '• ' + String(inp.description || '').slice(0, 300)) : recent;
   if (shown.length) { lines.push(voice ? 'מה הדייר אמר קודם בשיחה:' : 'מה הדייר כתב לאחרונה:'); lines.push(...shown); }
   if (phoneCall) {
-    // What the team does in the tenant's own chat. Outside WhatsApp's 24 hours
-    // only an approved template goes out; homies_message_he carries any text.
+    // What the team does in the tenant's own chat. Outside WhatsApp's 24 hours only an approved template goes out.
+    // update template v1 (8 Dec 2026, Eden on chats #178-#179: "נצטרך קודם לשלוח תבנית ורק אז את הפרטי חשבון?"):
+    // homies_request_update_he (UTILITY since 6 Dec) carries the team's own words, so the account details go in
+    // one message; homies_message_he, named here until then, is MARKETING and meets Meta's per-user limit (131049).
     lines.push('מה לעשות: הדייר דיבר עם הבוט בטלפון. זה הצ\'אט שלו איתנו בוואטסאפ, אז מה שכותבים כאן מגיע אליו. '
                + (reason === 'bank_transfer' ? 'שולחים לו כאן את פרטי החשבון של הבניין שלו.'
                                              : 'עונים לו כאן' + (urgent ? ' עכשיו, או מתקשרים אליו למספר שלמעלה' : '') + '.')
                + ' אם וואטסאפ לא מאפשר לשלוח הודעה רגילה, כי הוא לא כתב לנו ב-24 השעות האחרונות, בוחרים את התבנית'
-               + ' homies_message_he וכותבים בה את ההודעה.'
+               + ' homies_request_update_he וכותבים בה ' + (reason === 'bank_transfer' ? 'את פרטי החשבון' : 'את ההודעה')
+               + ', בשורה אחת. זאת הודעה אחת, ולא צריך לחכות שהוא יענה קודם.'
                + ' ברגע שמישהו מכם עונה כאן, הבוט מפסיק לענות לו. עד אז, אם הוא כותב, הבוט עונה לו.'
                + (urgent ? ' אם אף אחד לא עונה תוך 10 דקות, ההנהלה מקבלת את זה גם.' : ''));
   } else if (voice) {
