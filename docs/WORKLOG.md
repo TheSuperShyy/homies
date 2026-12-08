@@ -11,6 +11,17 @@ conversation that produced it.
 
 ## 2026-12-08
 
+### What is left, answered in chat from HANDOVER (the owner: "ok so what is left to do"), read only, 09:10 UTC
+- **On the owner:**
+  - the go for the Hebrew labels;
+  - the Supabase transfer (invite chocomen30@ into Yariv's org, then transfer);
+  - an AI wallet top-up: `check_openrouter.py` reads $11.97 left ($60 bought, $48.03 spent; cap $50 with $31.41 unspent);
+  - their own test of no. 2's note;
+  - the go for a paid debt-agent test call.
+- **On Homies:** Yariv's go for Homies Voice and the staff training, and Ido's slides, recording and videos.
+- **Ours:** one-click messaging from the Homies Voice dashboard, the phone line's twin of no. 2, the 4-6 Dec WhatsApp slips (#144, #149), and a typed staff reply in a pending chat that holds the chat for good.
+- Nothing changed.
+
 ### Is Yariv's "this month is debt too" fixed? Yes, read live (the owner, with Yariv's 7 Dec message and his dialer row, October-November, ₪2,712: "is this fixed?"), read only, 09:00 UTC
 - **His flat** (the 7 Dec 14:28 UTC dialer call, no answer):
   - `charges` holds October, November and December at ₪1,356 each, unpaid, updated 7 Dec 16:00 UTC;
