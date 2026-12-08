@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-08
 
+### The 12/08 report (in chat, `/reporter`, about 00:10 Philippine time on 9 Dec), 16:10 UTC
+- **Span:** 8 Dec in the owner's clock, from the watch on real chats (16:15) to the bank-transfer note live (00:01 on 9 Dec), every session's work, one stretch with no long break.
+- **Given:** 9 done bullets and 3 Will lines.
+  - **Done:** the watch since no. 2; recorded v2 (a false "passed to collections"); Yariv's flat and the December-only flats checked; the Hebrew labels live; the two slips (#149 already prevented, voice v5 built); the week's video; address v1; the standing order's number in the chat; update template v1.
+  - **Will:** voice v5 live on the owner's go; the Supabase transfer to Yariv's account; one-click messaging in the Homies Voice dashboard.
+
 ### LIVE 16:01:39 UTC: the phone hand-over note names homies_request_update_he (the owner: "ok push it live"), 16:01 UTC
 - **Before the go, in chat:** the owner asked what I had done (read only on live; one sentence in the sandbox copy; commit local), what "account details" means (the building's bank account: bank, branch, account number, name on it), why put it live when we hold no bank details (Homies' staff have them in OXS and send them; the note tells them which template), what goes live (one sentence of the staff note, before and after shown), what the voice agent says (unchanged: card link first; on a transfer ask, someone from collections will contact him with the account details, never when), and whether it is a new template (no: approved 6 Dec, already in Chatwoot).
 - **Live:** `n8n_handover_template.py --apply --owner-approved`, 16:01:39 UTC. Snapshot `local/n8n-handover-live-before-template.json`. The re-run says nothing to do; the workflow is active, its versionId equals activeVersionId, the new template is in Decide the routing and the old name is gone.
