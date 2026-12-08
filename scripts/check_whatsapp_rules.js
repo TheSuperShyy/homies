@@ -70,6 +70,7 @@ const content = (E, o) => sent(E, o).content;
 // 10 Nov: Send's promise version as a number, so a block for vN keeps running on every later version
 // (the v5 block was keyed to 'promise v5' exactly and stopped running when epoch 100 made it v6).
 const promiseV = (body) => { const m = String(body || '').match(/const pv = 'promise v(\d+)'/); return m ? +m[1] : 0; };
+const recV = (body) => { const m = String(body || '').match(/const rcv = 'recorded v(\d+)'/); return m ? +m[1] : 0; };
 // 11 Nov: Send's manners version, the same way (n8n_whatsapp_hiintro.py made it v5).
 const mannersV = (body) => { const m = String(body || '').match(/const mv = 'manners v(\d+)'/); return m ? +m[1] : 0; };
 // 11 Nov: Send's danger version, the same way (n8n_whatsapp_hotline.py made it v7: our emergency line at any hour).
@@ -2132,6 +2133,41 @@ function cases(E) {
       () => content(E, { reply: CBK.replace('בטלפון', 'בקרוב'), said: 'אפשר לעשות הוראת קבע?', steps: [SOREC] }).indexOf('בקרוב') === -1, true);
     expect('a standing order turn does not let "we will call you" through',
       () => content(E, { reply: CBK.replace('ומישהו מצוות הגבייה ייצור איתך קשר', 'וניצור איתך קשר'), said: 'אפשר לעשות הוראת קבע?', steps: [SOREC] }).indexOf('ניצור איתך קשר') === -1, true);
+  }
+  // 8 Dec (scripts/n8n_whatsapp_passon.py, Send's recorded v2; the watch's 243316): "I passed it to collections"
+  // goes unless it is a real hand-over: a note for a quote, a bank transfer or a payment (cheques) this turn, or a
+  // quote, a bank transfer or cheques in the reply or the last four messages. The word גבייה no longer lets it in.
+  if (recV(SB9) >= 2) {
+    console.log(NL + '--- Send: "I passed it to collections" only for a real hand-over (8 Dec, 243316) ---');
+    const ob8 = (o) => JSON.stringify([{ results: [{ toolCallId: 'wa', result: JSON.stringify(o) }] }]);
+    const n8 = (reason) => [{ action: { tool: 'notify_team', toolInput: { reason, department: 'collections' } },
+      observation: ob8({ ok: true, reason }) }];
+    const R316 = 'בשמחה 🙏 \n\nרשמתי את הבקשה שלך והעברתי אותה לנציג מצוות הגבייה שיטפל בזה, גם בזירוז של הגבייה '
+      + 'וגם בבירור של סך החובות של כולם כלפי הוועד. \n\nיש עוד משהו שאני יכול לבדוק בשבילך בינתיים?';
+    expect('243316 exactly (a collections note, reason other): the hand-over goes, "רשמתי" stays', () => {
+      const out = content(E, { reply: R316, said: 'תודה רבה רבה! אני דירה 10', steps: n8('other') });
+      return out.indexOf('והעברתי') === -1 && out.indexOf('שיטפל') === -1 && out.indexOf('רשמתי את הבקשה שלך') !== -1
+        && out.indexOf('יש עוד משהו') !== -1;
+    }, true);
+    expect('a billing note: "passed it to collections" goes too', () => content(E, {
+      reply: 'רשמתי את זה והעברתי אותה לנציג מצוות הגבייה. יש עוד משהו שאוכל לעזור בו?', said: 'x', steps: n8('billing') })
+      .indexOf('העברתי') === -1, true);
+    // the replay: ", והם יבדקו…" hangs on the hand-over and goes with it, so no "they" is left with nobody before it
+    const R1463 = 'רשמתי את הבקשה שלך והעברתי אותה לצוות הגבייה, והם יבדקו איך אפשר להסדיר את התשלום. '
+      + 'ופתחתי על זה גם קריאת שירות, מספר 255-1463-26. יש עוד משהו שאוכל לעזור בו?';
+    expect('"…והעברתי אותה לצוות הגבייה, והם יבדקו…" (a note for another reason): the hand-over and its "they" go', () => {
+      const out = content(E, { reply: R1463, said: 'x', steps: n8('other') });
+      return out.indexOf('העברתי') === -1 && out.indexOf('והם יבדקו') === -1 && out.indexOf('רשמתי את הבקשה שלך') !== -1
+        && out.indexOf('255-1463-26') !== -1;
+    }, true);
+    const CQL8 = 'העברתי אותך לנציג מצוות הגבייה שיכתוב לך כאן לגבי תשלום בשיקים. אפשר לעזור בעוד משהו בינתיים?';
+    expect('the cheques hand-over (a payment note) still goes out whole',
+      () => content(E, { reply: CQL8, said: "אפשר לשלם בצ'קים?", steps: n8('payment') }), CQL8);
+    expect('the cheques line on a retry (no tool input kept): whole, by the word',
+      () => content(E, { reply: CQL8, said: 'x', steps: [] }), CQL8);
+    const BTL8 = 'העברתי אותך לנציג מצוות הגבייה, והוא ישלח לך כאן את פרטי החשבון. יש עוד משהו שאוכל לעזור בו בינתיים?';
+    expect('the bank-transfer hand-over still goes out whole',
+      () => content(E, { reply: BTL8, said: 'אני רוצה לשלם בהעברה בנקאית', steps: n8('bank_transfer') }), BTL8);
   }
   // 26 Nov (scripts/n8n_whatsapp_quote.py), the owner: a price quote is "passed to the management team, who will get
   // back to you". Send keeps that call-back in a turn where notify_team recorded a quote (promise v9), the way it does

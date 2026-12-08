@@ -122,7 +122,9 @@ def recorded(wf):
     if MARK not in opts["systemMessage"]:
         opts["systemMessage"] = edit_text(opts["systemMessage"], PROMPT_EDITS)
     send = by["Send"]["parameters"]
-    if SEND_MARK not in send["jsonBody"]:
+    # Any version (8 Dec): recorded v2 (n8n_whatsapp_passon.py) edits this block in place, so a Send that carries
+    # v2 already has it, and pasting v1 before it again would run the step twice.
+    if "const rcv = 'recorded v" not in send["jsonBody"]:
         send["jsonBody"] = once(send["jsonBody"], SEND_ANCHOR, SEND_BLOCK + " " + SEND_ANCHOR)
     return out
 

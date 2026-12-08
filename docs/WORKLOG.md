@@ -20,6 +20,22 @@ conversation that produced it.
 - **The row Yariv forwarded** is that call's own record. `dialer_calls` keeps the amount it was placed with (₪2,712, before PR #53). No call to the flat since.
 - Nothing changed.
 
+### The promise the filter missed: one was right, one was a slip; recorded v2 live (the owner: "go fix the promise the filter missed"), 08:30-09:25 UTC
+- **243083 was not a slip, and my report to the owner was wrong.** `request_standing_order` tells Michael what to say every time: the request is recorded, with its number, "and that someone from the collections team will phone them about it". Send keeps that call-back on purpose after a recorded standing order (promise v9's `SO`, like a quote's `QN`).
+  - The watch ran Send's phrase matcher without the turn's tools, so it flagged it.
+  - Fix in the watch: `callback_turn(rd)` and `CB_BACK` in check_whatsapp_rules.py apply Send's SO and QN. Checked on 14 shaped cases; the rerun over the same chats no longer flags 243083.
+- **243316 was a slip** (08:54 UTC, found by the rerun). A committee member asked for help collecting and for the total of the debts; Michael noted it for collections (reason other) and said "רשמתי את הבקשה שלך והעברתי אותה לנציג מצוות הגבייה שיטפל בזה".
+  - Root cause: recorded v1's `passOk` let "passed it on" through whenever the word גבייה was in the reply or the last four messages. The word stood for the real hand-overs (a bank transfer, cheques), but Michael's own "מצוות הגבייה" is in every such slip.
+- **Recorded v2, `scripts/n8n_whatsapp_passon.py`,** four substitutions in Send's recorded block:
+  - the mark;
+  - `handed` also counts a `payment` note, because the cheques hand-over is one;
+  - the word check drops גבייה and gains the cheque words, for retries;
+  - a clause whose subject is the team (", והם יבדקו…"), hanging on the cut, goes too. The replay had found "רשמתי את הבקשה שלך, והם יבדקו…" left with no "they".
+- **Gate:** 6 new cases (243316 exactly, a billing note, the dangling "they", and the cheques and bank-transfer lines whole); 785 all green.
+  - The replay changed 4 of 1,882 replies: a payment proof, a payment arrangement, a repeated "passed to collections" and 243316. Each became "רשמתי…" with the rest kept. Nothing was left empty or broken.
+- **Sandbox** upgraded in place. **LIVE 09:13:38 UTC,** Send as written; the gate on live is all green.
+- `n8n_whatsapp_recorded.py` now pastes its v1 block only when no recorded version is there, so it can never paste v1 again before v2.
+
 ### The watch on real chats since no. 2 went live, 08:15 UTC (read only)
 - `check_whatsapp_rules.py --watch 2026-12-07T11:40`: 17 resident turns, 1 flagged, and the filter cut a promise from 1.
 - **Flagged, 243083 (07:34 UTC):** after a payment-site error, the answer said "רשמתי את הבקשה שלך (מספר 255-1479-26), ומישהו מצוות הגבייה ייצור איתך קשר": a team promise the one-voice and no-promise rules forbid. Send's filter cut "יחזרו אליך" in 243141 but has no pattern for this wording. Not from 7 Dec's changes. Open (HANDOVER).

@@ -686,6 +686,45 @@ def mask(s, n=110):
     return re.sub(r"\s+", " ", s)[:n]
 
 
+# Send's promise v9: a call-back by them, kept after a recorded standing order (SO) or a quote note (QN).
+# CB is Send's own list; the optional prefix is for the fallback path, whose phrases keep one.
+CB_BACK = re.compile(r"^(?:וש|כש|ו|ש)?(?:ייצרו|יצרו|ייצור|יצור|יחזרו|יחזור|תחזור) ")
+SO_DONE = re.compile(r'\\*"(?:recorded|already_recorded)\\*"\s*:\s*true')
+
+
+def callback_turn(rd):
+    """Send's SO or QN for one execution: request_standing_order answered recorded (or already
+    recorded), or notify_team noted a quote, in the reply's steps or Try again's first ones."""
+    steps = []
+    for run in rd.get("Answer the resident") or []:
+        try:
+            steps += (run["data"]["main"][0][0]["json"].get("intermediateSteps") or [])
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        steps += (rd["Try again"][0]["data"]["main"][0][0]["json"].get("first_steps") or [])
+    except Exception:  # noqa: BLE001
+        pass
+
+    def tool(x):
+        return ((x or {}).get("action") or {}).get("tool") or (x or {}).get("tool")
+
+    def given(x):
+        o = ((x or {}).get("action") or {}).get("toolInput") or (x or {}).get("toolInput") or {}
+        if isinstance(o, str):
+            try:
+                o = json.loads(o)
+            except ValueError:
+                o = {}
+        if isinstance(o, dict) and isinstance(o.get("input"), dict):
+            o = o["input"]
+        return o if isinstance(o, dict) else {}
+
+    return any((tool(x) == "request_standing_order" and SO_DONE.search(str((x or {}).get("observation") or "")))
+               or (tool(x) == "notify_team" and str(given(x).get("reason") or "").strip() == "quote")
+               for x in steps)
+
+
 def watch(since):
     ids, cursor = [], None
     while True:
@@ -838,6 +877,13 @@ def watch(since):
                 left = promise_hits(texts)
             if left is None:
                 left = [[m.group(0).strip() for m in PROMISE_PY.finditer(t)] for t in texts]
+            # 8 Dec (243083, flagged in error): Send keeps a call-back by them (CB_BACK: "ייצור איתך קשר",
+            # "יחזרו אליך") after a recorded standing order or a quote note (promise v9's SO and QN), because
+            # the tool tells Michael to say it (request_standing_order: "someone from the collections team will
+            # phone them"). hits() runs Send's phrases without the turn's tools, so the watch applies the two
+            # flags itself. "We will contact you" and "soon" are still promises in those turns, as in Send.
+            if callback_turn(rd):
+                left = [[h for h in hs if not CB_BACK.match(h)] for hs in left]
             for (k, t), hs in zip(sent, left):
                 if hs and (k == "rest" or (k == "answer" and not two_beat)):
                     flags.append("a promise in the %s: %s" % (k, hs[0]))
