@@ -61,10 +61,14 @@ async function setTheme(formData: FormData) {
 // browser call) left the menu too, on the owner's "remove this in the dashboard". The account's
 // settings stay behind the gear and the name in the corner. Putting a page back is its row here
 // and its path in lib/sections.ts.
+//
+// 9 Dec: Tenants (feature 27), the search with a "Message" button that opens the tenant's WhatsApp chat in
+// Chatwoot (the owner, 7 Dec, of the chat shortcut: "no i want that in the voice agent dashboard").
 const NAV = [
   ['nav.group.main', [
     ['dialer', '/dialer'],
     ['calls', '/calls'],
+    ['tenants', '/tenants'],
   ]],
 ] as const;
 

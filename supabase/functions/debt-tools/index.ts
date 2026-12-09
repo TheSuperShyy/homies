@@ -85,6 +85,9 @@ import {
 // Feature 26 (6 Dec): a link to a PDF for the document template, for the chat shortcut. Tested by
 // scripts/check_doclink.test.ts.
 import { docLink, isDocLinkPath } from "./doclink.ts";
+// Feature 27 (9 Dec): the dashboard's "Message" button, which opens a tenant's chat in Chatwoot. Tested by
+// scripts/check_chatopen.test.ts.
+import { chatOpen } from "./chatopen.ts";
 
 const db = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -6019,6 +6022,16 @@ Deno.serve(async (req) => {
       const out = /^\+972[0-9]{8,9}$/.test(phone)
         ? await oxsRefreshPhone(phone, true)
         : { ok: false, flats: 0, owed: -1, error: "number" };
+      return new Response(JSON.stringify(out), { headers: { "content-type": "application/json" } });
+    }
+    // Feature 27: "Message" on the dashboard's Tenants page. Which Chatwoot page to open for this tenant; a
+    // number Chatwoot does not know becomes a contact. Nothing is sent to the tenant (chatopen.ts).
+    if (type === "chat-open") {
+      const out = await chatOpen(fetch, Deno.env.get("CHATWOOT_API_TOKEN") ?? "", message?.phone, {
+        name: message?.name, building: message?.building, unit: message?.unit,
+      });
+      const last4 = String(message?.phone ?? "").replace(/\D+/g, "").slice(-4);
+      console.log("chat-open", last4, out.ok ? `${out.kind}${out.created ? " created" : ""}` : `${out.error} ${out.status ?? ""}`);
       return new Response(JSON.stringify(out), { headers: { "content-type": "application/json" } });
     }
     if (type !== "end-of-call-report") {

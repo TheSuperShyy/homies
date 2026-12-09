@@ -125,6 +125,7 @@ the WhatsApp bot (11) have one; the metrics CRM and the live OXS bridge do not.
 | 14 | [One call per resident](features/14-one-call-per-resident/feature.md) | 1d | view + demo, no runner by decision |
 | 15 | [Call button](features/15-call-button/feature.md) | 1d | built 25 Aug; waits for the Israeli number and a PIN in Vercel |
 | 16 | [Human handover](features/16-human-handover/feature.md) | 1d | built and wired live 3 Sep; pages a department team in Chatwoot; waits for the seats |
+| 27 | [Message a tenant from the dashboard](features/27-dashboard-message/feature.md) | 0.5d | built 9 Dec; the Tenants page's button opens the tenant's WhatsApp chat in Chatwoot |
 
 Feature 11 is inbound support on WhatsApp, in Hebrew, reusing the tool webhook
 the voice agents already call. Everything but the channel is written and
