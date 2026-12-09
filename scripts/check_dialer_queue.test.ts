@@ -259,3 +259,88 @@ test("monthRange: a short range in place of the month list, every month kept for
   assert.deepEqual(list.monthRange([], "he"), { range: "", full: "" });
   assert.deepEqual(list.monthRange(["junk"], "en"), { range: "", full: "" });
 });
+
+// ---- the next try (migration 049, 9 Dec 2026: Yariv's "כל שעתיים" when nobody answers) ----------
+
+test("nextCallingStart: inside the hours it is now; outside, the next window's 09:00 in Israel", () => {
+  const next = (iso: string) => tick.nextCallingStart(new Date(iso))?.toISOString();
+  assert.equal(next("2026-11-25T08:00:00Z"), "2026-11-25T08:00:00.000Z"); // Wednesday 10:00: now
+  assert.equal(next("2026-11-25T17:30:00Z"), "2026-11-26T07:00:00.000Z"); // Wednesday 19:30 -> Thursday 09:00
+  assert.equal(next("2026-11-26T17:00:00Z"), "2026-11-29T07:00:00.000Z"); // Thursday 19:00 -> Sunday 09:00
+  assert.equal(next("2026-11-27T09:00:00Z"), "2026-11-29T07:00:00.000Z"); // Friday -> Sunday 09:00
+  assert.equal(next("2026-11-30T04:15:00Z"), "2026-11-30T07:00:00.000Z"); // Monday 06:15 -> 09:00 that day
+  assert.equal(next("2026-07-16T17:00:00Z"), "2026-07-19T06:00:00.000Z"); // summer (UTC+3): Thursday 20:00 -> Sunday 09:00
+});
+
+test("nextCallingStart: over two weeks, always inside the hours, never early, and the first whole hour that is", () => {
+  const HOUR = 3_600_000;
+  for (const start of ["2026-11-01T00:00:00Z", "2026-07-12T00:00:00Z"]) {
+    const t0 = Date.parse(start);
+    for (let m = 0; m < 14 * 24 * 60; m += 37) {
+      const at = new Date(t0 + m * 60_000);
+      const n = tick.nextCallingStart(at);
+      assert.ok(n, at.toISOString());
+      assert.ok(n!.getTime() >= at.getTime(), at.toISOString());
+      assert.equal(tick.inCallingHours(n!), true, at.toISOString());
+      if (!tick.inCallingHours(at)) {
+        assert.equal(n!.getTime() % HOUR, 0, at.toISOString());
+        for (let t = Math.ceil(at.getTime() / HOUR) * HOUR; t < n!.getTime(); t += HOUR) {
+          assert.equal(tick.inCallingHours(new Date(t)), false, new Date(t).toISOString());
+        }
+      }
+    }
+  }
+});
+
+test("blockOf: a next try waiting for its time holds the number like the queue does", () => {
+  const [row] = list.groupOwing([
+    { resident_id: "a", period: "2026-10-01", amount: 100, attempts: 1, unit: "1", residents: person("+972541111111", "a") },
+  ] as any, []);
+  const day = "2026-11-25";
+  const call = (status: string, pressed_at: string, sent_at: string | null = null) => ({
+    id: status + pressed_at, phone: row.phone, name: "a", status, why: null, pressed_by: "x@y", pressed_at,
+    sent_at, answered_at: null, ended_at: null, outcome: null, interaction_id: null, attempt: 2, amount: 100,
+    not_before: pressed_at, redial_of: "first",
+  });
+  const at = (calls: any[]) => list.blockOf(row, list.todayByPhone(calls, day).get(row.phone), day);
+  const first = { ...call("no_answer", "2026-11-25T07:30:00Z", "2026-11-25T07:30:00Z"), redial_of: null };
+  // Due at 11:30 today: today's newest row is the next try, and the number is queued.
+  assert.equal(at([first, call(list.SCHEDULED, "2026-11-25T09:30:00Z")]), "queued");
+  // Held for tomorrow morning: today it rang already, tomorrow it is queued.
+  assert.equal(at([first, call(list.SCHEDULED, "2026-11-26T07:00:00Z")]), "today");
+  assert.equal(list.blockOf(row, list.todayByPhone([call(list.SCHEDULED, "2026-11-26T07:00:00Z")], "2026-11-26")
+    .get(row.phone), "2026-11-26"), "queued");
+});
+
+test("migration 049: the tick runs for a due next try, Stop and a pickup end them, only the function releases them", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sql = readFileSync(new URL("../supabase/049_dialer_redial.sql", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  const fn = (name: string) => {
+    const m = sql.match(new RegExp(String.raw`create or replace function ${name}\([\s\S]*?\n\$\$;`));
+    assert.ok(m, name);
+    return m![0];
+  };
+  // The job: the queue as in 043, or a next try whose time has come.
+  assert.match(sql, /where status in \('waiting', 'sending', 'ringing', 'answered'\)\n\s+or \(status = 'scheduled' and not_before <= now\(\)\)\);/);
+  // A no-answer and an answering machine leave a next try; nothing else does.
+  assert.match(fn("dialer_expire"), /perform dialer_count_try\(r\.resident_id, 'no_answer'\);\n\s+perform dialer_schedule_redial\(r\.id\);/);
+  assert.match(fn("dialer_ended"), /if o = 'voicemail' then\n\s+perform dialer_schedule_redial\(r\.id\);/);
+  // Up to the debt's 4 tries, never on do-not-call, never beside another lead for the number.
+  const sched = fn("dialer_schedule_redial");
+  assert.match(sched, /c\.attempts < 4/);
+  assert.match(sched, /do_not_call/);
+  assert.match(sched, /'waiting', 'sending', 'ringing', 'answered', 'scheduled'/);
+  assert.match(sched, /coalesce\(st\.redial_after, interval '2 hours'\)/);
+  // Stop takes the next tries; a pickup ends them; a press sees them as queued.
+  assert.match(fn("dialer_stop"), /where status in \('waiting', 'scheduled'\)/);
+  assert.match(fn("dialer_answered"), /set status = 'cancelled', why = 'answered'[\s\S]*status = 'scheduled'/);
+  assert.match(fn("dialer_queue"), /'waiting', 'sending', 'ringing', 'answered', 'scheduled'/);
+  // "Already rang today" is for first tries only.
+  assert.match(fn("dialer_claim_next"), /if r\.redial_of is null and exists/);
+  // Only the service role may schedule, release or hold.
+  for (const f of ["dialer_schedule_redial(uuid)", "dialer_release_due()", "dialer_hold_redials(timestamptz)"]) {
+    assert.ok(sql.includes(`revoke all on function ${f}`), f);
+    const esc = f.replace(/[()]/g, (c) => "\\" + c);
+    assert.match(sql, new RegExp(String.raw`grant execute on function ${esc}\s+to service_role;`), f);
+  }
+});

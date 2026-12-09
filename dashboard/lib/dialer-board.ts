@@ -28,7 +28,12 @@ export type DialerCall = {
   pressed_by: string | null; pressed_at: string; sent_at: string | null; answered_at: string | null;
   ended_at: string | null; outcome: string | null; interaction_id: string | null; attempt: number | null;
   amount: number | string | null;
+  /** Migration 049 (9 Dec): a next try after a call that reached nobody, and when it is due. */
+  not_before?: string | null; redial_of?: string | null;
 };
+
+/** Migration 049: a next try waiting for its time (two hours after the last, inside calling hours). */
+export const SCHEDULED = 'scheduled';
 
 export type Owing = {
   phone: string;
@@ -180,7 +185,9 @@ export function todayByPhone(calls: DialerCall[], day: string): Map<string, Dial
 export function blockOf(row: Owing, today: DialerCall | undefined, day: string): string | null {
   if (row.dnc) return 'dnc';
   if (!row.callable) return 'tries';
-  if (today && (ACTIVE_STATUSES as readonly string[]).includes(today.status)) return 'queued';
+  if (today && ((ACTIVE_STATUSES as readonly string[]).includes(today.status) || today.status === SCHEDULED)) {
+    return 'queued';
+  }
   if (today && (RANG_STATUSES as readonly string[]).includes(today.status)
       && today.sent_at && israelDate(today.sent_at) === day) return 'today';
   return null;
