@@ -3702,6 +3702,12 @@ What the 8 Dec video taught:
 - **Chatwoot 4.16.2's sidebar shows seven labels** and scrolls the rest inside its own group. בוט-כבוי is not on the sidebar at all (its show-on-sidebar is off).
 - **A list row's preview is one long line that runs left under the chat column.** A text search for a message bubble must require the whole box inside the column, or it finds the list row.
 
+What the 9 Dec video (the Tenants page, `build_tenants.py`) taught:
+- **The dashboard can be filmed with invented tenants:** a worktree of main with DEMO=1 and no `.env`, whose database client is a stand-in (`local/tenants-video/demo-db.ts`, which also filters `or` the way PostgREST does). The page that "opens in a new tab" is the demo Chatwoot in its own browser context.
+- **A contact page opens only through the app's router** (`spa`); a direct load bounces to the dashboard. Its "שלח הודעה" box lists inboxes from `contactable_inboxes`, answered with the real WhatsApp inbox read by GET, minus `provider_config`.
+- **A chat's first mount keeps the reply box's English hints;** another chat and back, and it reads as the real one does. A tenant's answer pushed by the socket clears the red strip but not the template-only hint, so the scene types into the box instead.
+- **Ayala:** "בכמה לחיצות" read back "בכמה נחיצות", and plain "שלח הודעה" read back "שלך הודעה" in one line out of three; the pointed "שְׁלַח" is used where it slipped.
+
 ## How a WhatsApp change ships
 
 **Sandbox first, since 29 Nov (the owner: "i want to create a sandbox first so we dont touch the prod with something
