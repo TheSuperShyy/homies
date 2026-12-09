@@ -79,7 +79,9 @@ jobs:
           if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
              || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
-          elif git diff --quiet "$BEFORE" "$GITHUB_SHA" -- supabase/functions/debt-tools; then
+          # The deploy script counts too (9 Dec): its file list is what reaches Supabase, and a fix to it
+          # alone must deploy (chatopen.ts was missing from it, so the first deploy was refused).
+          elif git diff --quiet "$BEFORE" "$GITHUB_SHA" -- supabase/functions/debt-tools scripts/supabase_functions.py; then
             echo "deploy=false" >> "$GITHUB_OUTPUT"
             echo "The function did not change in this push: nothing to deploy."
           else
