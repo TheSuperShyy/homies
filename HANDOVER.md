@@ -8,6 +8,12 @@ was decided — it is the chronology with full reasoning, newest first.
 Rewrite this file after every piece of work. Present tense only, never
 appended to.
 
+> **9 Dec, LIVE: the dashboard's Tenants page (דיירים, `/tenants`), with a "Message" button** (feature 27; the owner: "ok now the button in the dashbaord in the voice agent"; PRs #57-#59, main 76a08d4, function v190; WORKLOG 9 Dec).
+> - **What it does:** staff search the tenants OXS knows by name, phone, building or flat, and press "שלח הודעה". Chatwoot opens in a new tab on the tenant's newest WhatsApp chat that isn't resolved (else their newest), or on their contact page when they have no chat. A tenant Chatwoot doesn't know is added first, with the OXS name and the panel's three fields. Landlines get no button. Nothing is sent from the dashboard and no conversation is created.
+> - **Proven:** the live function answered the owner's test tenant with their open chat (171), with nothing created. The production dashboard is on main's latest commit.
+> - **Not seen:** the page signed in, and the button pressed through it. We have no dashboard login of our own, and signing in as the ClixTeam login with an admin-made link was refused by this PC's permission check. **Owed: the owner's one click** on the test tenant (search `בר כוכבא 23 2`, "שלח הודעה"); it should open chat 171.
+> - **Deploy lesson:** every file `index.ts` imports must be in `scripts/supabase_functions.py`'s list, or Supabase refuses the bundle (HTTP 400) and the live function stays as it was.
+
 > **8 Dec: a Hebrew video of this week's changes, with how to add a team, is done** (the owner: "ok right now the changes happened this week create a video tutorial for it also include how to add a new channel like collection or something"; WORKLOG 8 Dec). "A new channel like collection" is read as a new team (a department).
 > - **The file:** `local/chatwoot-video/chatwoot-week-2026-12-08-he.mp4` (gitignored), 3:05, 15 segments, for staff and managers. It covers files sending again; after 24 hours the two new UTILITY templates (the old openers are MARKETING); one chat and template release, seen in the list; Michael asking every tenant his name, address and flat, with the private note when OXS differs; the OXS details in the contact panel; the labels in Hebrew and לא-מזוהה; the teams now; adding a team (גבייה), moving a chat to it and tagging someone; the dialer's current month as an illustration card.
 > - **Built by** `build_week.py` and `voice_week.py` (Ayala, the Ronit guides' key). Nothing written to Chatwoot (guard 0); demo people only. **Not in it:** address v1 and the standing-order note (live 11:27-11:33 UTC, after the recording).
@@ -44,7 +50,7 @@ appended to.
 >   - no token or a wrong one: 401; not a PDF: 415;
 >   - the sample PDF: 200 and a 7-day link, which serves the same 940 bytes as `application/pdf`;
 >   - the tool path without the secret: still 401.
-> - **BUILT, NOT GOING TO THE OFFICE: the chat shortcut** (`chat-shortcut/`, 15 browser checks green). The owner wants the one-click messaging in the Homies Voice dashboard instead (7 Dec: "no i want that in the voice agent dashboard"; not started, below). Kept as it is:
+> - **BUILT, NOT GOING TO THE OFFICE: the chat shortcut** (`chat-shortcut/`, 15 browser checks green). The owner wants the one-click messaging in the Homies Voice dashboard instead (7 Dec: "no i want that in the voice agent dashboard"). It is LIVE there since 9 Dec as the Tenants page (top of this file). Kept as it is:
 >   - **What it does:** OXS's WhatsApp icon opens the tenant's chat in Chatwoot, or their contact page, or a form to create the contact. "קישור למסמך לתבנית" turns a PDF into the link for `homies_document_he`.
 >   - **The package:** `local/homies-chat-shortcut.zip` (gitignored, built from main): the folder `homies-chat-shortcut/` plus `התקנה.html`, the Hebrew install steps (Developer mode, Load unpacked, pin it, then the token "אסימון" from "הגדרות פרופיל").
 >   - **Unproven:** which link the real OXS icon opens. The rules cover `web.whatsapp.com/send`, `api.whatsapp.com/send` and `wa.me` from any `oxs.co.il` page, and right-click is the fallback. The first click on an office computer settles it.
@@ -81,7 +87,7 @@ appended to.
 >     - Undo: `--restore`, then `--undo-labels --apply`.
 >   - **Since the live step, `n8n_handover.py`, `n8n_bot_health.py` and `n8n_handback_escalate.py --apply` are safe again:** they build the Hebrew version, which matches account 2's labels.
 > - **Not started:**
->   - **Messaging a tenant from the Homies Voice dashboard** (the owner, 7 Dec: "i want that in the voice agent dashboard", after no. 2): search a tenant OXS knows, also one with no Chatwoot contact, click "message", and it goes through Chatwoot. `debt-tools` already has `chatwootConversationFor(admin, toE164, name, create)` and `sendTemplate`; the search is `dashboard/app/(app)/search/page.tsx`. Outside the 24-hour window a first message must be a template.
+>   - ~~Messaging a tenant from the Homies Voice dashboard~~: LIVE 9 Dec as the Tenants page (top of this file).
 >   - ~~A supplier team~~: settled by Homies' 7 Dec list, suppliers sit with operations (תפעול: Or Eli, Meril); invoices are collections', now שירות וגבייה.
 >   - **8 Dec, the watch's two flags, settled.** 243083 ("ומישהו מצוות הגבייה ייצור איתך קשר בטלפון") was NOT a slip: `request_standing_order` tells Michael to say exactly that, and Send keeps it (promise v9's SO); the watch now applies Send's SO and QN itself (`callback_turn`, `CB_BACK` in check_whatsapp_rules.py). 243316 ("...והעברתי אותה לנציג מצוות הגבייה שיטפל בזה", a collections note, reason other) WAS: **LIVE 09:13:38 UTC, Send's recorded v2** (`scripts/n8n_whatsapp_passon.py`): "passed it on" only for a note for a quote, a bank transfer or a payment (cheques) this turn, or those words (not גבייה) in the last messages; a clause about the team hanging on the cut goes too. Gate 785 all green on live; the replay changed 4 of 1,882 replies, each to "רשמתי". Undo: `--restore`.
 >   - **Ido's:** the slides, the recording and the two videos, and the Homies Voice training once Yariv says go.

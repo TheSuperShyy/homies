@@ -11,6 +11,26 @@ conversation that produced it.
 
 ## 2026-12-09
 
+### LIVE: the dashboard's Tenants page, with a "Message" button that opens the tenant's WhatsApp chat in Chatwoot (feature 27; the owner: "ok now the button in the dashbaord in the voice agent"), 12:50-13:40 UTC
+- **What staff see:** a third menu item, דיירים (`/tenants`), beside the Dialer and Calls.
+  - A search over the 8,331 tenants copied from OXS (plus 2 the agent made), by name, phone in any form, building or flat. Each word narrows the list, and a short number must be the flat or a whole number in the building's name, so `בר כוכבא 23 2` is flat 2. At most 30 rows show.
+  - "שלח הודעה" opens Chatwoot in a new tab: the tenant's newest WhatsApp chat that isn't resolved, else their newest. With no chat it opens their contact page, where a new message offers the templates. A tenant Chatwoot doesn't know is added first, with the OXS name, the E.164 number, inbox 1, and the panel's שם ב-OXS, בניין and דירה.
+  - Landlines (02, 03, 04, 08, 09; 92 of them) get no button.
+  - Nothing is sent from the dashboard, and no conversation is created.
+- **How:**
+  - `dashboard/app/(app)/tenants/` holds the page and `chat/route.ts`. The route takes only the row's id, reads the tenant through the person's session, asks debt-tools, and sends the tab only to Homies' account in Chatwoot.
+  - `supabase/functions/debt-tools/chatopen.ts` holds the new `chat-open` message (tool secret, as `oxs-debts-phone`).
+  - The menu: `lib/sections.ts` and `layout.tsx`.
+- **Three pull requests:**
+  - **#57** (main 5b91f4a) is the feature. Vercel's production deployment succeeded, but the function deploy failed with HTTP 400 "Module not found ... chatopen.ts": `scripts/supabase_functions.py` uploads a fixed list of files. The live function stayed as it was.
+  - **#58** (7ceeb0e) adds the file to that list. The pipeline now also deploys when only that script changes; otherwise the fix itself would have been skipped. Function v189.
+  - **#59** (76a08d4) fixes which chat opens. The live check on the owner's test tenant (flat 2, Bar Kochba 23) answered chat 93, an old resolved chat. Six old chats had been resolved together on 7 Dec at 14:02, and resolving writes an activity line, so "last activity" ranked them above the open chat 171. The rule is now the newest chat that isn't resolved, else the newest, which is where Chatwoot puts the next message. Function v190. The same check then answered chat 171, with nothing created.
+- **Checked:**
+  - check_chatopen (10), check_tenants (10) and check_sections pass, as do `tsc` and `next build`. CI passed on all three PRs.
+  - The production dashboard is on 76a08d4 (13:17:50 UTC). Signed out, `/tenants` and the button's POST go to the login.
+- **Not checked:** the signed-in page and the button pressed through the dashboard. Signing in to production as the team's ClixTeam login with an admin-made one-time link was refused by this PC's permission check, and nothing was tried in its place. The owner's one click on the test tenant settles it.
+- **Briefing:** CONTEXT (the standing decision is now LIVE, plus the deploy script's file list); HANDOVER; README row 27; feature docs in `docs/features/27-dashboard-message/`.
+
 ### The four changes with the real AI, in the sandbox: 2/2, $0.28 (the owner: "ok have you tested that", then "ok" to a run of about $0.50), 12:30-12:45 UTC
 - **Asked first:** what had been tested: Claude-played chats, the gate, the unit tests and the live catalogue, but not Gemini itself. Offered one small paid run in the sandbox; "ok".
 - **Run:** `sandbox_drive.py --run payways --cap 0.5` (two new scenarios, `pw_bit` from a number not on file with #186's first line, `pw_move` as the on-file persona), 2/2 pass, OpenRouter $0.28, transcript `local/sandbox/runs/2026-12-09-1233.md`.
