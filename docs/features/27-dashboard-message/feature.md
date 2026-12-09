@@ -20,7 +20,7 @@ A **Tenants** page in the dashboard's menu (דיירים, `/tenants`), beside th
    that building, and a phone matches in any form (`050-1234567`, `0501234567`, the last four digits). At most
    30 rows show, by building, then flat, then name.
 2. **"שלח הודעה" (Message)** on a row opens Chatwoot in a new tab:
-   - the tenant's latest chat in the WhatsApp inbox, whatever its status;
+   - the tenant's current chat in the WhatsApp inbox: their newest chat that is not resolved, else their newest (where Chatwoot puts their next message);
    - with no chat, their contact page, where a new message offers 077's templates;
    - a tenant Chatwoot does not know is added first: the OXS name, the number in E.164 (no 0 after +972), linked
      to the WhatsApp inbox, with the contact panel's שם ב-OXS, בניין and דירה filled in.
