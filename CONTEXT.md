@@ -279,7 +279,7 @@ The user is the builder. The client is Homies.
   - "קריאה למחלקת הניקיון" becomes "קריאה" (notify_team: "Never which department").
   - A cut that would leave under three words of its sentence, or end on a lead-in ("מה שבטוח."), is not made. A sentence that is nothing but the team ("היא אצל צוות החשמל.") stays too.
   - The replay changes 10 more replies, each one of these forms.
-- **voice v5 (8 Dec, #144; in the sandbox, live on the owner's go, `scripts/n8n_whatsapp_voice5.py`):** two more forms.
+- **voice v5 (8 Dec, #144; LIVE since 9 Dec 09:23:37 UTC, the owner: "ok put live"; `scripts/n8n_whatsapp_voice5.py`):** two more forms.
   - The clause cut knows "ככה ש", "כך ש" and "בשביל ש" beside "כדי ש" / "על מנת ש", with the same subjects: "…, ככה שהצוות יראה שהשירותים שם עדיין לא נוקו" goes. "כך שתוכל" (him) stays, and "לכך ש" is a word.
   - " כהערה (פנימית) (לצוות|למשרד)" after a recording verb goes: "רשמתי את זה אצלנו כהערה פנימית לצוות, במקום ..." -> "רשמתי את זה אצלנו, במקום ...". "השארתי הערה לצוות" keeps v1's "... במערכת".
   - The replay changes exactly #144's two replies of 1,884.

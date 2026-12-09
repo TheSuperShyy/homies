@@ -9,6 +9,14 @@ conversation that produced it.
 
 ---
 
+## 2026-12-09
+
+### LIVE 09:23:37 UTC: voice v5, Michael no longer brings the team into a reply (the owner, on the 12/08 report's Will line: "wdym by this", then "ok put live"), 09:20-09:25 UTC
+- **Asked first:** the report's "Will put live the fix for the WhatsApp assistant speaking on the team's behalf" was unclear. Answered: #144's two lines ("ככה שהצוות יראה", "כהערה פנימית לצוות") break the owner's one-voice rule, and the fix cuts them before a reply goes out. A clearer line given for the report: "Will put live the fix that stops the WhatsApp assistant from mentioning the team in its replies."
+- **Shipped the gate's way:** `n8n_whatsapp_voice5.py --dump` on live, then `check_whatsapp_rules.py --candidate … --replay`: all green, and the only replies that change are #144's two, in every context ("רשמתי את זה אצלנו, במקום כקריאת שירות…", "…הוספתי אליה עכשיו את העדכון שלך. יש…"); nothing empty, no fragment.
+- **Live:** `--apply --owner-approved` at 09:23:37 UTC, Send only (39,464 to 39,710 characters); prompt, tools and memory unchanged, so no epoch. Snapshot `local/n8n-whatsapp-live-before-voice5.json`. The re-run says nothing to do; the workflow is active and its active version carries v5; the gate on live: all 792 cases pass, pins unchanged.
+- **Owed:** `check_whatsapp_rules.py --watch 2026-12-09T09:23` later today and tomorrow morning.
+
 ## 2026-12-08
 
 ### The 12/08 report (in chat, `/reporter`, about 00:10 Philippine time on 9 Dec), 16:10 UTC
