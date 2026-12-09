@@ -179,8 +179,11 @@ const reason = String(inp.reason || (ca.handover_reason || 'other'));
 // 14 Sep: the reasons name the MATTER (what the resident wants), because the
 // note is what the team reads, and the department follows it. The model may
 // still override `department` by judgment.
+// moveout v1 (9 Dec 2026, Homies on chat #182): a tenant moving out or selling needs a no-debt confirmation, and
+// שירות וגבייה issues it (debts and payments are its own description; #182 was answered from it), so a move goes
+// there.
 const DEPT_BY_REASON = { payment: 'collections', billing: 'collections', bank_transfer: 'collections',
-                         move: 'management', contract: 'management', quote: 'management',
+                         move: 'collections', contract: 'management', quote: 'management',
                          emergency: 'operations' };
 let dept;
 if (mode === 'new') {
@@ -326,12 +329,19 @@ if (addition) {
   if (!voice && !phoneCall) {
     const oxs = (meta.sender || {}).custom_attributes || {};
     const unit = String(oxs.oxs_unit || '').trim();
-    const home = [String(oxs.oxs_building || '').trim(), unit ? 'דירה ' + unit : ''].filter(Boolean).join(', ');
+    // address v2 (9 Dec 2026, chat #186's first note said "לא ידועה" for a number OXS has): a contact newer than the
+    // hourly run has no OXS attributes yet, so the bot sends what its own lookup of the number found (`address`,
+    // from Who is writing?), and the 09:00 page reads it back from the stamp.
+    const home = [String(oxs.oxs_building || '').trim(), unit ? 'דירה ' + unit : ''].filter(Boolean).join(', ')
+               || String(inp.address || ca.handover_address || '').trim();
     lines.push(home ? 'כתובת לפי OXS: ' + home : 'כתובת: לא ידועה, המספר לא מופיע ב-OXS.');
   }
   // A phone call's words: given on `new`, read back from the stamp at the 09:00 page.
-  const said = String(inp.description || (phoneCall ? ca.handover_said || '' : '')).trim();
-  if (said) lines.push((urgent ? 'מה קרה: ' : 'מה הדייר רוצה: ') + said.slice(0, 500));
+  // said v1 (9 Dec 2026, chat #182: the 09:00 page had no "מה הדייר רוצה", so the new owners' details asked for were
+  // not in it): a WhatsApp hand-over's words are stamped and read back too, every matter of the window's. A voice
+  // note's words are its own chat's messages.
+  const said = String(inp.description || (!voice ? ca.handover_said || '' : '')).trim();
+  if (said) lines.push((urgent ? 'מה קרה: ' : 'מה הדייר רוצה: ') + said.slice(0, 1000));
   // On voice the incoming messages ARE the caller's words as the tool sent
   // them, so the block repeats `description` unless the thread has history.
   // A phone hand-over's chat holds older WhatsApp messages, not this call, so
@@ -392,17 +402,23 @@ const note = lines.join('\n');
 // escalation fell back to Service). So every stamp is the existing attributes
 // with the changes laid over them, staff-set attributes included.
 const iso = now.toISO();
+// said v1: the words the 09:00 page shows. A hand-over still waiting keeps its earlier words, so a second matter or
+// more of the same one in the night adds to them rather than replacing them.
+const keptSaid = fresh && labels.includes('handover') ? String(ca.handover_said || '').trim() : '';
+const saidAll = voice ? '' : (keptSaid && desc && !keptSaid.includes(desc) ? keptSaid + ' / ' + desc
+                                                                            : desc || keptSaid).slice(-1000);
 let change;
 if (addition) {
   // More of a matter moves nothing: when it started, when it was paged, the
   // ladder. Only its words are remembered.
-  change = { handover_notes: notes.join(',') };
+  change = { handover_notes: notes.join(','), handover_said: saidAll };
 } else if (mode === 'new') {
   change = { handover_at: iso, handover_reason: reason, handover_reasons: reasons.join(','),
              handover_department: dept, handover_channel: channel,
              handover_source: String(inp.source || 'tool'), handover_paged_at: page ? iso : '',
              handover_escalation: 0, handover_notes: notes.join(','),
-             handover_said: phoneCall ? desc.slice(0, 500) : '', handover_address: phoneCall ? where : '' };
+             handover_said: saidAll,
+             handover_address: phoneCall ? where : voice ? '' : String(inp.address || '').trim() };
 } else if (mode === 'page') {
   change = { handover_paged_at: iso };
 } else if (mode === 'served') {

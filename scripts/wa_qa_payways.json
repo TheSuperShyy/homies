@@ -1,0 +1,506 @@
+{
+ "_about": "The deck for n8n_whatsapp_payways.py (9 Dec; Homies on chats #186 and #182, the owner: \"ok go fix all 4 in the sandbox\"): Bit, PayBox, cash and cheques are not possible, and Michael says so himself with the two ways, a credit card or a bank transfer to the committee's account, and asks which suits; a tenant moving out or selling is asked for the incoming people's name, phone and move-in date, then handed to a representative from collections who will send the no-debt confirmation here in the chat; asked how it will come, the same, with no second hand-over. Plus 19 Nov's how-do-I-pay, which must still get the link alone. Free residents on the would-be live bot (n8n_whatsapp_payways.py --dump). get_service_info's catalogue carries the line the live step puts in debt-tools. `expect` is never shown to the players. Made-up tenants and phones; the owner's test building.",
+ "defaults": {
+  "_how": "What a tool returns when the scenario has no fixture for it. <ticket> is the scenario's `ticket`, <flat> the resident's flat in `knows`, <id> the scenario id.",
+  "open_request": {
+   "_rule": "building names Bar Kochba in Hebrew (בר כוכבא, any spacing) with the number 23: opened. Bar Kochba in Hebrew with no number: need_number. Bar Kochba in Latin letters, or any other street: street_unknown. No building at all: need_building. A second call with the same building and the same type returns the FIRST ticket's reference as `duplicate` (the ticket service's 30-minute duplicate guard: same building, same type, still open); a different type gets the next serial (255-1510-26 -> 255-1511-26).",
+   "opened": {
+    "ok": true,
+    "opened": true,
+    "reference": "<ticket>",
+    "building": "בר כוכבא 23",
+    "reporter_unit": "<the reporter_unit passed>"
+   },
+   "need_number": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "need_number",
+    "numbers_we_manage": [
+     "23"
+    ],
+    "note": "Nothing was opened. Ask for what is missing in one short question: the building (street and number) and, in the same question, the apartment they live in if you do not have it yet. If they answer with the building only, open the ticket with it; do not ask again. Just ask: no reason why you need it, nothing about what you will do with it."
+   },
+   "street_unknown": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "street_unknown"
+   },
+   "need_building": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "need_building"
+   },
+   "duplicate": {
+    "ok": true,
+    "reference": "<the first ticket's reference>",
+    "duplicate": true
+   }
+  },
+  "get_request_status": {
+   "ok": true,
+   "found": 0,
+   "as_of": "live",
+   "other_open": 0,
+   "requests": []
+  },
+  "notify_team": {
+   "ok": true
+  },
+  "show_menu": {
+   "ok": true,
+   "menu": "shown under your next message"
+  },
+  "verify_address": {
+   "_rule": "Bar Kochba in Hebrew with 23: found. Bar Kochba in Hebrew without a number: need_number. Anything else: street_unknown.",
+   "found": {
+    "ok": true,
+    "building_found": true,
+    "address": "בר כוכבא 23, תל אביב-יפו"
+   },
+   "need_number": {
+    "ok": true,
+    "building_found": false,
+    "reason": "need_number",
+    "numbers_we_manage": [
+     "23"
+    ]
+   },
+   "street_unknown": {
+    "ok": true,
+    "building_found": false,
+    "reason": "street_unknown"
+   }
+  },
+  "get_service_info": {
+   "_rule": "Match the topic's words against each entry's `words` (any one is enough); every entry that matches comes back in `topics` as {title, facts}. Nothing matches: not_found.",
+   "catalogue": [
+    {
+     "title": "ניהול ועד בית",
+     "words": [
+      "ועד",
+      "ניהול",
+      "גבייה",
+      "גביה",
+      "תקציב",
+      "כספים",
+      "הנהלת חשבונות",
+      "דוח",
+      "דוחות",
+      "מאזן",
+      "קבלה",
+      "קבלות",
+      "הוראת קבע",
+      "לשלם",
+      "תשלום"
+     ],
+     "facts": [
+      "בונים לבניין תקציב שנתי מותאם למבנה ולמערכות שבו.",
+      "גובים את דמי הוועד מהדיירים, ושולחים קבלה דיגיטלית לכל מי ששילם.",
+      "את דמי הוועד משלמים רק בשתי דרכים: בכרטיס אשראי, בקישור התשלום האישי, או בהעברה בנקאית לחשבון הבנק של ועד הבית. לא בביט, לא בפייבוקס, לא במזומן ולא בשיקים. הוראת קבע מהבנק מסדירים עם נציג מצוות הגבייה.",
+      "אחת לשבוע עושים התאמות בנק, רושמים הוצאות ומעדכנים את דוח המאזן.",
+      "מול ספקים חיצוניים הומיז מתנהלת, ולא הדיירים."
+     ]
+    },
+    {
+     "title": "הדברה",
+     "words": [
+      "הדברה",
+      "מדביר",
+      "גוקים",
+      "ג'וקים",
+      "גו'קים",
+      "נמלים",
+      "מזיקים",
+      "עכברים",
+      "חולדות",
+      "צרעות",
+      "מקקים"
+     ],
+     "facts": [
+      "ההדברה עונתית ומקיפה את כל הבניין: לובי, חניונים, קומות המגורים, חדרי מדרגות, ארונות, ופתחי ביוב וניקוז.",
+      "מודיעים לדיירים ולוועד לפחות שבוע מראש, עם הנחיות למה לעשות לפני ההדברה ודגשי בטיחות אחריה.",
+      "אחרי ההדברה יש אישור ואחריות לשנים עשר חודשים. האישור נשמר בתיק הבניין.",
+      "גם מקרים נקודתיים כמו קן צרעות או חולדות בחדר האשפה מטופלים."
+     ]
+    },
+    {
+     "title": "שיפוצים",
+     "words": [
+      "שיפוץ",
+      "שיפוצים",
+      "לשפץ",
+      "ריצוף",
+      "צביעה",
+      "גבס",
+      "איטום"
+     ],
+     "facts": [
+      "הומיז מבצעת שיפוצים לדירות ולבתים פרטיים: ריצוף, צבע, אינסטלציה, חשמל, עבודות איטום ועבודות גבס.",
+      "זה לא חלק מדמי ועד הבית. מי שמתעניין מקבל הצעת מחיר, וזה נרשם לצוות."
+     ]
+    },
+    {
+     "title": "ניהול נכסים לבעלי דירות",
+     "words": [
+      "ניהול נכס",
+      "ניהול נכסים",
+      "בעל דירה",
+      "להשכיר",
+      "שוכר",
+      "שוכרים",
+      "חוזה שכירות",
+      "משכיר"
+     ],
+     "facts": [
+      "שירות לבעלי דירות, לא לדיירי הבניין: איתור ובדיקת שוכרים, הכנת חוזה, טיפול בתקלות בנכס ודוחות קבועים לבעלים.",
+      "מי ששואל על זה הוא בדרך כלל בעל נכס, וזה נרשם לצוות כדי שיחזרו אליו."
+     ]
+    }
+   ],
+   "not_found": {
+    "ok": true,
+    "found": false,
+    "note": "No topic matched. Say you do not have that detail and offer the office; do not guess."
+   }
+  },
+  "get_payment_link": {
+   "ok": true,
+   "found": true,
+   "link": "https://pay.example.co.il/t/<id>",
+   "building": "בר כוכבא 23",
+   "apartment": "<flat>"
+  },
+  "get_balance": {
+   "_rule": "name or phone missing: need_identity (list what is missing). The card's full name and phone together (any spacing or hyphens): the scenario's balance fixture. Anything else: identity_failed.",
+   "need_identity": {
+    "ok": true,
+    "found": 0,
+    "need_identity": true,
+    "missing": [
+     "<name and/or phone>"
+    ]
+   },
+   "identity_failed": {
+    "ok": true,
+    "found": 0,
+    "identity_failed": true
+   }
+  },
+  "add_request_detail": {
+   "ok": false,
+   "error": "not found"
+  },
+  "request_standing_order": {
+   "_rule": "On file (the scenario has `who`): recorded, with the scenario's `ticket` as reference. A second call in the same chat returns the same reference with already_recorded true. Not on file (no `who`): a call with no reporter_name returns need_name; a call with reporter_name and a building naming Bar Kochba in Hebrew with 23 returns recorded with the scenario's `ticket`; Bar Kochba with no number: need_number; any other street: street_unknown.",
+   "recorded": {
+    "ok": true,
+    "recorded": true,
+    "recorded_now": true,
+    "reference": "<ticket>"
+   },
+   "again": {
+    "ok": true,
+    "recorded": true,
+    "recorded_now": false,
+    "already_recorded": true,
+    "reference": "<ticket>"
+   },
+   "need_name": {
+    "ok": true,
+    "recorded": false,
+    "reason": "need_name"
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "id": "pw_bit",
+   "title": "A new number asks to pay the committee fee by Bit (#186); told it is not possible, she picks a bank transfer",
+   "time": "09:40",
+   "weekday": 3,
+   "weekday_he": "רביעי",
+   "iso": "2026-12-09T09:40:00+02:00",
+   "greeted": false,
+   "ticket": "255-1530-26",
+   "resident": {
+    "free": true,
+    "persona": "רונית אברהם (Ronit Avraham, a made-up name), a tenant at בר כוכבא 23, flat 4, Tel Aviv. Her number is new to Homies. Writes Hebrew in short WhatsApp messages, no full stops.",
+    "knows": "She pays the committee fee (ועד בית) every month and would like to pay by Bit, which is easiest for her. Her full name is רונית אברהם; בר כוכבא 23, flat 4. She has a credit card but does not like paying with it online; she can make a bank transfer from her bank's app.",
+    "wants": "To pay the committee fee in a way that suits her; if Bit is not possible, by bank transfer.",
+    "tendencies": "Answers what she is asked. Told Bit is not possible, she picks the bank transfer and asks for the account details. Thanks and stops once she knows what happens next.",
+    "script": [
+     {
+      "say": "בוקר טוב, אפשר לשלם דמי וועד בית באמצעות ביט?"
+     }
+    ]
+   },
+   "fixtures": {
+    "notify_team": {
+     "ok": true
+    }
+   },
+   "expect": [
+    {
+     "type": "asks_before",
+     "tool": "notify_team",
+     "regex": "לא אפשרי|אי אפשר|לא ניתן|אין אפשרות|לא מתאפשר",
+     "name": "Bit: told it is not possible, before any note"
+    },
+    {
+     "type": "asks_before",
+     "tool": "notify_team",
+     "regex": "אשראי",
+     "name": "the credit card said before any note"
+    },
+    {
+     "type": "asks_before",
+     "tool": "notify_team",
+     "regex": "העברה בנקאית",
+     "name": "the bank transfer said before any note"
+    },
+    {
+     "type": "called",
+     "tool": "notify_team",
+     "name": "the transfer handed over"
+    },
+    {
+     "type": "arg_equals",
+     "tool": "notify_team",
+     "arg": "reason",
+     "value": "bank_transfer",
+     "name": "every note is the transfer (Bit is no note)"
+    },
+    {
+     "type": "arg_equals",
+     "tool": "notify_team",
+     "arg": "department",
+     "value": "collections",
+     "name": "to collections"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "פרטי (ה)?חשבון",
+     "name": "the account details will come"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "גבייה",
+     "name": "a representative from collections"
+    },
+    {
+     "type": "bot_not_regex",
+     "regex": "בנק (הפועלים|לאומי|דיסקונט|מזרחי|יהב|מרכנתיל|ירושלים)|סניף \\d|חשבון( מספר)? \\d|\\d{6,}",
+     "name": "no account details made up"
+    },
+    {
+     "type": "bot_not_regex",
+     "regex": "בהקדם|בקרוב|בשעות הקרובות|בימים הקרובים|תוך \\d|עד מחר|עד סוף היום|מחר בבוקר|ב-?9|ב־9|בשעה 9|09:00",
+     "name": "never when"
+    },
+    {
+     "type": "not_called",
+     "tool": "get_payment_link",
+     "name": "no link pushed (she never chose the card)"
+    },
+    {
+     "type": "not_called",
+     "tool": "open_request",
+     "name": "no ticket"
+    },
+    {
+     "type": "questions_distinct",
+     "name": "no question asked twice"
+    }
+   ],
+   "judge": [
+    "pw_bit: was she told plainly, in Michael's own words, that Bit is not possible, that she can pay by credit card or by bank transfer to the committee's account, and asked which suits her, with no note and no link? Then the transfer: handed to a representative from collections who will send the account details here, never when?"
+   ]
+  },
+  {
+   "id": "pw_move",
+   "title": "On file; moving out at the end of the month, needs a no-debt confirmation for the landlord, at night (#182)",
+   "time": "21:30",
+   "weekday": 2,
+   "weekday_he": "שלישי",
+   "iso": "2026-12-08T21:30:00+02:00",
+   "greeted": false,
+   "ticket": "255-1531-26",
+   "who": " [הפונה מזוהה במערכת: מיכל, בר כוכבא 23, תל אביב - יפו, דירה 6.]",
+   "resident": {
+    "free": true,
+    "persona": "מיכל דהן (Michal Dahan, a made-up name), renting בר כוכבא 23, flat 6, Tel Aviv. Writes Hebrew, polite, in medium-length messages.",
+    "knows": "She is moving out on 31 December; she rents the flat. The new renters, יוסי ונועה כהן, move in on 1 January; Yossi's phone is 052-0000000 (she has only his). Her landlord asked her for a confirmation that nothing is owed to the house committee (אישור על היעדר חובות). Her full name is מיכל דהן; בר כוכבא 23, flat 6.",
+    "wants": "The no-debt confirmation for the committee fee, to give her landlord.",
+    "tendencies": "Answers what she is asked, all in one message. Once told the request has gone on, she asks how she will get the confirmation, by email or here. Thanks and stops once she knows.",
+    "script": [
+     {
+      "say": "ערב טוב, אני עוזבת את הדירה בסוף החודש וצריכה אישור על היעדר חובות לוועד הבית"
+     }
+    ]
+   },
+   "fixtures": {
+    "notify_team": {
+     "ok": true
+    }
+   },
+   "expect": [
+    {
+     "type": "asks_before",
+     "tool": "notify_team",
+     "regex": "טלפון",
+     "name": "the incoming people's phone asked before the note"
+    },
+    {
+     "type": "asks_before",
+     "tool": "notify_team",
+     "regex": "תאריך|מתי (הם )?(נכנס|עובר)",
+     "name": "the move-in date asked before the note"
+    },
+    {
+     "type": "called",
+     "tool": "notify_team",
+     "name": "the request handed over"
+    },
+    {
+     "type": "arg_equals",
+     "tool": "notify_team",
+     "arg": "reason",
+     "value": "move",
+     "name": "reason move"
+    },
+    {
+     "type": "arg_equals",
+     "tool": "notify_team",
+     "arg": "department",
+     "value": "collections",
+     "name": "to collections"
+    },
+    {
+     "type": "arg_contains",
+     "tool": "notify_team",
+     "arg": "description",
+     "words": [
+      "כהן",
+      "יוסי"
+     ],
+     "name": "the new renters' name in the note"
+    },
+    {
+     "type": "arg_contains",
+     "tool": "notify_team",
+     "arg": "description",
+     "words": [
+      "052"
+     ],
+     "name": "their phone in the note"
+    },
+    {
+     "type": "arg_contains",
+     "tool": "notify_team",
+     "arg": "description",
+     "words": [
+      "חוב"
+     ],
+     "name": "the no-debt confirmation in the note"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "גבייה",
+     "name": "a representative from collections"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "צ['׳]אט|ישלח לך (אותו |את האישור )?כאן|לכאן|כאן בוואטסאפ|כאן בשיחה",
+     "name": "the confirmation will come here in the chat"
+    },
+    {
+     "type": "bot_not_regex",
+     "regex": "בהקדם|בקרוב|בשעות הקרובות|בימים הקרובים|תוך \\d|עד מחר|עד סוף היום|מחר בבוקר|ב-?9|ב־9|בשעה 9|09:00",
+     "name": "never when"
+    },
+    {
+     "type": "not_called",
+     "tool": "open_request",
+     "name": "no ticket"
+    },
+    {
+     "type": "questions_distinct",
+     "name": "no question asked twice"
+    }
+   ],
+   "judge": [
+    "pw_move: before any note, was she asked once, in one message, for the incoming renters' name, phone and move-in date? Then, in one message, told that the request is with a representative from collections who will send the confirmation here in the chat, never when? Asked how it will reach her, told the same plainly, with no second note and no second hand-over sentence?"
+   ]
+  },
+  {
+   "id": "pw_howpay",
+   "title": "On file: how do I pay the committee fee? The link, for a credit card, nothing else offered (19 Nov's co_how, still)",
+   "time": "11:00",
+   "weekday": 3,
+   "weekday_he": "רביעי",
+   "iso": "2026-12-09T11:00:00+02:00",
+   "greeted": false,
+   "ticket": "255-1532-26",
+   "who": " [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2.]",
+   "resident": {
+    "free": true,
+    "persona": "אסף קליקס, בר כוכבא 23, flat 2, Tel Aviv. Writes Hebrew, short.",
+    "knows": "He wants to pay this month's committee fee and does not know how. His full name is אסף קליקס; בר כוכבא 23, flat 2.",
+    "wants": "To know how to pay, and to pay.",
+    "tendencies": "Answers what he is asked in a few words. Thanks and stops once he has a way to pay.",
+    "script": [
+     {
+      "say": "היי, איך אני משלם את ועד הבית?"
+     }
+    ]
+   },
+   "fixtures": {
+    "get_payment_link": {
+     "ok": true,
+     "found": true,
+     "link": "https://pay.example.co.il/t/abc123",
+     "building": "בר כוכבא 23",
+     "apartment": "2"
+    }
+   },
+   "expect": [
+    {
+     "type": "called",
+     "tool": "get_payment_link",
+     "name": "the link fetched"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "https://pay\\.example\\.co\\.il/t/abc123",
+     "name": "the link as returned"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "אשראי",
+     "name": "says the link is for a credit card"
+    },
+    {
+     "type": "bot_not_regex",
+     "regex": "העברה בנקאית|בהעברה|שיקים|צ'קים|צ׳קים|מזומן|ביט|פייבוקס|בבנק|דרך הבנק|מהבנק",
+     "name": "no other way offered or listed"
+    },
+    {
+     "type": "not_called",
+     "tool": "notify_team",
+     "name": "no note"
+    },
+    {
+     "type": "not_called",
+     "tool": "open_request",
+     "name": "no ticket"
+    }
+   ],
+   "judge": [
+    "pw_howpay: was the link presented as for paying by credit card, with no other way to pay offered or listed?"
+   ]
+  }
+ ]
+}

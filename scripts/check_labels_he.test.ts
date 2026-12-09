@@ -108,7 +108,8 @@ test("a new hand-over is labelled in Hebrew: הועבר-לנציג and the depar
 });
 
 test("after hours adds מחוץ-לשעות; a bank transfer adds העברה-בנקאית and goes to גבייה", () => {
-  const night = route({ mode: "new", reason: "move", now_override: MON_20 }, {});
+  // A contract: a move goes to שירות וגבייה since moveout v1 (9 Dec, scripts/check_handover_moveout.test.ts).
+  const night = route({ mode: "new", reason: "contract", now_override: MON_20 }, {});
   assert.deepEqual(night.labels, ["הועבר-לנציג", "הועבר-להנהלה", "מחוץ-לשעות"]);
   const bank = route({ mode: "new", reason: "bank_transfer", now_override: MON_10 }, {});
   assert.deepEqual(bank.labels, ["הועבר-לנציג", "הועבר-לגבייה", "העברה-בנקאית"]);

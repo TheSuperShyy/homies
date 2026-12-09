@@ -43,6 +43,8 @@ function build(X) {
     inject: compile(['$json', '$now', '$'], 'return (' + X.inject + ');', 'the inject'),
     tryAgain: compile(['$json', '$'], 'return (' + X.try_again + ');', 'Try again'),
     teamNote: compile(['$json', '$'], 'return (' + X.team_note + ');', 'Team note this turn?'),
+    // 9 Dec (scripts/n8n_whatsapp_payways.py): what `Let the team know` hands Hand to a person, its expressions only.
+    teamInputs: map(X.team_inputs, ['$json', '$']),
     // 6 Nov (scripts/n8n_whatsapp_retest3.py): a Code node's body, run as n8n runs it.
     lastWord: X.last_word ? compile(['$input', '$'], X.last_word, 'Still the last word?') : null,
     // 20 Nov (scripts/n8n_whatsapp_greetgap.py): Sort's window, with `Date` a stand-in clock.
@@ -2187,7 +2189,10 @@ function cases(E) {
     const CQL8 = 'העברתי אותך לנציג מצוות הגבייה שיכתוב לך כאן לגבי תשלום בשיקים. אפשר לעזור בעוד משהו בינתיים?';
     expect('the cheques hand-over (a payment note) still goes out whole',
       () => content(E, { reply: CQL8, said: "אפשר לשלם בצ'קים?", steps: n8('payment') }), CQL8);
-    expect('the cheques line on a retry (no tool input kept): whole, by the word',
+    // 9 Dec (recorded v3): cheques left the words that let a hand-over through, but "העברתי אותך" (you, not it) was
+    // never this cut's pattern, so the line still goes out whole; a hand-over claimed with no call is the team note's
+    // backstop (banknote v3's cases).
+    expect('the cheques line on a retry (no tool input kept): whole',
       () => content(E, { reply: CQL8, said: 'x', steps: [] }), CQL8);
     const BTL8 = 'העברתי אותך לנציג מצוות הגבייה, והוא ישלח לך כאן את פרטי החשבון. יש עוד משהו שאוכל לעזור בו בינתיים?';
     expect('the bank-transfer hand-over still goes out whole',
@@ -2316,7 +2321,8 @@ function cases(E) {
   // ברור שניתן רק באשראי", and another way (cheques, bank) to a representative only when the tenant asks. Cheques and
   // cash in the tenant's words hold the payment-ack note as a transfer does, and with collections in the reply they send
   // the note. A word that only contains the letters (שיקום, a renovation) does not.
-  if (String((P.code || {}).word_gate || '').indexOf('ackhold v2') !== -1 || process.env.CARDONLY_FORCE) {
+  // 9 Dec: ackhold v3 holds the note for Bit and PayBox too, so this block runs on every version from v2 on.
+  if (/ackhold v([2-9]|\d\d)'/.test(String((P.code || {}).word_gate || '')) || process.env.CARDONLY_FORCE) {
     console.log(NL + "--- 19 Nov: cheques or cash get no 'checking' note either (Yariv: the link is card only) ---");
     const ACK = 'הבנתי, אני בודק את זה ממש עכשיו כדי להעביר לך את פרטי התשלום המדויקים.';
     expect("cheques asked: the note is held",
@@ -2385,6 +2391,85 @@ function cases(E) {
     expect("a transfer asked and collections in the reply: still the note",
       () => E.teamNote({ output: 'זה אצל נציג מצוות הגבייה, והוא ישלח לך כאן את פרטי החשבון. יש עוד משהו?' },
                        turn({ steps: [], said: 'מה מספר החשבון להעברה?' }).$), true);
+  }
+  // 9 Dec (scripts/n8n_whatsapp_payways.py, epoch 123; Homies on #186 and #182, the owner: "ok go fix all 4"). The dues
+  // are paid only by card or by bank transfer to the committee's account: Bit, PayBox, cash and cheques get that answer
+  // from Michael, with no hand-over, no note and no "checking it now" first. A tenant moving out is passed to collections
+  // for a no-debt confirmation, and "I passed it to a representative from collections, who will send it here" stays.
+  if (String((P.code || {}).word_gate || '').indexOf("ackhold v3'") !== -1) {
+    console.log(NL + "--- 9 Dec: Bit and PayBox get no 'checking' note either (Homies, #186) ---");
+    const ACK = 'רגע, אני בודק לך את זה עכשיו במערכת.';
+    const ASKED = [{ direction: 'outbound', body: 'מה השם שלך, ובאיזו כתובת ודירה מדובר?' }];
+    const mid = (said) => turn({ said, S: { greeted: true }, rows: [{ direction: 'inbound', body: said }].concat(ASKED) }).$;
+    expect('#186 exactly, mid-conversation: held', () => E.word({ output: ACK }, mid('אפשר לשלם דמי וועד בית באמצעות ביט?')), false);
+    expect('PayBox: held', () => E.word({ output: ACK }, mid('בפייבוקס אפשר לשלם את הוועד?')), false);
+    expect('"paybox" in Latin letters: held', () => E.word({ output: ACK }, mid('אפשר לשלם בpaybox?')), false);
+    expect('Bit or PayBox: held', () => E.word({ output: ACK }, mid('אפשר לשלם בביט או בפייבוקס?')), false);
+    expect('a payment link ask still gets its note', () => E.word({ output: ACK }, mid('אני רוצה לשלם את הוועד, אפשר קישור?')), true);
+    expect('the insurance (ביטוח) is not Bit: the note goes', () => E.word({ output: ACK }, mid('כמה צריך לשלם על הביטוח של הבניין?')), true);
+    expect('a cancellation (הביטול) is not Bit: the note goes', () => E.word({ output: ACK }, mid('אחרי הביטול של הוראת הקבע, איך משלמים?')), true);
+  }
+  if (String((P.code || {}).team_note || '').indexOf("banknote v3'") !== -1) {
+    console.log(NL + '--- 9 Dec: cheques or cash are no hand-over, so collections in the reply makes no note (Homies, #186) ---');
+    const TWO = 'במזומן אי אפשר לשלם, אבל אפשר בכרטיס אשראי או בהעברה בנקאית לחשבון הבנק של ועד הבית, ואז נציג מצוות הגבייה ישלח לך כאן את פרטי החשבון. מה מתאים לך?';
+    expect('cash asked, the two ways in the reply with collections in it: no note',
+      () => E.teamNote({ output: TWO }, turn({ steps: [], said: 'אפשר לשלם במזומן?' }).$), false);
+    expect('cheques asked, the same: no note',
+      () => E.teamNote({ output: TWO.replace('במזומן', "בצ'קים") }, turn({ steps: [], said: "אפשר לשלם בצ'קים?" }).$), false);
+    expect('a transfer asked and collections in the reply: still the note',
+      () => E.teamNote({ output: 'זה אצל נציג מצוות הגבייה, והוא ישלח לך כאן את פרטי החשבון. יש עוד משהו?' },
+                       turn({ steps: [], said: 'מה מספר החשבון להעברה?' }).$), true);
+    expect('a hand-over claimed with no call behind it is still noted (the backstop)',
+      () => E.teamNote({ output: 'העברתי אותך לנציג מצוות הגבייה. יש עוד משהו?' }, turn({ steps: [], said: 'אפשר לשלם במזומן?' }).$), true);
+  }
+  if (recV(SB9) >= 3) {
+    console.log(NL + '--- 9 Dec: a move-out\'s "passed to a representative from collections, who will send it here" stays (#182) ---');
+    const obm = (o) => JSON.stringify([{ results: [{ toolCallId: 'wa', result: JSON.stringify(o) }] }]);
+    const NODEBT = 'עוזבת בסוף החודש, צריכה אישור על היעדר חובות. הבעלים החדשים: דנה, 050-0000000, מ-1 בינואר';
+    const note = (reason, description) => [{ action: { tool: 'notify_team', toolInput: { reason, department: 'collections',
+      description: description === undefined ? NODEBT : description } }, observation: obm({ ok: true, reason }) }];
+    const MOVE = "תודה! העברתי את הבקשה שלך לנציג מצוות הגבייה, והוא ישלח לך כאן בצ'אט את האישור על היעדר חובות. יש עוד משהו שאוכל לעזור בו?";
+    const BARE = "תודה! העברתי את הבקשה שלך לנציג מצוות הגבייה, והוא ישלח לך כאן את האישור. יש עוד משהו שאוכל לעזור בו?";
+    expect('a move note this turn: the line goes out whole', () => content(E, { reply: MOVE, said: 'דנה, 050-0000000, מ-1 בינואר', steps: note('move') }), MOVE);
+    expect('a move note this turn, no "no-debt" in the words: whole', () => content(E, { reply: BARE, said: 'דנה, 050-0000000', steps: note('move') }), BARE);
+    expect('a move-in note, no "no-debt" anywhere: "I passed it on" goes (#140 stays fixed)',
+      () => content(E, { reply: BARE, said: 'x', steps: note('move', 'נכנס לדירה 4 בבר כוכבא 23, רוצה לעדכן את הפרטים') }).indexOf('העברתי') === -1, true);
+    expect('a note for another reason, no "no-debt" anywhere: "I passed it on" goes',
+      () => content(E, { reply: BARE, said: 'x', steps: note('other', 'רוצה לדבר עם מישהו') }).indexOf('העברתי') === -1, true);
+    expect('the move note as a JSON string, no-debt in its description: whole',
+      () => content(E, { reply: BARE, said: 'x', steps: [{ action: { tool: 'notify_team', toolInput: JSON.stringify({ reason: 'move', description: NODEBT }) },
+        observation: obm({ ok: true }) }] }), BARE);
+    const LATER = "הבקשה שלך הועברה לנציג מצוות הגבייה, והוא ישלח לך את האישור כאן בצ'אט. יש עוד משהו שאוכל לעזור בו?";
+    const rows = [{ direction: 'inbound', body: 'ואיך האישור יגיע אליי?' },
+                  { direction: 'outbound', body: MOVE }];
+    expect('"how will it reach me?" later, no tool, the no-debt confirmation in the last messages: whole',
+      () => content(E, { reply: LATER, said: 'ואיך האישור יגיע אליי?', steps: [], rows }), LATER);
+    expect('the same with nothing about it in the last messages: "it was passed on" goes',
+      () => content(E, { reply: LATER, said: 'ואיך זה יגיע?', steps: [], rows: [{ direction: 'inbound', body: 'ואיך זה יגיע?' }] }).indexOf('הועברה') === -1, true);
+    const WHERE = "הבקשה שלך אצל נציג מצוות הגבייה, והוא ישלח לך את האישור כאן בצ'אט. אין לי מועד מדויק לזה. יש עוד משהו שאוכל לעזור בו בינתיים?";
+    expect('"it is with a representative from collections, who will send it here" (no tool): whole',
+      () => content(E, { reply: WHERE, said: 'ואיך האישור יגיע אליי?', steps: [], rows }), WHERE);
+    for (const id of ['words', 'phantom', 'plural', 'opener', 'deeds', 'echo', 'clerk', 'repeat', 'unasked']) {
+      if (!E.reply[id]) continue;
+      expect('Reply usable? ' + id + ' lets the move-out line through',
+        () => E.reply[id]({ output: MOVE, intermediateSteps: note('move') }, 0, turn({ steps: note('move'), said: 'דנה, 050-0000000', rows }).$), true);
+      expect('Reply usable? ' + id + ' lets "it is with a representative" through, no tool',
+        () => E.reply[id]({ output: WHERE, intermediateSteps: [] }, 0, turn({ steps: [], said: 'ואיך האישור יגיע אליי?', rows }).$), true);
+    }
+  }
+  if (((P.code || {}).team_inputs || {}).address) {
+    console.log(NL + "--- 9 Dec: the team note carries the address the bot's own lookup found (address v2, #186) ---");
+    const who = (rows) => (nm) => {
+      if (nm !== 'Who is writing?') throw new Error('no node ' + nm);
+      return { all: () => rows.map((json) => ({ json })) };
+    };
+    const addr = (rows) => () => E.teamInputs.address({}, who(rows));
+    expect('one flat', addr([{ full_name: 'דנה לוי', building: 'הרצל 112, רמת גן', unit: '4' }]), 'הרצל 112, רמת גן, דירה 4');
+    expect('several flats, every one', addr([{ building: 'הרצל 112, רמת גן', unit: '4' }, { building: 'ביאליק 3, רמת גן', unit: 9 }]),
+           'הרצל 112, רמת גן, דירה 4; ביאליק 3, רמת גן, דירה 9');
+    expect('a flat with no unit: the building', addr([{ building: 'הרצל 112, רמת גן', unit: '' }]), 'הרצל 112, רמת גן');
+    expect('nobody on file (the empty item Who is writing? always gives): nothing', addr([{}]), '');
+    expect('Who is writing? not run: nothing', () => E.teamInputs.address({}, () => { throw new Error('unexecuted'); }), '');
   }
   // 19 Nov, later (scripts/n8n_whatsapp_cardwords.py, epoch 116, sonote v1). The owner's Grok run of epoch 115:
   // cheques' "שיחזור אליך כאן" was cut by Send's promise cutter (193143), so the line now says "will write to you here";

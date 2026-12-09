@@ -70,7 +70,17 @@ PAY_ROUTE_NEW = '''    const ROUTE = "No link this time. Say nothing about why, 
       "ticket is open only once open_request has returned its number.";'''
 # 3 Dec, later (the owner, after the sandbox chat: "it worked, push it live"): the note went live at 12:52 UTC
 # (PR #45, main 33213a8), so the sandbox's app.ts is the live index.ts as it is again.
-APP_EDITS = []
+#
+# 9 Dec (Homies on #186, the owner: "ok go fix all 4 in the sandbox"): the dues are paid only by credit card or by
+# bank transfer to the committee's bank account (scripts/n8n_whatsapp_payways.py), and get_service_info's catalogue
+# still said "בהעברה בנקאית, הוראת קבע, כרטיס אשראי או שיקים", which the bot could repeat over its prompt. Promoting
+# it means the same line in debt-tools/index.ts, through a PR to main, with the bot's live step; the phone line
+# reads the same catalogue.
+CATALOGUE_PAY_OLD = '      "אפשר לשלם בהעברה בנקאית, הוראת קבע, כרטיס אשראי או שיקים.",'
+CATALOGUE_PAY_NEW = ('      "את דמי הוועד משלמים רק בשתי דרכים: בכרטיס אשראי, בקישור התשלום האישי, או בהעברה בנקאית '
+                     'לחשבון הבנק של ועד הבית. לא בביט, לא בפייבוקס, לא במזומן ולא בשיקים. הוראת קבע מהבנק מסדירים '
+                     'עם נציג מצוות הגבייה.",')
+APP_EDITS = [(CATALOGUE_PAY_OLD, CATALOGUE_PAY_NEW)]
 
 
 def app_source():
@@ -175,8 +185,7 @@ def main():
     e = env()
     for name, data in files():
         print("%-17s %6d bytes  sha %s" % (name, len(data), hashlib.sha256(data).hexdigest()[:12]))
-    print("app.ts = debt-tools/index.ts + %d APP_EDITS (none since 3 Dec: the payment ticket's question is live)"
-          % len(APP_EDITS))
+    print("app.ts = debt-tools/index.ts + %d APP_EDITS (9 Dec: the catalogue's two ways to pay)" % len(APP_EDITS))
     if "--apply" in sys.argv:
         deploy(e)
     elif "--probe" in sys.argv:
