@@ -57,7 +57,8 @@ ACCOUNT = 2
 # The same four, with the same ids, as TEAMS in n8n_handover.py ("Decide the routing").
 # 7 Dec (one team v1, scripts/n8n_handover_oneteam.py): service and collections are one team, שירות וגבייה.
 DEPARTMENTS = {"collections": 4, "operations": 2, "management": 3, "service": 4}
-HEBREW = {"collections": "שירות וגבייה", "operations": "תפעול", "management": "הנהלה", "service": "שירות וגבייה"}
+# 9 Dec (ops name v1, scripts/n8n_handover_opsname.py): operations is named תפעול וספקים, as in Yariv's list.
+HEBREW = {"collections": "שירות וגבייה", "operations": "תפעול וספקים", "management": "הנהלה", "service": "שירות וגבייה"}
 
 
 # --------------------------------------------------------------------------

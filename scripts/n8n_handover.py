@@ -141,7 +141,8 @@ const where = phoneCall ? String(inp.address || ca0.handover_address || '').trim
 // one team v1 (7 Dec 2026, Homies' own list, and Or: one team for service and collections): collections and
 // service go to the same team, and a mention of every team names it once.
 const TEAMS = { collections: 4, operations: 2, management: 3, service: 4 };
-const HEBREW = { collections: 'שירות וגבייה', operations: 'תפעול', management: 'הנהלה', service: 'שירות וגבייה' };
+// ops name v1 (9 Dec 2026, Yariv's list: מחלקת תפעול וספקים): the operations team's name in the mention.
+const HEBREW = { collections: 'שירות וגבייה', operations: 'תפעול וספקים', management: 'הנהלה', service: 'שירות וגבייה' };
 const mention = (d) => '[@' + HEBREW[d] + '](mention://team/' + TEAMS[d] + '/' + d + ')';
 
 const ca = conv.custom_attributes || {};

@@ -32,7 +32,7 @@ HEBREW_NAME = "הומי'ז — סביבת ניסוי"
 INBOX_NAME = "צ'אט ניסוי"
 BOT_NAME = "מיכאל — ניסוי"
 TEAMS = {"collections": ("גבייה", "תשלומים, חובות והסדרים"),
-         "operations": ("תפעול ותקלות", "תקלות ובקשות תחזוקה בבניין"),
+         "operations": ("תפעול וספקים", "תקלות ובקשות תחזוקה בבניין, וספקים"),
          "management": ("הנהלה", "ועד, חוזים והסלמות"),
          "service": ("שירות לדיירים", "פניות כלליות של דיירים")}
 # 6 Dec: the Hebrew names the code writes since scripts/n8n_labels_he.py (labelNames() in n8n_handover_rules.js).
