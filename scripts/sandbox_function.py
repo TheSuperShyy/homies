@@ -80,7 +80,9 @@ CATALOGUE_PAY_OLD = '      "אפשר לשלם בהעברה בנקאית, הור�
 CATALOGUE_PAY_NEW = ('      "את דמי הוועד משלמים רק בשתי דרכים: בכרטיס אשראי, בקישור התשלום האישי, או בהעברה בנקאית '
                      'לחשבון הבנק של ועד הבית. לא בביט, לא בפייבוקס, לא במזומן ולא בשיקים. הוראת קבע מהבנק מסדירים '
                      'עם נציג מצוות הגבייה.",')
-APP_EDITS = [(CATALOGUE_PAY_OLD, CATALOGUE_PAY_NEW)]
+# 9 Dec, later (the owner: "yes" to putting it live): the line went live through PR #56 (main c1e33b0), so the
+# sandbox's app.ts is the live index.ts as it is again.
+APP_EDITS = []
 
 
 def app_source():
@@ -185,7 +187,7 @@ def main():
     e = env()
     for name, data in files():
         print("%-17s %6d bytes  sha %s" % (name, len(data), hashlib.sha256(data).hexdigest()[:12]))
-    print("app.ts = debt-tools/index.ts + %d APP_EDITS (9 Dec: the catalogue's two ways to pay)" % len(APP_EDITS))
+    print("app.ts = debt-tools/index.ts + %d APP_EDITS (none since 9 Dec: the catalogue's two ways to pay are live)" % len(APP_EDITS))
     if "--apply" in sys.argv:
         deploy(e)
     elif "--probe" in sys.argv:
