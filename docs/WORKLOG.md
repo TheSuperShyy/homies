@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-09
 
+### The 12/09 report (in chat, `/reporter`, about 00:25 Philippine time on 10 Dec), 16:25 UTC
+- **Span:** 9 Dec in the owner's clock, from voice v5 live (17:23) to the Dialer's next try in PR #60 (00:17 on 10 Dec), one stretch with no long break. The 00:02-00:11 commits of 9 Dec were the 12/08 report's.
+- **Given:** 9 done bullets and 2 Will lines.
+  - **Done:** voice v5 live; the two ways to pay; the move-out question and the no-debt confirmation to collections; the note's address for new contacts; the Tenants page live; the staff video; the operations team renamed; the Dialer's automatic redial built; Homies' feedback checked and the group update written.
+  - **Will:** the redial live after a test on the real database and one unanswered test call; the first real chats about payment ways and moving out.
+- CONTEXT and HANDOVER: nothing new.
+
 ### The Dialer's next try: built and in PR #60, waiting for the owner's go on the database (Yariv: "חייב שיהיה חיוג אוטומטי ... לדעתי כל שעתיים"; the owner: "ok fix those not done yet"), 16:05-16:20 UTC
 - **Read first** (a read-only subagent, then the code): one press is one call today (the owner's 25 Aug rule; 043's "NOTHING RINGS BY ITSELF"); a no-answer is inferred by `dialer_expire` 2 minutes after the send; the 4 tries are per debt (`charges.attempts`), the counter the page shows; "already rang today" is enforced in three places; calling hours are only in the function and the page (main: Sunday-Thursday 09:00-19:00).
 - **Built on `feat/dialer-redial` from main (worktree `D:/work/Homie-redial`), PR #60:**
