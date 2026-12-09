@@ -34,7 +34,7 @@ test("the contact with this number: an exact match first, then one saved with th
   assert.equal(pickContact(null, N), null);
 });
 
-test("the newest chat in the WhatsApp inbox opens, whatever its status; another inbox's never", () => {
+test("the chat that opens: the newest not resolved, else the newest; another inbox's never", () => {
   const convs = [
     { id: 10, inbox_id: WA_INBOX, last_activity_at: 100, status: "resolved" },
     { id: 11, inbox_id: WA_INBOX, last_activity_at: 300, status: "resolved" },
@@ -43,6 +43,17 @@ test("the newest chat in the WhatsApp inbox opens, whatever its status; another 
   assert.deepEqual(pickConversation(convs), { id: 11 });
   assert.equal(pickConversation([convs[2]]), null);
   assert.equal(pickConversation(undefined), null);
+  // 9 Dec, the owner's test tenant: old chats resolved together later than the open chat's last message.
+  // Resolving writes an activity line, so "last activity" pointed at an old chat; the open one is theirs.
+  const real = [
+    { id: 93, inbox_id: WA_INBOX, last_activity_at: 2000, status: "resolved" },
+    { id: 102, inbox_id: WA_INBOX, last_activity_at: 1999, status: "resolved" },
+    { id: 171, inbox_id: WA_INBOX, last_activity_at: 1000, status: "open" },
+    { id: 133, inbox_id: WA_INBOX, last_activity_at: 900, status: "resolved" },
+  ];
+  assert.deepEqual(pickConversation(real), { id: 171 });
+  assert.deepEqual(pickConversation([{ id: 5, inbox_id: WA_INBOX, status: "pending" }, { id: 9, inbox_id: WA_INBOX, status: "resolved" }]), { id: 5 },
+    "a pending chat is not resolved either");
 });
 
 test("a new contact carries the OXS name and the contact panel's three fields", () => {

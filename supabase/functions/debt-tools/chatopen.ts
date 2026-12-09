@@ -3,7 +3,7 @@
 //
 // The dashboard sends a tenant's number and their OXS details (type "chat-open", with the tool secret). This
 // finds the tenant in Chatwoot and says which page to open there:
-//   - their latest chat in the WhatsApp inbox, whatever its status;
+//   - their current chat in the WhatsApp inbox: the newest one not resolved, else the newest;
 //   - with no chat, their contact page, where Chatwoot's "New message" offers 077's templates (outside
 //     WhatsApp's 24 hours only a template can start a chat);
 //   - a number Chatwoot does not know becomes a contact first: the OXS name, the number, linked to the
@@ -53,14 +53,22 @@ export function pickContact(contacts: unknown, e164: string): { id: number } | n
   return hit && Number(hit.id) ? { id: Number(hit.id) } : null;
 }
 
-/** Their newest chat in the WhatsApp inbox, by last activity. A resolved chat still opens. */
+/**
+ * The chat to open in the WhatsApp inbox: their newest chat that is not resolved, which is where Chatwoot puts
+ * the tenant's next message; with none, their newest chat (a resolved chat still opens).
+ *
+ * Not by last activity: resolving a chat writes an activity line, so on 9 Dec the owner's test tenant had six
+ * old chats, resolved together on 7 Dec at 14:02, all "newer" than the open chat they actually write in.
+ * Newest by id is also how chatwootConversationFor (index.ts) picks the chat the system sends into.
+ */
 export function pickConversation(conversations: unknown, inbox = WA_INBOX): { id: number } | null {
   const list = ((Array.isArray(conversations) ? conversations : []) as
-    { id?: unknown; inbox_id?: unknown; last_activity_at?: unknown }[])
-    .filter((c) => Number(c?.inbox_id) === inbox && Number(c?.id));
-  list.sort((a, b) => (Number(b.last_activity_at) || 0) - (Number(a.last_activity_at) || 0)
-    || Number(b.id) - Number(a.id));
-  return list[0] ? { id: Number(list[0].id) } : null;
+    { id?: unknown; inbox_id?: unknown; status?: unknown }[])
+    .filter((c) => Number(c?.inbox_id) === inbox && Number(c?.id))
+    .sort((a, b) => Number(b.id) - Number(a.id));
+  const live = list.find((c) => String(c.status ?? "") !== "resolved");
+  const pick = live ?? list[0];
+  return pick ? { id: Number(pick.id) } : null;
 }
 
 export const conversationUrl = (id: number) =>
