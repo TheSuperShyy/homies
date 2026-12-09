@@ -11,7 +11,7 @@ conversation that produced it.
 
 ## 2026-12-09
 
-### The Dialer's next try: built and in PR #60, waiting for the owner's go on the database (Yariv: "חייב שיהיה חיוג אוטומטי ... לדעתי כל שעתיים"; the owner: "ok fix those not done yet"), 16:20-17:30 UTC
+### The Dialer's next try: built and in PR #60, waiting for the owner's go on the database (Yariv: "חייב שיהיה חיוג אוטומטי ... לדעתי כל שעתיים"; the owner: "ok fix those not done yet"), 16:05-16:20 UTC
 - **Read first** (a read-only subagent, then the code): one press is one call today (the owner's 25 Aug rule; 043's "NOTHING RINGS BY ITSELF"); a no-answer is inferred by `dialer_expire` 2 minutes after the send; the 4 tries are per debt (`charges.attempts`), the counter the page shows; "already rang today" is enforced in three places; calling hours are only in the function and the page (main: Sunday-Thursday 09:00-19:00).
 - **Built on `feat/dialer-redial` from main (worktree `D:/work/Homie-redial`), PR #60:**
   - `supabase/049_dialer_redial.sql`: status `scheduled`, `not_before`, `redial_of` (unique), `dialer_state.redial` (on) and `redial_after` (2 hours); `dialer_schedule_redial` (after a no-answer in expire, or a `voicemail` outcome in ended: only while the number owes with a try left, not do-not-call, nothing else queued), `dialer_release_due`, `dialer_hold_redials`; 043's stop, queue, answered and claim with the next try in them ("already rang today" for first tries only; the pause on 5 first tries or 10 of any kind); the tick job also runs once a scheduled try is due.
