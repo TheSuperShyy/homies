@@ -11,8 +11,8 @@ conversation that produced it.
 
 ## 2026-12-09
 
-### A Hebrew video for staff: messaging a tenant from OXS through the Tenants page (the owner: "ok create a video for that one on how to use like they want to contact someone from oxs"), 13:45-__END__ UTC
-- **The file:** `local/chatwoot-video/dashboard-tenants-message-he.mp4` (gitignored), __DUR__, 1920x1080, 11 segments, for staff; contact sheet `sheet-tenants-message-he.png` beside it.
+### A Hebrew video for staff: messaging a tenant from OXS through the Tenants page (the owner: "ok create a video for that one on how to use like they want to contact someone from oxs"), 13:45-15:15 UTC
+- **The file:** `local/chatwoot-video/dashboard-tenants-message-he.mp4` (gitignored), 1:24, 1920x1080, 11 segments, for staff; contact sheet `sheet-tenants-message-he.png` beside it.
 - **What it shows, in order:**
   - the dashboard opens on the Dialer, and דיירים is in the menu;
   - a search ("כהן": four invented tenants), and a landline row with no button;
