@@ -3706,7 +3706,7 @@ What the 9 Dec video (the Tenants page, `build_tenants.py`) taught:
 - **The dashboard can be filmed with invented tenants:** a worktree of main with DEMO=1 and no `.env`, whose database client is a stand-in (`local/tenants-video/demo-db.ts`, which also filters `or` the way PostgREST does). The page that "opens in a new tab" is the demo Chatwoot in its own browser context.
 - **A contact page opens only through the app's router** (`spa`); a direct load bounces to the dashboard. Its "שלח הודעה" box lists inboxes from `contactable_inboxes`, answered with the real WhatsApp inbox read by GET, minus `provider_config`.
 - **A chat's first mount keeps the reply box's English hints;** another chat and back, and it reads as the real one does. A tenant's answer pushed by the socket clears the red strip but not the template-only hint, so the scene types into the box instead.
-- **Ayala:** "בכמה לחיצות" read back "בכמה נחיצות", and plain "שלח הודעה" read back "שלך הודעה" in one line out of three; the pointed "שְׁלַח" is used where it slipped.
+- **Ayala:** "בכמה לחיצות" read back "בכמה נחיצות". "לוחצים על שלח הודעה" read back "שלך הודעה" three times out of four (in a long line, pointed שְׁלַח, and as a short line of its own; pointing did not help), while "יש כפתור: שלח הודעה" read back right, so a button named שלח הודעה is introduced that way.
 
 ## How a WhatsApp change ships
 

@@ -12,7 +12,7 @@ conversation that produced it.
 ## 2026-12-09
 
 ### A Hebrew video for staff: messaging a tenant from OXS through the Tenants page (the owner: "ok create a video for that one on how to use like they want to contact someone from oxs"), 13:45-__END__ UTC
-- **The file:** `local/chatwoot-video/dashboard-tenants-message-he.mp4` (gitignored), __DUR__, 1920x1080, 10 segments, for staff; contact sheet `sheet-tenants-message-he.png` beside it.
+- **The file:** `local/chatwoot-video/dashboard-tenants-message-he.mp4` (gitignored), __DUR__, 1920x1080, 11 segments, for staff; contact sheet `sheet-tenants-message-he.png` beside it.
 - **What it shows, in order:**
   - the dashboard opens on the Dialer, and דיירים is in the menu;
   - a search ("כהן": four invented tenants), and a landline row with no button;
@@ -21,7 +21,7 @@ conversation that produced it.
   - `homies_request_update_he` filled in and sent; her answer comes into the chat and Michael answers; a typed reply takes the chat;
   - a tenant who never wrote gets his contact page (שם ב-OXS, בניין, דירה; added with the OXS name if Chatwoot didn't know him), then שלח הודעה → WhatsApp — Homies → בחר תבנית.
 - **How it is made:** `build_tenants.py` and `voice_tenants.py` in `local/chatwoot-video/`.
-  - Voice: Ayala on the Ronit guides' key, 1,230 characters (958, then 272 for two lines read back wrong: "בכמה לחיצות" came back "נחיצות", so the opening line ends without it; "שלח הודעה" came back "שלך הודעה" in the last line, so it is pointed, שְׁלַח). The end line is the earlier videos' clip.
+  - Voice: Ayala on the Ronit guides' key, 1,509 characters in all: 958 first, then 551 for lines that read back wrong. "בכמה לחיצות" came back "נחיצות", so the opening line ends without it. "לוחצים על שלח הודעה" came back "שלך הודעה" three times (in the long last line, pointed, and as a line of its own), so the steps line now opens "גם כאן יש כפתור: שלח הודעה", the shape that read back right in the landline line. The end line is the earlier videos' clip.
   - The dashboard is main run locally (worktree `D:/work/Homie-video`, DEMO=1, no `.env`), with `local/tenants-video/demo-db.ts`: invented tenants and a working `or` filter. Its browser made no request other than GETs to localhost; the press on "שלח הודעה" is drawn, never submitted.
   - Chatwoot is build_week's demo world, never signed in. The template send was answered inside the browser; the guard proof shows nothing reached the server. The business number in "WhatsApp — Homies (…)" is blurred.
 - **Learned (CONTEXT, Tutorial videos):** in the demo world a contact page opens only through the app's router; a chat's first mount keeps the reply box's English hints until another chat is opened and back; a tenant's answer pushed by the socket leaves the reply box's template-only hint until something is typed.
