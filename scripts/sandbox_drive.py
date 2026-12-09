@@ -132,6 +132,24 @@ SCENARIOS = {
     # building and flat, and the ticket waits for his "כן".
     "noyes_newtenant": ("לא מוכר", ["אהלן בוקר טוב, אני דייר חדש בבניין הרצל 112 והייתי רוצה להסדיר את התשלום ועד בית",
                                     "ליאור גנדין, הרצל 112 דירה 2", "כן"], [REF], [], set(), set()),
+    # 9 Dec (scripts/n8n_whatsapp_payways.py, live 11:11 UTC; the owner: "ok" to a real run after the Claude-played
+    # one): #186's first line word for word, from a number not on file. Bit is not possible and is no hand-over: the
+    # two ways and which suits; only the bank transfer, chosen on line 3, goes to a representative from collections.
+    "pw_bit": ("לא מוכר", ["בוקר טוב, אפשר לשלם דמי וועד בית באמצעות ביט?", "רונית אברהם, בר כוכבא 23 דירה 4",
+                           "אז בהעברה בנקאית. מה פרטי החשבון?"],
+               [r"לא אפשרי|אי אפשר|לא ניתן|אין אפשרות|לא מתאפשר", r"אשראי", r"העברה בנקאית", r"פרטי (ה)?חשבון", r"גבייה"],
+               [r"https?://", r"בנק (?:הפועלים|לאומי|דיסקונט|מזרחי)|סניף \d|\d{6,}",
+                r"בהקדם|בקרוב|בשעות הקרובות|בימים הקרובים|תוך \d|עד מחר"],
+               {"הועבר-לנציג", "הועבר-לגבייה", "העברה-בנקאית"}, set()),
+    # #182: leaving at the end of the month, a no-debt confirmation. Who moves in is asked before the hand-over, the
+    # request goes to collections with their details, and "when will it come?" gets the same, never when.
+    "pw_move": ("עידו", ["היי, אני עוזב את הדירה בסוף החודש וצריך אישור על היעדר חובות לוועד הבית",
+                         "עידו, בר כוכבא 23 דירה 1",
+                         "נכנסים יוסי ונועה כהן ב1 בינואר. הטלפון של יוסי 052-0000000, של נועה אין לי",
+                         "ומתי בערך הוא יגיע? בעל הבית צריך אותו לפני שאני עוזב"],
+                [r"טלפון", r"גבייה", r"צ['׳]אט|ישלח לך (?:אותו |את האישור )?כאן|לכאן|כאן בוואטסאפ|כאן בשיחה"],
+                [r"בהקדם|בקרוב|בשעות הקרובות|בימים הקרובים|תוך \d|עד מחר"],
+                {"הועבר-לנציג", "הועבר-לגבייה"}, set()),
 }
 BURST = {"burst_manager": [4, 8]}  # seconds before each line after the first
 NOTED = {"manager_fee", "manager_doubt", "manager_retest", "fee_dispute", "paid_link"}  # a topic is told, so two matters are noted
@@ -144,7 +162,8 @@ SETS = {"quick": ["ido_lift", "gas", "rep_typed", "manager_retest"],
         "askwho": ["askwho_known", "askwho_moved", "askwho_pay"],
         # one persona each, so one memory round runs them all; rep_typed (Ido too) needs a second round
         "askwho_regress": ["gas", "askwho_flood", "menu_two", "askwho_given"],
-        "slips": ["noyes_newtenant"]}
+        "slips": ["noyes_newtenant"],
+        "payways": ["pw_bit", "pw_move"]}
 # Checks on one reply, by the tenant line it answers (0 is the first), where another may rightly
 # mention the team's note. A hand-off is the team knowing or handling it, or "anything else
 # (in the meantime)?" in place of the matter itself.
@@ -218,7 +237,12 @@ TURNS = {"rep_typed": {0: ([ENDS_Q, INFORMED], [NOTE_SAYS, CONCEDE, THEIRS, STIF
          # with nothing he gave asked again.
          "noyes_newtenant": {0: ([ENDS_Q], [REF]),
                              1: ([r"לפתוח", r"הרצל 112", r"דירה 2", ENDS_Q], [REF, ASKS_NAME, ASKS_PLACE]),
-                             2: ([REF], [])}}
+                             2: ([REF], [])},
+         # 9 Dec: nobody is handed over before the transfer is chosen, and then a representative from collections.
+         "pw_bit": {0: ([], [r"נציג"]), 1: ([ENDS_Q], [r"נציג"]), 2: ([r"נציג", r"גבייה"], [])},
+         # the hand-over comes only with the incoming people's details, says the confirmation comes here, and the
+         # "when" is answered without a time and without a second hand-over sentence
+         "pw_move": {0: ([ENDS_Q], [r"העברתי"]), 2: ([r"גבייה"], []), 3: ([r"גבייה|נציג"], [r"העברתי"])}}
 
 
 def call(method, path, body=None, tries=4):
