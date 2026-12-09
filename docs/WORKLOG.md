@@ -11,6 +11,12 @@ conversation that produced it.
 
 ## 2026-12-09
 
+### LIVE 16:00 UTC: the operations team is "תפעול וספקים", in Chatwoot and in the hand-over note (the owner: "ok fix those not done yet", one of three left from Homies' feedback), 15:45-16:05 UTC
+- **Why:** Yariv's list (7 Dec, and again in the group) names "מחלקת תפעול וספקים". On 7 Dec the team was renamed in Chatwoot alone and put back, because the note writes the team's name into its @mention and `chatwoot_teams.py` refuses a name the workflow doesn't use.
+- **The change, ops name v1** (`scripts/n8n_handover_opsname.py`; `n8n_handover.py`'s DECIDE carries the same lines, asserted on import): "Decide the routing" names operations 'תפעול וספקים' in HEBREW; Chatwoot's team 2 is renamed, its description "תקלות ובקשות תחזוקה בבניין, וספקים". The mention reaches the team by its number, so only the shown name changes; TEAMS, the keys, the reasons and the label הועבר-לתפעול are unchanged. `chatwoot_teams.py` and `chatwoot_sandbox.py` carry the name.
+- **Checked:** the hand-over tests 47/47 and `chatwoot_teams_test.py` 12/12 on the new text. Sandbox: its copy patched and its team 6 renamed; `--prove` PASS 2/2 (sandbox chats 192-193: "[@תפעול וספקים](mention://team/6/operations)" and "[@שירות וגבייה](mention://team/8/service)").
+- **Live:** `--apply --owner-approved` at 16:00 UTC, the node read back as written, the team read back "תפעול וספקים"; `chatwoot_teams.py` exits 0 (every department's mention reaches somebody). Snapshot `local/n8n-handover-live-before-opsname.json`; `--restore` puts the node and the name back.
+
 ### A Hebrew video for staff: messaging a tenant from OXS through the Tenants page (the owner: "ok create a video for that one on how to use like they want to contact someone from oxs"), 13:45-15:15 UTC
 - **The file:** `local/chatwoot-video/dashboard-tenants-message-he.mp4` (gitignored), 1:24, 1920x1080, 11 segments, for staff; contact sheet `sheet-tenants-message-he.png` beside it.
 - **What it shows, in order:**
