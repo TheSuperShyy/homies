@@ -13,8 +13,10 @@ export const HOME = '/dialer';
 
 /** The pages that stay: the dialer, the phone calls, and the account's own
  *  settings (reached from the gear, not the menu). 26 Nov, the owner, of the menu's "Voice Agent
- *  call": "remove this in the dashboard", so the agent's browser call (/voice) went the same way. */
-export const SHOWN = ['/dialer', '/calls', '/settings'] as const;
+ *  call": "remove this in the dashboard", so the agent's browser call (/voice) went the same way.
+ *  9 Dec: the Tenants page (feature 27), where "Message" opens a tenant's WhatsApp chat in Chatwoot;
+ *  the owner, 7 Dec: "no i want that in the voice agent dashboard". */
+export const SHOWN = ['/dialer', '/calls', '/tenants', '/settings'] as const;
 
 /** Hidden although under a shown page. 26 Nov, the owner: "remove the test calls its not relevant":
  *  the dialer's "Test calls" tab (feature 20) left the page, and its address goes to the Dialer. */
