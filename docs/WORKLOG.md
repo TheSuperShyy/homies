@@ -28,7 +28,11 @@ conversation that produced it.
 - **Checked:**
   - check_chatopen (10), check_tenants (10) and check_sections pass, as do `tsc` and `next build`. CI passed on all three PRs.
   - The production dashboard is on 76a08d4 (13:17:50 UTC). Signed out, `/tenants` and the button's POST go to the login.
-- **Not checked:** the signed-in page and the button pressed through the dashboard. Signing in to production as the team's ClixTeam login with an admin-made one-time link was refused by this PC's permission check, and nothing was tried in its place. The owner's one click on the test tenant settles it.
+- **Signed in on production, 13:30 UTC** (the owner gave a dashboard password in chat, then the login it belongs to, Homies' office dashboard login; neither is saved anywhere):
+  - Before that, signing in as the team's ClixTeam login with an admin-made one-time link was refused by this PC's permission check, and nothing was tried in its place. The password also didn't fit the ClixTeam login (one try).
+  - דיירים is in the menu. `בר כוכבא 23 2` gives the test tenant's two rows, the +63 and the 055 number, "נמצאו: 2", right to left, with the info note under it.
+  - "שלח הודעה" on the +63 row opened a new tab on `…/app/accounts/2/conversations/171`, the open chat. Nothing was created or sent.
+  - Signed out from Settings afterwards, in an isolated browser context.
 - **Briefing:** CONTEXT (the standing decision is now LIVE, plus the deploy script's file list); HANDOVER; README row 27; feature docs in `docs/features/27-dashboard-message/`.
 
 ### The four changes with the real AI, in the sandbox: 2/2, $0.28 (the owner: "ok have you tested that", then "ok" to a run of about $0.50), 12:30-12:45 UTC
