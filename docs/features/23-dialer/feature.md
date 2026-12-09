@@ -32,6 +32,11 @@ section there not just the dialer test"*.
    Filter by month, search by name, phone or building, 10, 25 or 50 rows a page. Every unpaid
    charge counts; the month filter only picks who is shown. No row needs sideways scrolling, at a
    desk or on a phone (where each row is a card).
+3a. **A next try (9 Dec, migration 049):** a call that reached nobody (no answer, or an answering
+   machine) is tried again by itself 2 hours after it was sent, only in calling hours, until the
+   debt's 4 tries are used. It shows as "ניסיון חוזר" with its time in the row and in today's
+   calls; the line notice counts the ones waiting for their time, and Stop cancels them too. It
+   ends when the tenant picks up, pays or goes on do-not-call. Context: `context.md`, "The next try".
 4. **Today's calls**, below the list: each press of today with its status and result (the agent's
    outcome, or why it did not ring), the time and the try, who pressed, and a link to the call's
    page once it has one.
@@ -86,13 +91,15 @@ section there not just the dialer test"*.
 
 ## Data
 
-- `dialer_calls`: one row per press per tenant. `status` waiting, sending, ringing, answered, done,
-  no_answer, skipped, failed, cancelled; `why`; `pressed_by` (email), `pressed_at`, `sent_at`,
+- `dialer_calls`: one row per press per tenant, and one per next try. `status` waiting, sending,
+  ringing, answered, done, no_answer, skipped, failed, cancelled, scheduled (049); `not_before` and
+  `redial_of` (049: a next try's time, and the try it follows); `why`; `pressed_by` (email), `pressed_at`, `sent_at`,
   `answered_at`, `ended_at`; `external_id`, `tokomni_status`, `vapi_call_id`, `interaction_id`,
   `outcome`, `attempt`, `amount`, `name`, `phone`, `resident_id`. Staff read it; only the
   functions write it.
 - `dialer_state`: one row, the pause (`paused_at`, `paused_why` streak or tokomni, `resumed_at`)
-  and the last tick (`last_tick_at`, `last_error`).
+  and the last tick (`last_tick_at`, `last_error`); since 049 `redial` (on; false switches next
+  tries off) and `redial_after` (2 hours).
 - Writes elsewhere: `residents.handed_over` (through `press_call`), `charges.attempts` and
   `last_call_at` (one try per placed call), `call_outcomes` (a `no_answer` row).
 

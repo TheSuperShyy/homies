@@ -45,7 +45,26 @@ agent from the router, so the dialer skips that number rather than ring it.
 who pressed (from the session, not from the form). The Debts page keeps its PIN on its own button.
 
 **Why cancel at the end of the hours instead of carrying over.** A queue left waiting overnight
-would start ringing tenants at 09:00 with nobody having pressed that day.
+would start ringing tenants at 09:00 with nobody having pressed that day. Still true of a press.
+
+**The next try (9 Dec, migration 049, PR #60).** Yariv in the Homies group, after a Dialer call
+reached nobody: "חייב שיהיה חיוג אוטומטי ... שמיכאל ינסה להתקשר כמה וכמה פעמים במידה ואין מענה ...
+לדעתי כל שעתיים". The owner: "ok fix those not done yet".
+- A call that reached nobody (no answer, or the agent's `voicemail`) leaves a `scheduled` next try,
+  2 hours after it was sent (`dialer_state.redial_after`). That repeats until the debt's 4 tries
+  are used: the counter the page shows, so one press is at most 4 calls.
+- It is scheduled only while the number still owes with a try left, is not on do-not-call, and has
+  nothing else queued or on the line. One next try per try (a unique index on `redial_of`).
+- A due try joins the queue (`dialer_release_due`) and goes like a press: one at a time, the line
+  checked, OXS re-read, `press_call` again. It skips only "already rang today".
+- Outside calling hours it waits for the next window (`dialer_hold_redials` with the function's
+  `nextCallingStart()`; SQL has no clock), and pg_cron ticks for it only once it is due.
+- It ends when the tenant picks up a Dialer call (`dialer_answered`, a late pickup too), pays,
+  goes on do-not-call, or someone presses Stop. `update dialer_state set redial = false` switches
+  it off: what is scheduled is cancelled at the next tick.
+- The pause reads 5 first tries in a row that reached nobody, or 10 leads of any kind: no-answers
+  are what next tries are for, so 5 of them is no sign that Omni or 208 is down.
+- Omni stays at one attempt per lead. Their dialer has no hours and rings two leads per free agent.
 
 ## Constraints
 
@@ -75,7 +94,9 @@ would start ringing tenants at 09:00 with nobody having pressed that day.
 - Moving the Debts page's Call button to the dialer: not asked; it still goes to Vapi's phone
   number, which does not exist.
 - A server-side Excel or CSV upload: the debt list is already in the database.
-- Retrying a no-answer the same day: at most one call a day per tenant.
+- ~~Retrying a no-answer the same day: at most one call a day per tenant.~~ Reversed 9 Dec on
+  Yariv's ask: the next try, above. A person's own press still gets one a day.
+- Omni's own redial: no hours on their side, and two leads per free agent.
 
 ## Related
 
