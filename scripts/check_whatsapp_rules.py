@@ -455,6 +455,8 @@ def extract(wf):
         # 6 Nov (n8n_whatsapp_retest3.py): which run answers a burst, the text it hands the model,
         # and whether it tells the model the menu went out.
         "last_word": (by.get("Still the last word?") or {}).get("parameters", {}).get("jsCode", ""),
+        # 10 Dec (n8n_whatsapp_role.py): the bracket the model gets about the sender, with his role in OXS (role v1).
+        "add_who": (by.get("Add who") or {}).get("parameters", {}).get("jsCode", ""),
         # 11 Nov (n8n_whatsapp_hiintro.py): the greeting's sentence in Sort, and what posts it.
         "sort_menu": (code[max(0, code.find("const MENU = {") - 400):code.find("};", code.find("const MENU = {")) + 2]
                       if "const MENU = {" in code else ""),

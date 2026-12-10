@@ -11,6 +11,17 @@ conversation that produced it.
 
 ## 2026-12-10
 
+### The WhatsApp bot knows a renter from an owner: built and checked, not in the sandbox yet, waiting on 051 (the owner: "ok that is good but i mean the bot should have the ability to identify a renter vs an apartment owner"), 13:45-14:00 UTC
+- **The change** (`scripts/n8n_whatsapp_role.py`, role v1): `Who is writing?` reads `payer_role` too, and `Add who` says it in the bracket the model already gets under every message: "[הפונה מזוהה במערכת: אסף, בר כוכבא 23, דירה 2, רשום כבעל הדירה.]", "רשום כשוכר הדירה", "רשום כמנהל הנכס"; with no role, the bracket is as before. The prompt, the tools and the memory stay: the askwho paragraph still has every tenant asked who he is and his answer deciding, and old brackets in a buffer do not contradict the new one, so no epoch and nobody's conversation starts over.
+- **Checked, free:**
+  - The dry run against live: only `Who is writing?` and `Add who` change; prompt 82df19ca65c0 and tools d263d4d7df44 unchanged; memory key stays at epoch 123.
+  - `check_whatsapp_rules.py --candidate`: all 839 cases pass, among them 8 new role v1 cases that run Add who's own code (owner, renter, manager, no role, a word OXS never gives, several flats, nobody on file, the message passed through); no pin changed.
+  - `--replay`: 0 replies change; nothing broken.
+- **Waiting on 051:** the second try at applying it (on "ok that is good") was refused by the permission check too. The sandbox and live steps both check the column and refuse without it: without it `Who is writing?` gets a 400 and the bot stops recognising senders at all.
+- **Order after the owner's go:** 051; merge #61; the next hourly OXS sync fills the roles; `python scripts/n8n_sandbox.py --apply --with n8n_whatsapp_role`; one sandbox message from a number OXS lists with a role (the owner's +63 test number has none: the bot added it and OXS does not list it); live with `--apply --owner-approved` on his word.
+- **Preview cleaned up:** the local copy's server was stopped (two node processes on port 3005) and `D:/work/Homie-preview` deleted, its `node_modules` junction removed first so the real one was untouched; the rows file with names and phones deleted.
+- **Owed:** the incoming phone agent's twin (chatbot first).
+
 ### Renter or owner on the Tenants page, built; PR #61 open, 051 not applied yet (the owner: "ok show renter or owner on the tenants page of course"), 13:20 UTC on
 - **Asked first:** "so can we use what oxs use?" The split already does: its renter/owner mark is OXS's own renters and owners lists. A read-only look at `/debts` and one flat's detail found no payer on any charge (a special payment carries `_id, amount, debt, description`), so "specials to the owner" is Homies' rule on OXS's lists. OXS's other mark, `isMain` on the payment link, mints a new link per read.
 - **Source:** OXS's `/buildings/:id/tenants`, which the hourly import (`scripts/oxs_api_import.py`) already reads, gives every person a `payerType`; the import dropped it. `/debts`' lists cover only flats that owe, so they are not the source.

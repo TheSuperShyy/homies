@@ -3515,6 +3515,11 @@ what it is about, and before any ticket or account check, Michael asks every ten
 - **On WhatsApp the 22 Oct rule below no longer holds** (since 7 Dec 11:40 UTC): a tenant on file is asked too, and
   open_request takes his answer over the record's. The incoming phone agent still names a tenant on file from the
   record and asks nothing until its twin is built.
+- **The bracket says renter or owner (role v1, 10 Dec; built and checked, NOT in the sandbox or live until 051).**
+  The owner: "the bot should have the ability to identify a renter vs an apartment owner". `Add who` adds the
+  record's role in OXS (`residents.payer_role`, OXS's payerType) to the bracket: "רשום כבעל הדירה", "רשום כשוכר
+  הדירה", "רשום כמנהל הנכס"; none, as before. It is the record's flat's role: his answer still decides which flat.
+  No prompt, tool or epoch change. `scripts/n8n_whatsapp_role.py`.
 
 ## A ticket carries who reported it: the name is asked when a ticket opens (feature 17, 22 Oct)
 

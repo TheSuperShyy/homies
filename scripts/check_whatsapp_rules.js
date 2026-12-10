@@ -47,6 +47,8 @@ function build(X) {
     teamInputs: map(X.team_inputs, ['$json', '$']),
     // 6 Nov (scripts/n8n_whatsapp_retest3.py): a Code node's body, run as n8n runs it.
     lastWord: X.last_word ? compile(['$input', '$'], X.last_word, 'Still the last word?') : null,
+    // 10 Dec (scripts/n8n_whatsapp_role.py): the sender's bracket, run as n8n runs it.
+    addWho: X.add_who ? compile(['$input', '$'], X.add_who, 'Add who') : null,
     // 20 Nov (scripts/n8n_whatsapp_greetgap.py): Sort's window, with `Date` a stand-in clock.
     greetWindow: X.sort_window ? compile(['store', 'from', 'Date'], X.sort_window + NL + 'return greeted;', 'Sort greeting window') : null,
   };
@@ -2470,6 +2472,33 @@ function cases(E) {
     expect('a flat with no unit: the building', addr([{ building: 'הרצל 112, רמת גן', unit: '' }]), 'הרצל 112, רמת גן');
     expect('nobody on file (the empty item Who is writing? always gives): nothing', addr([{}]), '');
     expect('Who is writing? not run: nothing', () => E.teamInputs.address({}, () => { throw new Error('unexecuted'); }), '');
+  }
+  // 10 Dec (scripts/n8n_whatsapp_role.py, role v1). The owner: "the bot should have the ability to identify a renter vs
+  // an apartment owner". The bracket says the sender's role in OXS (residents.payer_role); with none, it is as before.
+  if (E.addWho && String((P.code || {}).add_who || '').indexOf('role v1') !== -1) {
+    console.log(NL + "--- 10 Dec: the bracket says whether the sender is the flat's renter or owner (role v1) ---");
+    const base = [{ json: { text: 'המעלית תקועה' } }];
+    const $ = (nm) => {
+      if (nm !== 'Still the last word?') throw new Error('no node ' + nm);
+      return { all: () => base };
+    };
+    const who = (rows) => () => E.addWho({ all: () => rows.map((json) => ({ json })) }, $)[0].json.who_text;
+    const at = { full_name: 'אסף קליקס', building: 'בר כוכבא 23, תל אביב - יפו', unit: '2' };
+    expect('an owner', who([{ ...at, payer_role: 'owner' }]),
+           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2, רשום כבעל הדירה.]');
+    expect('a renter', who([{ ...at, unit: '3', payer_role: 'renter' }]),
+           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 3, רשום כשוכר הדירה.]');
+    expect('a manager', who([{ ...at, payer_role: 'manager' }]),
+           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2, רשום כמנהל הנכס.]');
+    expect('no role on file: the bracket as before', who([{ ...at, payer_role: null }]),
+           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2.]');
+    expect('a role OXS never gives: as before', who([{ ...at, payer_role: 'tenant' }]),
+           ' [הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2.]');
+    expect('several flats: each its own role', who([{ ...at, payer_role: 'owner' }, { ...at, unit: '5', payer_role: 'renter' }]),
+           ' [הפונה מזוהה במערכת: אסף, עם כמה דירות: בר כוכבא 23, תל אביב - יפו דירה 2 (רשום כבעל הדירה); '
+           + 'בר כוכבא 23, תל אביב - יפו דירה 5 (רשום כשוכר הדירה).]');
+    expect('nobody on file (the empty item Who is writing? always gives): nothing', who([{}]), '');
+    expect('the message passes through', () => E.addWho({ all: () => [] }, $)[0].json.text, 'המעלית תקועה');
   }
   // 19 Nov, later (scripts/n8n_whatsapp_cardwords.py, epoch 116, sonote v1). The owner's Grok run of epoch 115:
   // cheques' "שיחזור אליך כאן" was cut by Send's promise cutter (193143), so the line now says "will write to you here";
