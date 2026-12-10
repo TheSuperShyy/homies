@@ -46,6 +46,28 @@ owners, and a mobile before a landline, because the payment link goes to WhatsAp
 **A typed number moves the flat's debt onto it.** The person being called is the one the call is about.
 The agent never guesses whose debt it is; the flat is found only through OXS's own payer list.
 
+**Renter or owner, per charge (10 Dec; built and in the sandbox, NOT LIVE).** Yonatan (Homies), through
+the owner: the renter pays the monthly payment and the owner the special payments. A flat's whole debt
+was on one phone, the renter's first, so on 10 Dec 167 special payments (₪107,490) on 159 flats sat on a
+renter's phone while OXS lists an owner's; for 96 of those renters it was all they owed. Now:
+- The monthly payment stays exactly where it is (choosePayer, unchanged).
+- The special payments go to an owner's phone (`specialPayer`, a mobile first), and stay there once moved
+  (`oxs_debt_flats.special_phone`). They stay with the monthly payer when that is an owner (an owner-only
+  flat, or staff typed the owner) or when OXS lists no owner's phone.
+- A typed number takes the monthly payment; an owner's takes the special payments with it.
+- A special payment that changes hands starts from no tries.
+- A flat named by building and number (the phone line, a caller not on file) is answered for the whole
+  flat, both parts.
+- The sync's first runs after it goes live move the flats whose specials are on another phone than the
+  rule gives, after the backlog, without waiting for their totals to change.
+
+Why the owner and not the renter for specials: that is Homies' rule (to be confirmed for every building).
+Why the monthly payment does not move: nothing in it was wrong, and staff keep the number they know.
+`payerType` on OXS's tenants is the same renter or owner mark the debt rows' `renters`/`owners` give
+(1 renter, 2 owner, 3 contact person), so there is nothing more to import. Its limit is OXS's data: a
+renter's number entered under the owner looks like an owner's. Migration 050 goes first (with today's
+function it changes nothing), then the PR; `D:/work/Homie-split`, branch `feat/debt-split`.
+
 **Closed rows are `paid`.** No new status was added. Every reader already treats anything but
 `unpaid` as not owed, and `paid` is what the old sync wrote on positive evidence. A row in review is
 never touched.

@@ -11,6 +11,36 @@ conversation that produced it.
 
 ## 2026-12-10
 
+### Renter or owner per charge, built and in the sandbox; not live (the owner: "ok go build the split in the sandbox"), 11:30-11:55 UTC
+- **Read first (live, read only):** the latest list has 1,610 flats owing and 372 open special payments (₪280,296). 167 of them (₪107,490), on 159 flats, sit on a renter's phone while OXS lists an owner's phone. They would go to 149 owner phones: 147 mobiles, 147 already residents, 6 already owing something. 155 renters lose them, and 96 of those owe nothing else. None of the 167 has had a try yet. On 48 flats the phone holding the debt is no longer among OXS's payers.
+- **The rule** (`specialPayer` in `oxsdebts.ts`):
+  - The monthly payment stays where it is (choosePayer, unchanged).
+  - The special payments go to the monthly payer when that is an owner. Otherwise they go to the phone already holding them, while OXS lists it; else to the first owner (a mobile first); else, when OXS lists no owner's phone, to the monthly payer.
+  - A typed number takes the monthly payment, and an owner's typed number takes the specials with it.
+  - A special payment that changes hands starts from no tries.
+- **The change** (`feat/debt-split` from main, worktree `D:/work/Homie-split`, 5eb601b and d91301b, not pushed):
+  - The sync passes each flat's special payer (`special_phone`, `special_name`, `special_home`).
+  - After the backlog, the sync reads again the flats whose specials sit on another phone (`specialsMove`, from GET /debts' `specialPaymentsDebt`).
+  - The refresh before a ring finds a phone's flats by either part.
+  - get_balance answers a flat named by building and number with the whole flat, by its OXS id.
+  - Migration `supabase/050_oxs_debt_split.sql` adds `oxs_debt_flats.special_phone`, and its `oxs_debt_apply` writes each part on its payer. With no `special_phone` in p it is 044's, so 050 goes first. The live function is 044's word for word (checked).
+  - This branch carries both commits.
+- **Checked, free:**
+  - `check_oxs_debts.test.ts` 25/25, and the function syntax check.
+  - The PGlite replay (`scripts/oxs_debt_split_export.py`, read only, then `scripts/oxs_debt_split_replay.mjs`) runs on a copy of the live tables, rows and function:
+    - the live function, and 050 with today's payload, change nothing on 339 flats;
+    - the split moves 167 payments (₪107,490) on exactly the 159 flats the first run picks, adds 2 people, closes nothing and keeps every month, and a second run changes nothing;
+    - typed owner, typed renter, a dropped payment, one in review, no owner, and the function reverted all hold.
+
+    It ran twice; the copied rows were deleted both times.
+  - debt-tools-sandbox v30 (`sandbox_function.py --apply`): `--probe` passes. On the phone line, a caller not on file who names two of the moving flats gets the whole flat (₪1,416 and ₪1,888.96, with the special payment named), the same as today.
+- **payerType** on OXS's tenants (1 renter, 2 owner, 3 contact person) is the same mark the debt rows' `renters`/`owners` already give, so there is nothing more to import. The earlier answer called it "who pays".
+- **Live waits for the owner:**
+  1. Apply 050 from `D:/work/Homie` (the worktrees have no `.env`; HANDOVER's 049 line had the same slip and is corrected).
+  2. Push, PR, CI, squash merge.
+  3. About three sync runs then move the 159 flats.
+- **Still Homies':** confirm the rule for every building, and fix renter numbers entered under owners in OXS.
+
 ### Yonatan's two points, read and explained; nothing built yet (the owner pasted his message: "Feedback"), 09:40-10:00 UTC
 - **1. Chatwoot, an email when tagged, to the department's address.** Chatwoot does this per person: each person's profile has an email notification for "mentioned in a conversation". A team mention (what every hand-over note uses) reaches every team member who is in the inbox, so a department mailbox seated as an agent in the team gets every team tag by email once its notification is on. The service and collections team already holds two such accounts, משרד כללי (#23) and מחלקת גבייה כללי (#24), invited but not confirmed (chatwoot_teams.py, 9 Dec). A tag of one person reaches only that person; for it to also reach the department's mailbox, a small automation on private notes would be needed, with each department's address.
 - **2. Renter or owner, per charge.** Today each flat's whole OXS debt, the monthly committee fee and the special payments together, is written on ONE phone: `choosePayer()` in `oxsdebts.ts`, the phone that held it, else the renter's mobile first (`payersOf` ranks renters before owners). The Dialer (one row per phone) and the debt agent raise all of it with that person, and WhatsApp's balance shows all of it. Read live (read only): 2,024 flats owe; 782 have both a renter and an owner; 757 have their debt on the renter's phone; 346 have an open special payment, 173 of them on the renter's phone, and 161 of those have an owner's phone in OXS. A phone OXS gives under both a renter and an owner is kept once, as the renter's, so a renter's number entered under the owner cannot be told apart from the data.
