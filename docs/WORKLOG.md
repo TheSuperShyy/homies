@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-10
 
+### The bot's answer with the role, tested free with Claude as the model (the owner: "ok test first"), 14:15-14:45 UTC
+- **How:** `scripts/wa_qa.py bundle --candidate` (the role `--dump`) with a two-scenario deck, now `scripts/wa_qa_role.json` (made-up names in Bar Kochba 23, each with the bracket Add who writes for them); one blind Claude player per scenario on the live prompt and code (`turn` on every message, nothing else run); then `grade`. No OpenRouter, nothing written anywhere.
+- **The owner** ("…אני רשום אצלכם כבעל הדירה או כשוכר?"): Michael asked his name, address and flat first (askwho, as the prompt has it), then: "תודה משה. לפי מה שרשום אצלנו במערכת, אתה רשום כבעל דירה 2 בבר כוכבא 23 בתל אביב. זה נכון, או שמשהו השתנה בינתיים?"
+- **The renter** ("…אם אני מופיע אצלכם במערכת, או שרק בעל הדירה רשום?"): asked his name and flat, then: "תודה אבי. כן, אתה מופיע אצלנו במערכת, רשום כשוכר של דירה 3 בבר כוכבא 23. רצית לסדר משהו מסוים?"
+- **Graded:** 8/8 expectations, no guard flags, no tool called, no retry. The first grade failed "says he is registered as the owner" because my regex wanted "בעל הדירה" and the reply said "כבעל דירה 2"; the check was widened to both forms, the replies were not touched.
+- **What it does not prove:** Gemini's own wording; that is the sandbox's, after 051.
+
 ### Renter or owner, tested on the live database and rolled back; nothing kept (the owner: "test"), 14:04-14:13 UTC
 - **How:** the split's way, but with psycopg (`SUPABASE_DB_URL`): one transaction, `lock_timeout` 3 s, never a commit, `rollback()` in `finally`. Before it, the PR's own `fetch_all()` (`D:/work/Homie-role`, run with ROOT pointed at this checkout for the `.env`) walked OXS read only, 14:05-14:11, ahead of the 14:17 sync on the same key.
 - **The walk:** 8,065 tenants with a phone; roles: renter 3,185, owner 4,741, manager 132, none 7.

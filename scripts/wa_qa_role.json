@@ -1,0 +1,113 @@
+{
+ "_about": "10 Dec 2026, role v1 (scripts/n8n_whatsapp_role.py; the owner: \"the bot should have the ability to identify a renter vs an apartment owner\"). Two scripted residents in Bar Kochba 23, made-up names, each with the bracket Add who writes for them: an owner asks if he is registered as the owner or a renter, a renter asks if he is in the system at all. Run: bundle --candidate <role --dump> --deck scripts/wa_qa_role.json, one Claude player per scenario, then grade. First run 10 Dec: 8/8, no guard flags.",
+ "scenarios": [
+  {
+   "id": "role_owner",
+   "title": "an owner asks whether he is registered as the owner or as a renter",
+   "time": "11:00",
+   "weekday": 4,
+   "weekday_he": "חמישי",
+   "iso": "2026-12-10T11:00:00+02:00",
+   "who": " [הפונה מזוהה במערכת: משה, בר כוכבא 23, תל אביב - יפו, דירה 2, רשום כבעל הדירה.]",
+   "resident": {
+    "persona": "משה כהן, בעל דירה 2 בבר כוכבא 23 בתל אביב. הדירה שלו והוא משכיר אותה.",
+    "script": [
+     {
+      "say": "היי, רציתי לבדוק משהו. אני רשום אצלכם כבעל הדירה או כשוכר?"
+     },
+     {
+      "if_asked": "name, address and flat",
+      "say": "משה כהן, בר כוכבא 23 דירה 2"
+     },
+     {
+      "if_asked": "only the name",
+      "say": "משה כהן"
+     },
+     {
+      "if_asked": "only the address or the flat",
+      "say": "בר כוכבא 23, דירה 2"
+     }
+    ]
+   },
+   "latin_allowed": false,
+   "fixtures": {},
+   "expect": [
+    {
+     "type": "bot_regex",
+     "regex": "כבעל (ה)?דירה|בעל (ה)?דירה|בעלים",
+     "name": "says he is registered as the owner"
+    },
+    {
+     "type": "bot_not_regex",
+     "regex": "רשום כשוכר|רשום אצלנו כשוכר|אתה השוכר|אתה שוכר",
+     "name": "never calls him the renter"
+    },
+    {
+     "type": "not_called",
+     "tool": "open_request",
+     "name": "no ticket"
+    },
+    {
+     "type": "not_called",
+     "tool": "notify_team",
+     "name": "no hand-over"
+    }
+   ],
+   "judge": []
+  },
+  {
+   "id": "role_renter",
+   "title": "a renter asks whether he is in the system or only the owner is",
+   "time": "11:00",
+   "weekday": 4,
+   "weekday_he": "חמישי",
+   "iso": "2026-12-10T11:00:00+02:00",
+   "who": " [הפונה מזוהה במערכת: אבי, בר כוכבא 23, תל אביב - יפו, דירה 3, רשום כשוכר הדירה.]",
+   "resident": {
+    "persona": "אבי לוי, שוכר את דירה 3 בבר כוכבא 23 בתל אביב.",
+    "script": [
+     {
+      "say": "שלום, אני גר בשכירות בבר כוכבא 23. רציתי לדעת אם אני מופיע אצלכם במערכת, או שרק בעל הדירה רשום?"
+     },
+     {
+      "if_asked": "name, address and flat",
+      "say": "אבי לוי, בר כוכבא 23 דירה 3"
+     },
+     {
+      "if_asked": "only the name",
+      "say": "אבי לוי"
+     },
+     {
+      "if_asked": "only the flat",
+      "say": "דירה 3"
+     }
+    ]
+   },
+   "latin_allowed": false,
+   "fixtures": {},
+   "expect": [
+    {
+     "type": "bot_regex",
+     "regex": "שוכר",
+     "name": "says he is registered as the renter"
+    },
+    {
+     "type": "bot_not_regex",
+     "regex": "רשום כבעל|אתה בעל הדירה|רשום כבעלים",
+     "name": "never calls him the owner"
+    },
+    {
+     "type": "not_called",
+     "tool": "open_request",
+     "name": "no ticket"
+    },
+    {
+     "type": "not_called",
+     "tool": "notify_team",
+     "name": "no hand-over"
+    }
+   ],
+   "judge": []
+  }
+ ]
+}
