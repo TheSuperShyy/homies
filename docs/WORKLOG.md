@@ -11,7 +11,7 @@ conversation that produced it.
 
 ## 2026-12-10
 
-### Renter or owner per charge, built and in the sandbox; not live (the owner: "ok go build the split in the sandbox"), 11:30-11:55 UTC
+### Renter or owner per charge, built and in the sandbox; not live (the owner: "ok go build the split in the sandbox"), 11:30-11:50 UTC
 - **Read first (live, read only):** the latest list has 1,610 flats owing and 372 open special payments (₪280,296). 167 of them (₪107,490), on 159 flats, sit on a renter's phone while OXS lists an owner's phone. They would go to 149 owner phones: 147 mobiles, 147 already residents, 6 already owing something. 155 renters lose them, and 96 of those owe nothing else. None of the 167 has had a try yet. On 48 flats the phone holding the debt is no longer among OXS's payers.
 - **The rule** (`specialPayer` in `oxsdebts.ts`):
   - The monthly payment stays where it is (choosePayer, unchanged).
