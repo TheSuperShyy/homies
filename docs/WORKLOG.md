@@ -11,6 +11,24 @@ conversation that produced it.
 
 ## 2026-12-10
 
+### The split, tested on the live database and rolled back; nothing kept (the owner: "test it"), 11:55-12:10 UTC
+- **How:** one DO block on the live database (Management API), always ending in `raise exception`. The whole block rolls back, and the result rides out in the error message. A trivial block proved the result comes back first. The block was built from a fresh read-only export (`scripts/oxs_debt_split_export.py`), and its payloads are the sync's own first run, computed with the module's functions: choosePayer, specialPayer, specialsMove, homeFlats. Inside the block:
+  - 050 as written;
+  - today's function's payload on the 159 flats;
+  - the split's payload on the same flats;
+  - the debt agent's words for three sample people from `v_debt_call_queue_person`, with handed_over set as a press would.
+- **When:** at 12:04:45, after the 12:00 sync (idle, backlog 0, no dialer call active), with `lock_timeout` 3 s. 050 took 0.2 s and everything 0.75 s.
+- **Result:**
+  - Today's payload on 050: 303 items written, nothing moved or closed.
+  - The split: 159 flats, 167 special payments moved (₪107,490), all now on the flat's owner, none left on a renter. Nothing closed, no month changed hands or status. 2 people added, and no tries on the moved payments.
+  - 96 renters now owe nothing, and 149 owners owe the specials. 12 people's own flat moved to the flat they now owe on.
+  - The agent's words:
+    - a renter whose only debt was "תשלום מיוחד: הוצאות חריגות - כיסוי גירעון" (600) leaves the call list, and the owner gets it;
+    - "מאי 2020 ודצמבר 2026, וגם תשלום מיוחד: שיפוץ מקלט" (1,888.96) becomes "מאי 2020 ודצמבר 2026" (357) for the renter and "תשלום מיוחד: שיפוץ מקלט" (1,531.96) for the owner.
+  - A third sample is off by ₪58 within its flat, but adds up exactly across flats: that owner takes two flats' specials (2,119 + 1,254), and that renter held three flats with two different owners (2,119 + 598 + 598).
+- **After, read only:** no `special_phone` column and no index; oxs_debt_apply still 044's; the 167 payments still on renters' phones; no person added in the last 30 minutes; the sync idle. The exported rows were deleted.
+- **Not run for real:** the function's own sync loop in Deno. It runs only in the live sync; its rule is the module's tested functions, and the first live run's log line counts `split`.
+
 ### Renter or owner per charge, built and in the sandbox; not live (the owner: "ok go build the split in the sandbox"), 11:30-11:50 UTC
 - **Read first (live, read only):** the latest list has 1,610 flats owing and 372 open special payments (₪280,296). 167 of them (₪107,490), on 159 flats, sit on a renter's phone while OXS lists an owner's phone. They would go to 149 owner phones: 147 mobiles, 147 already residents, 6 already owing something. 155 renters lose them, and 96 of those owe nothing else. None of the 167 has had a try yet. On 48 flats the phone holding the debt is no longer among OXS's payers.
 - **The rule** (`specialPayer` in `oxsdebts.ts`):
