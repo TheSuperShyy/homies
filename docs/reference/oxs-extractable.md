@@ -66,14 +66,15 @@ if it stops holding.
     phone        str    mobile, sometimes null → residents.phone
     email        str    sometimes null      NOT IMPORTED
     isActive     bool   inactive rows are skipped
-    payerType    int    who pays — owner or tenant   NOT IMPORTED
+    payerType    int    1 renter, 2 owner, 3 manager → residents.payer_role (051, 10 Dec)
     orderIndex   int
     job          null   always empty in every building sampled
 
-**Mostly imported.** 7,391 residents came from here. **`email` and `payerType`
-are available and unused** — email is a second channel for payment proof, which
-is an open question with the client; `payerType` decides who a debt call should
-actually reach, owner or renter.
+**Mostly imported.** 7,391 residents came from here. **`email` is available and
+unused**: a second channel for payment proof, which is an open question with the
+client. **`payerType` is imported since 10 Dec** (051, shown on the dashboard's
+Tenants page). Its coding was checked against `/debts`: every 1 was in a flat's
+renters list (98), every 2 in its owners list (254), and the 3s in neither.
 
 ## 3. Apartments — `/buildings/:id/apartments`
 
@@ -257,7 +258,7 @@ categories they actually use. Ours was invented. Theirs should win.
 |---|---|---|
 | 1 | **Import `/service-calls`** — their open tickets, so the agents stop being blind to them | a new sync, plus a merge decision |
 | 2 | **Adopt `facilityCategory` as the ticket vocabulary** — replaces our invented list | mapping table |
-| 3 | **`payerType`** on tenants — owner or renter, decides who a debt call reaches | one field on the existing import |
+| ~~3~~ | ~~**`payerType`** on tenants — owner or renter, decides who a debt call reaches~~ — **imported 10 Dec** (`residents.payer_role`, 051), shown on the Tenants page | was one field on the existing import |
 | 4 | **`legalActions`** — never cold-call someone already in collections | a filter on the queue |
 | 5 | **`automatedCreditFailedMessage`** — a bounced standing order is a different conversation | one field |
 | 6 | **`paymentType`** — how they pay, so the agent stops offering the wrong thing | one field |

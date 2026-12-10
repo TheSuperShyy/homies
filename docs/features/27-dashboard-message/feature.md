@@ -25,6 +25,9 @@ A **Tenants** page in the dashboard's menu (דיירים, `/tenants`), beside th
    - a tenant Chatwoot does not know is added first: the OXS name, the number in E.164 (no 0 after +972), linked
      to the WhatsApp inbox, with the contact panel's שם ב-OXS, בניין and דירה filled in.
 3. A landline (02, 03, 04, 08, 09) has no button; its row says "קווי, בלי וואטסאפ".
+4. **"שוכר או בעלים" (Renter or owner)** on each row (10 Dec; the owner: "ok show renter or owner on the tenants
+   page of course"): שוכר, בעלים, or מנהל נכס for OXS's third kind of payer, as OXS lists the person in that flat.
+   A dash when OXS gives none.
 
 Nothing is sent to anybody from the dashboard. The person writes, or picks a template, in Chatwoot, as
 themselves. Outside WhatsApp's 24 hours from the tenant's last message only a template can start a chat, and
@@ -51,7 +54,10 @@ to a page under Homies' account in Chatwoot.
 
 ## Data
 
-- Reads `residents` (id, name, phone, building, flat) through the staff member's session.
+- Reads `residents` (id, name, phone, building, flat, role) through the staff member's session. The role is
+  `payer_role` (migration 051): OXS's `payerType` on `/buildings/:id/tenants`, 1 renter, 2 owner, 3 manager,
+  written every hour by `scripts/oxs_api_import.py`. A phone listed twice in OXS keeps its first row, so the
+  role is always the one for the flat the row shows.
 - Writes a Chatwoot contact when the tenant has none (admin token). Never a conversation, never a message.
 - Nothing to OXS.
 
@@ -62,6 +68,7 @@ to a page under Homies' account in Chatwoot.
 3. A tenant with no Chatwoot contact gets one, with the OXS name and the three panel fields, and its page opens.
 4. A landline has no button. A failure shows a notice on the page; nothing opens outside Homies' Chatwoot.
 5. Nothing is sent to the tenant.
+6. Each row says renter, owner or property manager, the same as OXS has the person.
 
 `node --test scripts/check_tenants.test.ts scripts/check_chatopen.test.ts scripts/check_sections.test.ts` holds
 the rules in CI.

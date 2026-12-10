@@ -1,7 +1,7 @@
 import { serverClient } from '@/lib/supabase-server';
 import { getLocale, translator, type Key, type Locale } from '@/lib/i18n';
 import { IconAlert, IconChat, IconInbox, IconInfo, IconSearch } from '@/components/icons';
-import { byPlace, canWhatsApp, display, keep, orFor, words, type Tenant } from '@/lib/tenants';
+import { byPlace, canWhatsApp, display, keep, orFor, roleKey, words, type Tenant } from '@/lib/tenants';
 
 // Feature 27 (9 Dec), the Tenants page. Of the chat shortcut, which opens a tenant's chat in Chatwoot from
 // OXS's WhatsApp icon, the owner said on 7 Dec: "no i want that in the voice agent dashboard".
@@ -11,6 +11,9 @@ import { byPlace, canWhatsApp, display, keep, orFor, words, type Tenant } from '
 // Chatwoot page to open: the tenant's latest WhatsApp chat, or their contact page, where Chatwoot's "New
 // message" offers 077's templates. A tenant Chatwoot does not know becomes a contact with the OXS name.
 // Nothing is sent to anybody from here: the person writes, or picks a template, in Chatwoot.
+//
+// Each row says whether the person is the flat's renter or owner (or its manager), as OXS has them (051,
+// 10 Dec; the owner: "ok show renter or owner on the tenants page of course").
 //
 // No client JavaScript, as on the search page: a GET form, the query in the URL, rows rendered here.
 
@@ -41,7 +44,7 @@ export default async function Tenants({ searchParams }: {
   let failed: string | null = null;
   if (ready) {
     // Each word narrows the list: every `or` is applied, so "כהן הרצל" is a Cohen on a Herzl street.
-    let q = serverClient().from('residents').select('id,full_name,phone,building,unit');
+    let q = serverClient().from('residents').select('id,full_name,phone,building,unit,payer_role');
     for (const w of ws) q = q.or(orFor(w));
     const { data, error } = await q.order('building').order('unit').limit(READ);
     if (error) failed = String(error.message ?? error).slice(0, 200);
@@ -96,10 +99,12 @@ export default async function Tenants({ searchParams }: {
               <table>
                 <thead><tr>
                   <th>{t('col.resident')}</th><th>{t('col.phone')}</th>
-                  <th>{t('col.building')}</th><th>{t('col.unit')}</th><th></th>
+                  <th>{t('col.building')}</th><th>{t('col.unit')}</th><th>{t('tenants.role')}</th><th></th>
                 </tr></thead>
                 <tbody>
-                  {rows.map((r) => (
+                  {rows.map((r) => {
+                    const role = roleKey(r.payer_role);
+                    return (
                     <tr key={r.id}>
                       <td dir="auto" data-label={t('col.resident')}>{r.full_name || '—'}</td>
                       <td className="mono" data-label={t('col.phone')}>
@@ -107,6 +112,7 @@ export default async function Tenants({ searchParams }: {
                       </td>
                       <td dir="auto" data-label={t('col.building')}>{r.building || '—'}</td>
                       <td className="mono" data-label={t('col.unit')}>{r.unit || '—'}</td>
+                      <td data-label={t('tenants.role')}>{role ? t(role) : '—'}</td>
                       <td data-label="">
                         {/* A landline has no WhatsApp, so no button: the cell says why. */}
                         {r.phone && canWhatsApp(r.phone) ? (
@@ -119,7 +125,8 @@ export default async function Tenants({ searchParams }: {
                         ) : null}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

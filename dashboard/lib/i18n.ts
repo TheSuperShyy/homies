@@ -487,6 +487,11 @@ const S = {
   'tenants.message':    { he: 'שלח הודעה', en: 'Message' },
   'tenants.messageName':{ he: 'פתיחת הצ׳אט של {name} ב-Chatwoot', en: "Open {name}'s chat in Chatwoot" },
   'tenants.landline':   { he: 'קווי, בלי וואטסאפ', en: 'Landline, no WhatsApp' },
+  // The person's role in OXS (residents.payer_role, OXS's payerType), 10 Dec.
+  'tenants.role':       { he: 'שוכר או בעלים', en: 'Renter or owner' },
+  'tenants.role.renter':{ he: 'שוכר', en: 'Renter' },
+  'tenants.role.owner': { he: 'בעלים', en: 'Owner' },
+  'tenants.role.manager':{ he: 'מנהל נכס', en: 'Property manager' },
   'tenants.how':        { he: 'הצ׳אט נפתח בלשונית חדשה ב-Chatwoot, ושם כותבים את ההודעה. לדייר שעוד אין לו צ׳אט נפתח דף איש הקשר, ומשם שולחים לו הודעה חדשה ובוחרים תבנית. אם עברו יותר מ-24 שעות מההודעה האחרונה של הדייר, וואטסאפ מאפשר לפתוח שיחה רק בתבנית. דייר שעוד לא קיים ב-Chatwoot נוסף לשם עם השם שלו ב-OXS. מהדף הזה עצמו לא נשלח כלום.',
                           en: "The chat opens in a new tab in Chatwoot, where you write the message. A tenant with no chat yet opens on their contact page, where you start a new message and pick a template. More than 24 hours after the tenant's last message, WhatsApp lets a conversation start only with a template. A tenant Chatwoot does not have yet is added with their OXS name. Nothing is sent from this page itself." },
   'tenants.err.notfound':{ he: 'לא מצאנו את הדייר או את מספר הטלפון שלו. כדאי לחפש שוב ולנסות שוב.',
