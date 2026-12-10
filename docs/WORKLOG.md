@@ -9,6 +9,14 @@ conversation that produced it.
 
 ---
 
+## 2026-12-10
+
+### Chat 190: a corner building's second address, read and explained; nothing built yet (Homies via the owner: "check this out"), 08:50-09:05 UTC
+- **Homies:** some corner buildings have two addresses, and tenants sometimes give the one OXS does not have; if they send the other addresses, can the bot recognise them and confirm with the tenant the address Homies uses? The example: "השניים 23 גבעתיים" is "ארלוזורוב 13(ב) רמת גן" in OXS.
+- **Chat 190, read on Chatwoot (phones masked):** the tenant is on file in OXS (her number) as ארלוזורוב 13, רמת גן, flat 38, the contact panel says so. Asked for her name, address and flat (epoch 122), she gave "השניים 23 גבעתיים, דירה 38". Michael offered a cleaning ticket "בהשניים 23 ... דירה 38", she said yes, and open_request found no such street (`buildings` holds only OXS's address: 188 active, no השניים), so he asked her to check the address and nothing was opened. A person opened it by hand at 08:37 UTC.
+- **Why:** `matchBuilding()` in debt-tools knows each building by its one OXS street and number. It is shared by open_request, verify_address, get_balance, get_request_status and rescue, on WhatsApp and on the phone line, so one change there covers all of them.
+- **Proposed, waiting on the owner:** a list of second addresses (from Homies) that `matchBuilding` resolves to the OXS building, with a note in the tool's answer so Michael names the address Homies uses (ticket on ארלוזורוב 13, רמת גן; the tenant told that השניים 23 is that building). This building first; the rest when Homies sends the list. A Hebrew reply for the group was given in chat. Nothing changed.
+
 ## 2026-12-09
 
 ### The 12/09 report (in chat, `/reporter`, about 00:25 Philippine time on 10 Dec), 16:25 UTC
