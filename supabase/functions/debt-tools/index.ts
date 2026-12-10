@@ -77,7 +77,7 @@ import { secondAddressIn, secondAddressNote, secondAddressText, type SecondAddre
 // scripts/check_oxs_debts.test.ts.
 import {
   agrees, choosePayer, flatOf, homeFlats, isMobile, itemsOf, looksWhole, openThisMonth, OXS_BASE, OXS_GAP_MS,
-  RUN_BUDGET_MS, type Flat, type Item,
+  RUN_BUDGET_MS, specialPayer, specialsMove, type Flat, type Item, type Payer,
 } from "./oxsdebts.ts";
 // What a ticket gains after it opens, into its OXS call as notes (28 Nov). Pure, so
 // Node can test it: scripts/check_oxs_notes.test.ts.
@@ -3938,10 +3938,20 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     }
     if (!resident) return { ok: true, found: 0, note: NO_BALANCE_READ };
 
+    // A flat named by its building and number is answered for the whole flat (10 Dec): since the split
+    // its monthly payment and its special payments can be on two people, the renter and an owner, and
+    // the one found above holds one of them. So its rows on any phone, by its OXS id, come with theirs.
+    let flatRef: string | null = null;
+    if (namedFlat) {
+      const { data: hit } = await db.from("oxs_debt_flats").select("apartment_ref")
+        .eq("address", namedFlat.address).eq("number", namedFlat.unit).limit(2);
+      const ref = hit?.length === 1 ? String(hit[0].apartment_ref ?? "") : "";
+      if (/^[A-Za-z0-9_-]+$/.test(ref)) flatRef = ref;
+    }
     let q = db
       .from("charges")
-      .select("period,amount,status,unit,kind,label")
-      .eq("resident_id", resident.id);
+      .select("period,amount,status,unit,kind,label");
+    q = flatRef ? q.or(`resident_id.eq.${resident.id},apartment_ref.eq.${flatRef}`) : q.eq("resident_id", resident.id);
     if (askedUnit !== null) q = q.eq("unit", askedUnit);
     const { data: charges, error } = await q.order("period", { ascending: true, nullsFirst: false });
     if (error) return { ok: false, error: error.message };
@@ -5733,9 +5743,14 @@ async function allRows(table: string, columns: string): Promise<any[]> {
   return out;
 }
 
-/** One flat's items written into charges (044's oxs_debt_apply). Throws on a database error. */
+/**
+ * One flat's items written into charges (044's oxs_debt_apply, 050's since 10 Dec). Throws on a database
+ * error. The monthly payment goes on `phone`, the special payments on `special_phone` (specialPayer),
+ * which is `phone` again when OXS lists no owner to take them.
+ */
 async function oxsApplyFlat(p: {
   ref: string; phone: string | null; name: string; building: string; unit: string; home: boolean;
+  special_phone: string | null; special_name: string; special_home: boolean;
   fp: string | null; items: Item[]; overdue?: number; with_month?: number;
 }): Promise<Record<string, any>> {
   const { data, error } = await db.rpc("oxs_debt_apply", { p });
@@ -5797,7 +5812,7 @@ async function oxsDebtsSync(): Promise<Record<string, unknown>> {
   let pending: number | null = null;
   let clear = false;
   let error: string | null = null;
-  let done = 0, failed = 0, mismatched = 0, written = 0, closed = 0;
+  let done = 0, failed = 0, mismatched = 0, written = 0, closed = 0, split = 0;
   try {
     const { data: st } = await db.from("oxs_debt_state").select("owing").eq("id", 1).maybeSingle();
     const listed = await oxsDebtGet("/debts");
@@ -5820,17 +5835,32 @@ async function oxsDebtsSync(): Promise<Record<string, unknown>> {
     pending = backlog.length;
 
     // The phone each flat is on: the one it is on now if OXS still lists it, else the one the old
-    // estimate called, else the first payer (a renter's mobile first).
-    const stored = new Map<string, string | null>();
-    for (const r of await allRows("oxs_debt_flats", "apartment_ref,phone")) {
-      stored.set(String(r.apartment_ref), r.phone ?? null);
+    // estimate called, else the first payer (a renter's mobile first). Since 10 Dec that is the monthly
+    // payment's phone; the special payments go to an owner's (specialPayer), and stay there once moved.
+    const stored = new Map<string, { phone: string | null; special: string | null }>();
+    for (const r of await allRows("oxs_debt_flats", "apartment_ref,phone,special_phone")) {
+      stored.set(String(r.apartment_ref), { phone: r.phone ?? null, special: r.special_phone ?? null });
     }
     const legacy = new Map(backlog.map((b) => [b.ref, b.legacy_phone ?? null]));
-    const payerOf = new Map(flats.map((f) => [f.ref, choosePayer(f.payers, stored.get(f.ref), legacy.get(f.ref))]));
-    const home = homeFlats(flats, (f) => payerOf.get(f.ref)?.phone ?? null);
+    const partsOf = new Map(flats.map((f) => {
+      const was = stored.get(f.ref);
+      const monthly = choosePayer(f.payers, was?.phone, legacy.get(f.ref));
+      return [f.ref, { monthly, special: specialPayer(f.payers, monthly, was?.special) }];
+    }));
+    // A phone's own flat counts the flats it holds special payments on, where it owes them.
+    const home = homeFlats(flats, (f) => [
+      partsOf.get(f.ref)?.monthly?.phone, f.special > 0 ? partsOf.get(f.ref)?.special?.phone : null,
+    ]);
     const byRef = new Map(flats.map((f) => [f.ref, f]));
+    // The split (10 Dec): a flat whose special payments are on another phone than specialPayer gives is
+    // read again after the backlog, without waiting for its totals to change. The first runs after it
+    // goes live move the ones on a renter's phone (159 flats on 10 Dec), a run's budget at a time.
+    const queued = new Set(backlog.map((b) => b.ref));
+    const moving = flats.filter((f) =>
+      !queued.has(f.ref) && specialsMove(f, stored.get(f.ref), partsOf.get(f.ref)?.special?.phone));
+    const work = [...backlog.map((b) => ({ ref: b.ref, split: false })), ...moving.map((f) => ({ ref: f.ref, split: true }))];
 
-    for (const b of backlog) {
+    for (const b of work) {
       if (Date.now() - started > RUN_BUDGET_MS) break;
       const f = byRef.get(b.ref);
       if (!f) continue;
@@ -5842,16 +5872,23 @@ async function oxsDebtsSync(): Promise<Record<string, unknown>> {
         // written, as OXS gives it month by month; the count is in the run's log line.
         // Against the total with this month since 7 Dec: itemsOf writes this month too.
         if (!agrees(got, f.with_month)) mismatched++;
-        const payer = payerOf.get(f.ref) ?? null;
+        const payer = partsOf.get(f.ref)?.monthly ?? null;
+        const special = partsOf.get(f.ref)?.special ?? payer;
         const res = await oxsApplyFlat({
           ref: f.ref, phone: payer?.phone ?? null, name: payer?.name ?? "", building: f.address, unit: f.number,
-          home: Boolean(payer && home.get(payer.phone) === f.ref), fp: f.fp, items: got.items,
-          overdue: f.overdue, with_month: f.with_month,
+          home: Boolean(payer && home.get(payer.phone) === f.ref),
+          special_phone: special?.phone ?? null, special_name: special?.name ?? "",
+          special_home: Boolean(special && home.get(special.phone) === f.ref),
+          fp: f.fp, items: got.items, overdue: f.overdue, with_month: f.with_month,
         });
         written += Number(res.written ?? 0);
         closed += Number(res.closed ?? 0) + Number(res.legacy ?? 0);
-        done++;
-        pending--;
+        if (b.split) {
+          split++;
+        } else {
+          done++;
+          pending--;
+        }
       } catch (e) {
         const why = String((e as Error)?.message ?? e);
         if (why.startsWith("oxs 429")) throw e;
@@ -5873,7 +5910,7 @@ async function oxsDebtsSync(): Promise<Record<string, unknown>> {
     fin = { error: String(e).slice(0, 200) };
   }
   const out = {
-    ok: !error, owing, overdue: overdueFlats, detailed: done, failed, mismatched, backlog: pending,
+    ok: !error, owing, overdue: overdueFlats, detailed: done, failed, mismatched, backlog: pending, split,
     written, closed, finish: fin, ms: Date.now() - started, ...(error ? { error } : {}),
   };
   console.log("oxs debts sync", JSON.stringify(out));
@@ -5885,16 +5922,20 @@ async function oxsDebtsSync(): Promise<Record<string, unknown>> {
  * the Dialer page. `typed` also finds a flat on which the number is any payer OXS lists, and puts
  * the flat's debt on it, since the person being called is the one the call is about. Never throws.
  * `flats` is how many were read; `owed` what the phone owes afterwards, from charges.
+ *
+ * Since 10 Dec (the split) a flat's monthly payment and its special payments can be on two phones. A
+ * phone is refreshed for the flats it holds either on; each part stays where it is (specialPayer). A
+ * typed number takes the monthly payment, and when it is an owner's the special payments come with it.
  */
 async function oxsRefreshPhone(phone: string, typed: boolean): Promise<{
   ok: boolean; flats: number; owed: number; name?: string; error?: string;
 }> {
   try {
-    const cols = "apartment_ref,address,number,phone,phones,payers,fingerprint";
+    const cols = "apartment_ref,address,number,phone,special_phone,phones,payers,fingerprint";
     const q = db.from("oxs_debt_flats").select(cols);
     const { data: flats, error } = await (typed
-      ? q.or(`phone.eq.${phone},phones.cs.{${phone}}`)
-      : q.eq("phone", phone)).limit(6);
+      ? q.or(`phone.eq.${phone},special_phone.eq.${phone},phones.cs.{${phone}}`)
+      : q.or(`phone.eq.${phone},special_phone.eq.${phone}`)).limit(6);
     if (error) throw new Error(`flats: ${error.message}`);
     let n = 0;
     let name: string | undefined;
@@ -5902,11 +5943,17 @@ async function oxsRefreshPhone(phone: string, typed: boolean): Promise<{
       if (n > 0) await oxsPause(OXS_GAP_MS);
       const detail = await oxsDebtGet(`/apartments/${encodeURIComponent(String(f.apartment_ref))}/debts?lean=true`);
       const got = itemsOf(detail, new Date());
-      const me = (Array.isArray(f.payers) ? f.payers : []).find((p: any) => p?.phone === phone);
+      const payers: Payer[] = Array.isArray(f.payers) ? f.payers : [];
+      const me = payers.find((p) => p?.phone === phone);
       if (!name && me?.name) name = String(me.name);
+      const on = typed || !f.phone || f.phone === phone ? phone : String(f.phone);
+      const monthly: Payer = payers.find((p) => p?.phone === on) ?? { phone: on, name: "", role: "renter" };
+      const special = specialPayer(payers, monthly, f.special_phone ?? null) ?? monthly;
       await oxsApplyFlat({
-        ref: String(f.apartment_ref), phone, name: String(me?.name ?? ""), building: String(f.address ?? ""),
-        unit: String(f.number ?? ""), home: false, fp: f.fingerprint ?? null, items: got.items,
+        ref: String(f.apartment_ref), phone: monthly.phone, name: String(monthly.name ?? ""),
+        building: String(f.address ?? ""), unit: String(f.number ?? ""), home: false,
+        special_phone: special.phone, special_name: String(special.name ?? ""), special_home: false,
+        fp: f.fingerprint ?? null, items: got.items,
       });
       n++;
     }

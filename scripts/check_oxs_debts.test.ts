@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   agrees, choosePayer, cleanName, e164, fingerprint, flatOf, homeFlats, isMobile, israelMonth, itemsOf,
-  looksWhole, openThisMonth, payersOf,
+  looksWhole, openThisMonth, payersOf, specialPayer, specialsMove,
 } from "../supabase/functions/debt-tools/oxsdebts.ts";
 
 // 25 Nov 2026, 12:00 in Israel: November is this month, so it is not overdue yet.
@@ -67,6 +67,56 @@ test("the flat stays on the phone it is on, while OXS still lists that phone", (
   assert.equal(choosePayer(payers, "+972500000000", "+972521111111")?.phone, "+972521111111");
   assert.equal(choosePayer(payers, "+972500000000", null)?.phone, "+972542222222");
   assert.equal(choosePayer([], "+972521111111", null), null);
+});
+
+// 10 Dec (Yonatan, via the owner: "ok go build the split in the sandbox"): the renter pays the monthly payment,
+// the owner the special payments, so each is raised with the one who pays it.
+const RENTER = { phone: "+972542222222", name: "שוכרת", role: "renter" as const };
+const RENTER_LANDLINE = { phone: "+97248000000", name: "שוכרת", role: "renter" as const };
+const OWNER = { phone: "+972521111111", name: "בעלים", role: "owner" as const };
+const OWNER2 = { phone: "+972533333333", name: "בעלים שני", role: "owner" as const };
+const OWNER_LANDLINE = { phone: "+97236000000", name: "בעלים", role: "owner" as const };
+
+test("special payments go to an owner; the monthly payment stays with the renter", () => {
+  const payers = [RENTER, OWNER, RENTER_LANDLINE, OWNER_LANDLINE];
+  assert.equal(specialPayer(payers, RENTER)?.phone, OWNER.phone);
+  // A renter with only a landline: the owner still takes the specials, a mobile first.
+  assert.equal(specialPayer([OWNER, RENTER_LANDLINE, OWNER_LANDLINE], RENTER_LANDLINE)?.phone, OWNER.phone);
+  // An owner with only a landline is still the owner.
+  assert.equal(specialPayer([RENTER, OWNER_LANDLINE], RENTER)?.phone, OWNER_LANDLINE.phone);
+});
+
+test("special payments stay with the monthly payer when that is an owner, or when OXS lists no owner", () => {
+  // The flat is on an owner (no renter, or staff typed the owner): the specials stay with that owner.
+  assert.equal(specialPayer([OWNER2, OWNER], OWNER)?.phone, OWNER.phone);
+  assert.equal(specialPayer([RENTER, OWNER, OWNER2], OWNER2)?.phone, OWNER2.phone);
+  // Only a renter: as before, everything on the renter.
+  assert.equal(specialPayer([RENTER], RENTER)?.phone, RENTER.phone);
+  assert.equal(specialPayer([], null), null);
+});
+
+test("special payments stay on the phone that holds them while OXS still lists it", () => {
+  const payers = [RENTER, OWNER, OWNER2];
+  assert.equal(specialPayer(payers, RENTER, OWNER2.phone)?.phone, OWNER2.phone);
+  // A phone OXS no longer lists, or the monthly payer's own (the fallback before an owner was listed): by the rule.
+  assert.equal(specialPayer(payers, RENTER, "+972500000000")?.phone, OWNER.phone);
+  assert.equal(specialPayer(payers, RENTER, RENTER.phone)?.phone, OWNER.phone);
+  assert.equal(specialPayer(payers, RENTER, null)?.phone, OWNER.phone);
+});
+
+test("a flat is moved now when its special payments are on another phone than the rule gives", () => {
+  const owes = { special: 500, with_month: 1300 };
+  // The first run after the split: on the renter's phone (no special_phone yet), the rule says the owner.
+  assert.equal(specialsMove(owes, { phone: RENTER.phone, special: null }, OWNER.phone), true);
+  // Moved already, or the rule keeps them with the monthly payer.
+  assert.equal(specialsMove(owes, { phone: RENTER.phone, special: OWNER.phone }, OWNER.phone), false);
+  assert.equal(specialsMove(owes, { phone: OWNER.phone, special: null }, OWNER.phone), false);
+  // No special payment open, nothing owed, never written, or no payer: the backlog's business, not this.
+  assert.equal(specialsMove({ special: 0, with_month: 1300 }, { phone: RENTER.phone, special: null }, OWNER.phone), false);
+  assert.equal(specialsMove({ special: 500, with_month: 0 }, { phone: RENTER.phone, special: null }, OWNER.phone), false);
+  assert.equal(specialsMove(owes, undefined, OWNER.phone), false);
+  assert.equal(specialsMove(owes, { phone: null, special: null }, OWNER.phone), false);
+  assert.equal(specialsMove(owes, { phone: RENTER.phone, special: null }, null), false);
 });
 
 test("the fingerprint changes with the totals, not with the order OXS lists them in", () => {
@@ -161,8 +211,14 @@ test("a GET /debts row as the sync keeps it", () => {
   assert.equal(f?.payers[0].name, "דנה");
   assert.equal(f?.overdue, 1200);
   assert.equal(f?.with_month, 1642);
+  assert.equal(f?.special, 0);
   assert.equal(flatOf(row, () => undefined)?.address, "החיל 3, רמת גן");
   assert.equal(flatOf({}, () => undefined), null);
+  // 10 Dec: what its open special payments come to, from the total, else the payments added up.
+  assert.equal(flatOf({ ...row, specialPaymentsDebt: 500 }, () => undefined)?.special, 500);
+  const listed = { ...row, specialPaymentsDebt: undefined,
+    specialPayments: [{ _id: "s1", amount: 300, debt: null }, { _id: "s2", amount: 250, debt: 200 }] };
+  assert.equal(flatOf(listed, () => undefined)?.special, 500);
 });
 
 test("each phone's own flat is the one it owes most on", () => {
@@ -186,6 +242,18 @@ test("a phone whose only debt is this month's has that flat as its own; a late f
   assert.equal(home.get("+972501"), "a");
   assert.equal(home.get("+972502"), "b");
   assert.equal(home.has("+972503"), false);
+});
+
+// 10 Dec: a flat can be on two phones, its monthly payment on the renter's and its special payments on an owner's.
+test("a flat on two phones counts for both; one phone given twice counts once", () => {
+  const mk = (ref: string, overdue: number) => ({ ref, building_ref: "", address: "", number: "", phones: [],
+    payers: [], overdue, with_month: overdue, special: 0, fp: "" });
+  const flats = [mk("a", 900), mk("b", 300)];
+  const on: Record<string, Array<string | null>> = { a: ["+972501", "+972509"], b: ["+972509", "+972509"] };
+  const home = homeFlats(flats, (f) => on[f.ref]);
+  assert.equal(home.get("+972501"), "a");
+  assert.equal(home.get("+972509"), "a");
+  assert.equal(homeFlats(flats, () => [null, undefined]).size, 0);
 });
 
 test("a list far shorter than the last one is not read as everyone having paid", () => {
