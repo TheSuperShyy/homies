@@ -11,6 +11,18 @@ conversation that produced it.
 
 ## 2026-12-10
 
+### Renter or owner on the Tenants page, built; PR #61 open, 051 not applied yet (the owner: "ok show renter or owner on the tenants page of course"), 13:20 UTC on
+- **Asked first:** "so can we use what oxs use?" The split already does: its renter/owner mark is OXS's own renters and owners lists. A read-only look at `/debts` and one flat's detail found no payer on any charge (a special payment carries `_id, amount, debt, description`), so "specials to the owner" is Homies' rule on OXS's lists. OXS's other mark, `isMain` on the payment link, mints a new link per read.
+- **Source:** OXS's `/buildings/:id/tenants`, which the hourly import (`scripts/oxs_api_import.py`) already reads, gives every person a `payerType`; the import dropped it. `/debts`' lists cover only flats that owe, so they are not the source.
+- **Coding checked, read only:** the spec gives 1 tenant, 2 owner, 3 manager only for the payment link. In the 8 buildings with the most owing flats (494 tenant rows, 2 / 1 / 3 = 336 / 149 / 9), every 1 was in `/debts`' renters lists (98 people), every 2 in its owners lists (254), and the nine 3s in neither; no one sits in both lists. This entry's earlier line (11:30) called 3 a contact person; the spec says manager.
+- **The change** (`feat/tenant-role` from main, worktree `D:/work/Homie-role`, d85fa38, PR #61):
+  - migration `supabase/051_residents_payer_role.sql`: `residents.payer_role` (`renter`, `owner`, `manager`, or null), one nullable column and its check;
+  - the import writes it; a phone listed twice keeps its first row, so the role is the flat the row shows; an owner added from `/debts` is `owner`; a counts-only `roles:` line in its report;
+  - the page: a "שוכר או בעלים" column (שוכר, בעלים, מנהל נכס, or a dash), `roleKey()` in `dashboard/lib/tenants.ts`;
+  - feature 27's docs and `docs/reference/oxs-extractable.md` (payerType imported).
+- **Checked, free:** `check_tenants` 11/11, the mapping 8 cases, `tsc` clean, function syntax, compileall, name-flow. Three `check_route` tests fail in this Windows checkout on unchanged main too (CRLF; they compare texts character for character), so not this change; CI runs on Linux. **CI on #61 green at 13:32 UTC** (`checks` 16 s, those three included), and Vercel built the dashboard's preview.
+- **Blocked:** applying 051 live (`supabase_sql.py ... --apply`) was refused by the session's permission check. 051 has to be on the database before #61 merges: the import writes the column and the page reads it, so both would fail without it.
+
 ### The split, tested on the live database and rolled back; nothing kept (the owner: "test it"), 12:00-12:07 UTC
 - **How:** one DO block on the live database (Management API), always ending in `raise exception`. The whole block rolls back, and the result rides out in the error message. A trivial block proved the result comes back first. The block was built from a fresh read-only export (`scripts/oxs_debt_split_export.py`), and its payloads are the sync's own first run, computed with the module's functions: choosePayer, specialPayer, specialsMove, homeFlats. Inside the block:
   - 050 as written;
