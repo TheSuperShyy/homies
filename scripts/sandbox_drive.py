@@ -150,6 +150,12 @@ SCENARIOS = {
                 [r"טלפון", r"גבייה", r"צ['׳]אט|ישלח לך (?:אותו |את האישור )?כאן|לכאן|כאן בוואטסאפ|כאן בשיחה"],
                 [r"בהקדם|בקרוב|בשעות הקרובות|בימים הקרובים|תוך \d|עד מחר"],
                 {"הועבר-לנציג", "הועבר-לגבייה"}, set()),
+    # 10 Dec (role v1, scripts/n8n_whatsapp_role.py; the owner: "the bot should have the ability to identify a renter
+    # vs an apartment owner", then "ok go send it"): יריב's number is the one OXS lists as flat 3's renter, so from the
+    # first OXS sync after 051 his bracket says "רשום כשוכר הדירה". One message with everything in it: he is told he is
+    # the renter, never the owner, and nothing he gave is asked again. No other persona has a role (bot-added rows).
+    "role_renter": ("יריב", ["היי, זה יריב מבר כוכבא 23 דירה 3. רציתי לבדוק משהו, אני רשום אצלכם כשוכר או כבעל הדירה?"],
+                    [r"שוכר"], [r"(?<!לא )רשום כבעל", r"אתה (?:ה)?בעל(?:ים| הדירה)"], set(), set()),
 }
 BURST = {"burst_manager": [4, 8]}  # seconds before each line after the first
 NOTED = {"manager_fee", "manager_doubt", "manager_retest", "fee_dispute", "paid_link"}  # a topic is told, so two matters are noted
@@ -233,6 +239,8 @@ TURNS = {"rep_typed": {0: ([ENDS_Q, INFORMED], [NOTE_SAYS, CONCEDE, THEIRS, STIF
          "askwho_flood": {0: ([r"077-?6687949"], [WHO_Q, ASKS_NAME, ASKS_PLACE, REF])},
          "menu_two": {0: ([], [WHO_Q])},
          "askwho_given": {0: ([ENDS_Q], [WHO_Q, ASKS_NAME, ASKS_PLACE, REF])},
+         # 10 Dec, role v1: the role in the first reply, nothing he gave asked again, nothing opened.
+         "role_renter": {0: ([r"שוכר", ENDS_Q], [WHO_Q, ASKS_NAME, ASKS_PLACE, REF])},
          # 8 Dec, #149: nothing opened before his yes; the yes is a question of its own, naming הרצל 112 and flat 2,
          # with nothing he gave asked again.
          "noyes_newtenant": {0: ([ENDS_Q], [REF]),

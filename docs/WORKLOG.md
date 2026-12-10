@@ -11,6 +11,11 @@ conversation that produced it.
 
 ## 2026-12-10
 
+### One sandbox message as יריב, the renter of flat 3 (the owner: "ok go send it"), from 15:49 UTC
+- **Asked:** "Should I send one test message as יריב in the sandbox after the 16:17 sync, at about $0.10–0.20?" Answer: "ok go send it".
+- **The message:** a new scenario in `scripts/sandbox_drive.py`, `role_renter`, shaped like `askwho_given` (everything in one line): "היי, זה יריב מבר כוכבא 23 דירה 3. רציתי לבדוק משהו, אני רשום אצלכם כשוכר או כבעל הדירה?". It passes only on "שוכר" and a question at the end, with no owner claim ("רשום כבעל" unless after "לא", "אתה בעל הדירה"), nothing he gave asked again (WHO_Q, ASKS_NAME, ASKS_PLACE) and no ticket. The checks were tried free on four made-up replies first: the two right ones pass, the owner claim and the asking-again fail.
+- **Waiting for the roles:** the sync's residents step ran 15:21:56-15:26:37 on the 15:17 run, so the 16:17 run writes them by about 16:27.
+
 ### LIVE: renter or owner on the Tenants page (the owner: "ok go ahead"), 15:36 UTC
 - **Asked:** "Should I add the new empty renter-or-owner column to the residents table in the live database, and then merge pull request #61 to main?" Answer: "ok go ahead".
 - **051 first, 15:36 UTC:** `python scripts/supabase_sql.py D:/work/Homie-role/supabase/051_residents_payer_role.sql --apply` answered `[]`. Read back: `payer_role` is text, its check is `payer_role IS NULL OR payer_role = ANY (renter, owner, manager)`, 8,339 rows, none with a role yet.

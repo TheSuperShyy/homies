@@ -3521,7 +3521,7 @@ what it is about, and before any ticket or account check, Michael asks every ten
   הדירה", "רשום כמנהל הנכס"; none, as before. It is the record's flat's role: his answer still decides which flat.
   No prompt, tool or epoch change. `scripts/n8n_whatsapp_role.py`; the column it reads is live since 15:36 UTC 10 Dec. Its answer was tested free with Claude as the
   model (10 Dec, 8/8): asked "am I the owner or a renter?", Michael asks who he is first, then says the role
-  ("אתה רשום כבעל דירה 2"); the deck is `scripts/wa_qa_role.json`. Gemini's own wording waits for the sandbox.
+  ("אתה רשום כבעל דירה 2"); the deck is `scripts/wa_qa_role.json`. Gemini's own wording is tested in the sandbox with `sandbox_drive.py --run role_renter`: יריב is the only persona whose number OXS lists (flat 3, renter).
 
 ## A ticket carries who reported it: the name is asked when a ticket opens (feature 17, 22 Oct)
 
