@@ -82,6 +82,8 @@ DOCLINK = os.path.join(ROOT, "supabase", "functions", SLUG, "doclink.ts")
 # 9 Dec (feature 27): the dashboard's "Message" button, also imported by index.ts. Its first deploy was
 # refused without it (HTTP 400, "Module not found ... chatopen.ts"), and the live function stayed as it was.
 CHATOPEN = os.path.join(ROOT, "supabase", "functions", SLUG, "chatopen.ts")
+# 10 Dec: corner buildings' second addresses (Homies, chat 190), imported by index.ts.
+ADDRESSES = os.path.join(ROOT, "supabase", "functions", SLUG, "addresses.ts")
 API = "https://api.supabase.com"
 
 # api.supabase.com sits behind Cloudflare, which rejects urllib's default
@@ -117,7 +119,7 @@ def differs_from_main():
     """
     subprocess.run(["git", "-C", ROOT, "fetch", "-q", "origin", "main"], check=True)
     stale = []
-    for path in (SRC, IDENTITY, ROUTE, NAMES, PAYLINK, DIALER, OXSDEBTS, OXSNOTES, DOCLINK, CHATOPEN):
+    for path in (SRC, IDENTITY, ROUTE, NAMES, PAYLINK, DIALER, OXSDEBTS, OXSNOTES, DOCLINK, CHATOPEN, ADDRESSES):
         rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
         r = subprocess.run(["git", "-C", ROOT, "show", "origin/main:" + rel],
                            capture_output=True)
@@ -227,15 +229,16 @@ def main():
     oxsnotes_src = open(OXSNOTES, encoding="utf-8").read()
     doclink_src = open(DOCLINK, encoding="utf-8").read()
     chatopen_src = open(CHATOPEN, encoding="utf-8").read()
+    addresses_src = open(ADDRESSES, encoding="utf-8").read()
     files = [("index.ts", src), ("identity.ts", identity_src),
              ("route.ts", route_src), ("names.ts", names_src), ("paylink.ts", paylink_src),
              ("dialer.ts", dialer_src), ("oxsdebts.ts", oxsdebts_src), ("oxsnotes.ts", oxsnotes_src),
-             ("doclink.ts", doclink_src), ("chatopen.ts", chatopen_src)]
+             ("doclink.ts", doclink_src), ("chatopen.ts", chatopen_src), ("addresses.ts", addresses_src)]
     print("files          index.ts %d chars, identity.ts %d chars, route.ts %d chars, names.ts %d chars, "
           "paylink.ts %d chars, dialer.ts %d chars, oxsdebts.ts %d chars, oxsnotes.ts %d chars, doclink.ts %d chars, "
-          "chatopen.ts %d chars"
+          "chatopen.ts %d chars, addresses.ts %d chars"
           % (len(src), len(identity_src), len(route_src), len(names_src), len(paylink_src),
-             len(dialer_src), len(oxsdebts_src), len(oxsnotes_src), len(doclink_src), len(chatopen_src)))
+             len(dialer_src), len(oxsdebts_src), len(oxsnotes_src), len(doclink_src), len(chatopen_src), len(addresses_src)))
 
     print("project        %s" % ref)
     print("function       %s  (%d lines, verify_jwt=false)" % (SLUG, src.count("\n")))
