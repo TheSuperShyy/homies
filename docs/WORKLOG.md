@@ -11,6 +11,14 @@ conversation that produced it.
 
 ## 2026-12-10
 
+### Renter or owner, tested on the live database and rolled back; nothing kept (the owner: "test"), 14:04-14:15 UTC
+- **How:** the split's way, but with psycopg (`SUPABASE_DB_URL`): one transaction, `lock_timeout` 3 s, never a commit, `rollback()` in `finally`. Before it, the PR's own `fetch_all()` (`D:/work/Homie-role`, run with ROOT pointed at this checkout for the `.env`) walked OXS read only, 14:05-14:11, ahead of the 14:17 sync on the same key.
+- **The walk:** 8,065 tenants with a phone; roles: renter 3,185, owner 4,741, manager 132, none 7.
+- **Inside the transaction (14:12):** 051 as written in 0.54 s, then the import's statement word for word (cut from the PR's file) with those rows in 0.95 s. 8,339 residents before and after; by role: owner 4,741, renter 3,185, manager 132, none 281 (279 OXS rows this walk no longer lists, and 2 numbers the bot added). Bar Kochba 23: flats 1 and 2 owner, flat 3 renter, the two bot-added numbers (one the owner's +63) none. Rolled back after 1.76 s.
+- **After, read only:** no `payer_role` column, no check, 8,339 residents.
+- **The bot's note, its new code run on those rows:** "[הפונה מזוהה במערכת: אסף, בר כוכבא 23, תל אביב - יפו, דירה 2, רשום כבעל הדירה.]", flat 1 the same, flat 3 "…דירה 3, רשום כשוכר הדירה.]", and the two bot-added numbers as before, with no role.
+- **Not tested:** Gemini's reply with the note: the sandbox needs the column (or a paid run on stand-in rows). The files with names and phones were deleted.
+
 ### The WhatsApp bot knows a renter from an owner: built and checked, not in the sandbox yet, waiting on 051 (the owner: "ok that is good but i mean the bot should have the ability to identify a renter vs an apartment owner"), 13:45-14:00 UTC
 - **The change** (`scripts/n8n_whatsapp_role.py`, role v1): `Who is writing?` reads `payer_role` too, and `Add who` says it in the bracket the model already gets under every message: "[הפונה מזוהה במערכת: אסף, בר כוכבא 23, דירה 2, רשום כבעל הדירה.]", "רשום כשוכר הדירה", "רשום כמנהל הנכס"; with no role, the bracket is as before. The prompt, the tools and the memory stay: the askwho paragraph still has every tenant asked who he is and his answer deciding, and old brackets in a buffer do not contradict the new one, so no epoch and nobody's conversation starts over.
 - **Checked, free:**
