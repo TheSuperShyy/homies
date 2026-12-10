@@ -3,8 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  callNumberOf, flagOf, isProbeCall, payerFor, phoneOf, reporterLine, reporterNameOf, requiredChannels,
-  sipUserOf, ticketGate,
+  callerOnFile, callNumberOf, flagOf, isProbeCall, LISTED_AS, payerFor, phoneOf, reporterLine, reporterNameOf,
+  requiredChannels, sipUserOf, ticketGate,
 } from "../supabase/functions/debt-tools/identity.ts";
 
 // 29 Nov: a flat with an owner and a tenant in OXS. Made-up names and numbers.
@@ -142,4 +142,40 @@ test("isProbeCall: check_tools.py's ids, nothing else", () => {
   assert.equal(isProbeCall("wa:972501234567"), false);
   assert.equal(isProbeCall("019a2b3c-real-vapi-call"), false);
   assert.equal(isProbeCall(undefined), false);
+});
+
+// 10 Dec, role v1 on the phone: what the incoming agent hears about the number it is called from.
+const BK = "בר כוכבא 23, תל אביב - יפו";
+
+test("callerOnFile: a renter, an owner and a property manager, in the WhatsApp bracket's words", () => {
+  assert.deepEqual(callerOnFile([{ building: BK, unit: "3", payer_role: "renter" }]),
+    { found: true, flats: [{ building: BK, apartment: "3", listed_as: "שוכר הדירה" }] });
+  assert.deepEqual(callerOnFile([{ building: BK, unit: "2", payer_role: "owner" }]),
+    { found: true, flats: [{ building: BK, apartment: "2", listed_as: "בעל הדירה" }] });
+  assert.equal((callerOnFile([{ building: BK, unit: "5", payer_role: "manager" }]) as any).flats[0].listed_as,
+    "מנהל הנכס");
+  assert.deepEqual(Object.keys(LISTED_AS).sort(), ["manager", "owner", "renter"]);
+});
+
+test("callerOnFile: no role on file is null, never a guess", () => {
+  for (const role of [null, undefined, "", "tenant", "1"]) {
+    assert.deepEqual(callerOnFile([{ building: BK, unit: "2", payer_role: role }]),
+      { found: true, flats: [{ building: BK, apartment: "2", listed_as: null }] });
+  }
+});
+
+test("callerOnFile: nothing on file, or rows with no flat, is found false", () => {
+  assert.deepEqual(callerOnFile([]), { found: false });
+  assert.deepEqual(callerOnFile([{ building: "", unit: "", payer_role: "owner" }]), { found: false });
+});
+
+test("callerOnFile: several flats each once, and a duplicate row fills a missing role", () => {
+  const got = callerOnFile([
+    { building: BK, unit: "2", payer_role: null },
+    { building: BK, unit: "2", payer_role: "owner" },
+    { building: "הרצל 112, רמת גן", unit: "7", payer_role: "renter" },
+  ]) as any;
+  assert.equal(got.flats.length, 2);
+  assert.deepEqual(got.flats[0], { building: BK, apartment: "2", listed_as: "בעל הדירה" });
+  assert.equal(got.flats[1].listed_as, "שוכר הדירה");
 });

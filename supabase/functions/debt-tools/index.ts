@@ -51,8 +51,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 // Who is calling and what a ticket still needs (feature 17, 22 Oct). Pure, so
 // Node can test it: scripts/check_identity.test.ts.
 import {
-  callNumberOf, flagOf, isProbeCall, payerFor, phoneOf, reporterLine, reporterNameOf, requiredChannels,
-  ticketGate,
+  callerOnFile, callNumberOf, flagOf, isProbeCall, payerFor, phoneOf, reporterLine, reporterNameOf,
+  requiredChannels, ticketGate,
 } from "./identity.ts";
 // How long the caller waits for the debt call's payment link (10 Nov). Pure, so
 // Node can test it: scripts/check_paylink.test.ts.
@@ -5010,6 +5010,27 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
     );
 
     return { ok: true, charges_bumped: ctx.charges.length };
+  },
+
+  /**
+   * What the record lists for the number this call comes from (10 Dec, role v1 on the phone; the
+   * owner: "ok do the phone agent too"). On WhatsApp `Add who` puts it in a bracket under every
+   * message (scripts/n8n_whatsapp_role.py); a call has no bracket, so the incoming agent asks this
+   * when it matters whether the caller is the flat's renter or its owner, or when he asks how he is
+   * registered. Each flat on file for the number and what the person is listed as there
+   * (`callerOnFile`, OXS's payerType in `residents.payer_role`).
+   *
+   * Only the call's own number, as for a standing order (`standingOrderByCall`): a number said on
+   * the call is never looked up, so nobody hears what is on file for someone else's. No name: the
+   * agent asks for it as it always has. Read-only, no row, no note.
+   */
+  async caller_on_file(_args, ctx) {
+    const phone = ctx.callerPhone;
+    if (!phone) return { ok: true, found: false, reason: "no_number" };
+    const { data, error } = await db.from("residents").select("building,unit,payer_role")
+      .eq("phone", phone).limit(5);
+    if (error) return { ok: false, error: error.message };
+    return { ok: true, ...callerOnFile(data ?? []) };
   },
 
   /**

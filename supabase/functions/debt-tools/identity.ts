@@ -166,3 +166,40 @@ export function payerFor<T extends { phone?: string | null }>(rows: T[], reporte
   const hits = rows.filter((r) => tail(r.phone) === mine);
   return hits.length === 1 ? hits[0] : null;
 }
+
+/**
+ * What the record lists a person as in a flat (10 Dec, role v1): OXS's payerType, which the hourly
+ * import keeps in `residents.payer_role` (migration 051). The same words as WhatsApp's bracket
+ * (scripts/n8n_whatsapp_role.py: "רשום כשוכר הדירה", "רשום כבעל הדירה", "רשום כמנהל הנכס").
+ */
+export const LISTED_AS: Record<string, string> = {
+  renter: "שוכר הדירה",
+  owner: "בעל הדירה",
+  manager: "מנהל הנכס",
+};
+
+/**
+ * The rows on file for the number a call comes from, as the incoming phone agent hears them
+ * (10 Dec; the owner: "ok do the phone agent too"). WhatsApp's `Add who` puts the sender's record in
+ * a bracket under every message; a call has none, so `caller_on_file` answers this when the agent
+ * asks. Each flat once, with what the person is listed as there, null when the record does not say.
+ * No name: the agent asks for it as it always has, and a record's name is not read to a voice.
+ */
+export function callerOnFile(
+  rows: Array<{ building?: unknown; unit?: unknown; payer_role?: unknown }>,
+): { found: false } | { found: true; flats: Array<{ building: string; apartment: string; listed_as: string | null }> } {
+  const flats: Array<{ building: string; apartment: string; listed_as: string | null }> = [];
+  for (const r of rows ?? []) {
+    const building = String(r?.building ?? "").trim();
+    const apartment = String(r?.unit ?? "").trim();
+    if (!building && !apartment) continue;
+    const listed = LISTED_AS[String(r?.payer_role ?? "")] ?? null;
+    const same = flats.find((f) => f.building === building && f.apartment === apartment);
+    if (same) {
+      if (!same.listed_as) same.listed_as = listed;
+      continue;
+    }
+    flats.push({ building, apartment, listed_as: listed });
+  }
+  return flats.length ? { found: true, flats } : { found: false };
+}
