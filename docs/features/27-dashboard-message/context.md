@@ -35,6 +35,14 @@ took out of the dashboard on 25 Nov ("only the dialer and call related"). The Te
 **A short number is the flat, or a whole number in the building's name.** The database filter is loose (`2`
 matches `בר כוכבא 23`), so the page keeps only the rows where every word really matches.
 
+**Renter or owner comes from OXS's own mark (10 Dec).** Asked whether we could use what OXS uses, the owner then
+said: "ok show renter or owner on the tenants page of course". OXS's tenants list, which the hourly import
+already read, carries `payerType` on each person; the import had dropped it. The spec gives the coding only for
+the payment link (1 tenant, 2 owner, 3 manager), so it was checked on real data before use: in the 8 buildings
+with the most owing flats, every 1 was in `/debts`' renters lists (98 people), every 2 in its owners lists (254),
+and the nine 3s in neither. Stored as words (`renter`, `owner`, `manager`) in `residents.payer_role` (051), the
+same words the debt sync uses for a flat's payers. The page shows nothing it works out for itself.
+
 ## Constraints
 
 - WhatsApp's 24 hours: outside them only an approved template can start a chat (Chatwoot enforces it).

@@ -4,8 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  backTo, byPlace, canWhatsApp, chatwootPage, CHATWOOT_APP, display, keep, orFor, phoneDigits, words, withError,
-  type Tenant,
+  backTo, byPlace, canWhatsApp, chatwootPage, CHATWOOT_APP, display, keep, orFor, phoneDigits, roleKey, words,
+  withError, type Tenant,
 } from "../dashboard/lib/tenants.ts";
 
 const row = (full_name: string, phone: string, building: string, unit: string): Tenant =>
@@ -88,6 +88,15 @@ test("the form can only come back to the Tenants page", () => {
   assert.equal(backTo("//evil.example"), "/tenants");
   assert.equal(withError("/tenants?q=x&e=old&w=1", "chatwoot", "401"), "/tenants?q=x&e=chatwoot&w=401");
   assert.equal(withError("/tenants", "notfound"), "/tenants?e=notfound");
+});
+
+test("each row shows the role OXS gives: renter, owner or manager, else a dash", () => {
+  assert.equal(roleKey("renter"), "tenants.role.renter");
+  assert.equal(roleKey("owner"), "tenants.role.owner");
+  assert.equal(roleKey("manager"), "tenants.role.manager");
+  assert.equal(roleKey(null), null, "before the first import with 051, and rows not from OXS");
+  assert.equal(roleKey(undefined), null);
+  assert.equal(roleKey("tenant"), null, "OXS's own word is not stored; the import writes renter");
 });
 
 test("the browser is only ever sent to a page of Homies' account in Chatwoot", () => {
