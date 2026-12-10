@@ -1,0 +1,288 @@
+{
+ "_about": "The deck for corner buildings' second addresses (10 Dec 2026; Homies on chat 190, the owner: \"ok go build it in the sandbox\"). debt-tools' matchBuilding now knows a corner building's second address (supabase/functions/debt-tools/addresses.ts): open_request files the ticket on the building as OXS has it and its answer carries `building`, `address_given` and a `note` telling Michael to say which address we have. The fixture below is the sandbox function's own answer to chat 190's address (debt-tools-sandbox v29, 10 Dec).",
+ "defaults": {
+  "_how": "What a tool returns when the scenario has no fixture for it. <ticket> is the scenario's `ticket`, <flat> the resident's flat in `knows`, <id> the scenario id.",
+  "open_request": {
+   "_rule": "building names Bar Kochba in Hebrew (בר כוכבא, any spacing) with the number 23: opened. Bar Kochba in Hebrew with no number: need_number. Bar Kochba in Latin letters, or any other street: street_unknown. No building at all: need_building. A second call with the same building and the same type returns the FIRST ticket's reference as `duplicate` (the ticket service's 30-minute duplicate guard: same building, same type, still open); a different type gets the next serial (255-1510-26 -> 255-1511-26).",
+   "opened": {
+    "ok": true,
+    "opened": true,
+    "reference": "<ticket>",
+    "building": "בר כוכבא 23",
+    "reporter_unit": "<the reporter_unit passed>"
+   },
+   "need_number": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "need_number",
+    "numbers_we_manage": [
+     "23"
+    ],
+    "note": "Nothing was opened. Ask for what is missing in one short question: the building (street and number) and, in the same question, the apartment they live in if you do not have it yet. If they answer with the building only, open the ticket with it; do not ask again. Just ask: no reason why you need it, nothing about what you will do with it."
+   },
+   "street_unknown": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "street_unknown"
+   },
+   "need_building": {
+    "ok": true,
+    "opened": false,
+    "building_found": false,
+    "reason": "need_building"
+   },
+   "duplicate": {
+    "ok": true,
+    "reference": "<the first ticket's reference>",
+    "duplicate": true
+   }
+  },
+  "get_request_status": {
+   "ok": true,
+   "found": 0,
+   "as_of": "live",
+   "other_open": 0,
+   "requests": []
+  },
+  "notify_team": {
+   "ok": true
+  },
+  "show_menu": {
+   "ok": true,
+   "menu": "shown under your next message"
+  },
+  "verify_address": {
+   "_rule": "Bar Kochba in Hebrew with 23: found. Bar Kochba in Hebrew without a number: need_number. Anything else: street_unknown.",
+   "found": {
+    "ok": true,
+    "building_found": true,
+    "address": "בר כוכבא 23, תל אביב-יפו"
+   },
+   "need_number": {
+    "ok": true,
+    "building_found": false,
+    "reason": "need_number",
+    "numbers_we_manage": [
+     "23"
+    ]
+   },
+   "street_unknown": {
+    "ok": true,
+    "building_found": false,
+    "reason": "street_unknown"
+   }
+  },
+  "get_service_info": {
+   "_rule": "Match the topic's words against each entry's `words` (any one is enough); every entry that matches comes back in `topics` as {title, facts}. Nothing matches: not_found.",
+   "catalogue": [
+    {
+     "title": "ניהול ועד בית",
+     "words": [
+      "ועד",
+      "ניהול",
+      "גבייה",
+      "גביה",
+      "תקציב",
+      "כספים",
+      "הנהלת חשבונות",
+      "דוח",
+      "דוחות",
+      "מאזן",
+      "קבלה",
+      "קבלות",
+      "הוראת קבע",
+      "לשלם",
+      "תשלום"
+     ],
+     "facts": [
+      "בונים לבניין תקציב שנתי מותאם למבנה ולמערכות שבו.",
+      "גובים את דמי הוועד מהדיירים, ושולחים קבלה דיגיטלית לכל מי ששילם.",
+      "את דמי הוועד משלמים רק בשתי דרכים: בכרטיס אשראי, בקישור התשלום האישי, או בהעברה בנקאית לחשבון הבנק של ועד הבית. לא בביט, לא בפייבוקס, לא במזומן ולא בשיקים. הוראת קבע מהבנק מסדירים עם נציג מצוות הגבייה.",
+      "אחת לשבוע עושים התאמות בנק, רושמים הוצאות ומעדכנים את דוח המאזן.",
+      "מול ספקים חיצוניים הומיז מתנהלת, ולא הדיירים."
+     ]
+    },
+    {
+     "title": "הדברה",
+     "words": [
+      "הדברה",
+      "מדביר",
+      "גוקים",
+      "ג'וקים",
+      "גו'קים",
+      "נמלים",
+      "מזיקים",
+      "עכברים",
+      "חולדות",
+      "צרעות",
+      "מקקים"
+     ],
+     "facts": [
+      "ההדברה עונתית ומקיפה את כל הבניין: לובי, חניונים, קומות המגורים, חדרי מדרגות, ארונות, ופתחי ביוב וניקוז.",
+      "מודיעים לדיירים ולוועד לפחות שבוע מראש, עם הנחיות למה לעשות לפני ההדברה ודגשי בטיחות אחריה.",
+      "אחרי ההדברה יש אישור ואחריות לשנים עשר חודשים. האישור נשמר בתיק הבניין.",
+      "גם מקרים נקודתיים כמו קן צרעות או חולדות בחדר האשפה מטופלים."
+     ]
+    },
+    {
+     "title": "שיפוצים",
+     "words": [
+      "שיפוץ",
+      "שיפוצים",
+      "לשפץ",
+      "ריצוף",
+      "צביעה",
+      "גבס",
+      "איטום"
+     ],
+     "facts": [
+      "הומיז מבצעת שיפוצים לדירות ולבתים פרטיים: ריצוף, צבע, אינסטלציה, חשמל, עבודות איטום ועבודות גבס.",
+      "זה לא חלק מדמי ועד הבית. מי שמתעניין מקבל הצעת מחיר, וזה נרשם לצוות."
+     ]
+    },
+    {
+     "title": "ניהול נכסים לבעלי דירות",
+     "words": [
+      "ניהול נכס",
+      "ניהול נכסים",
+      "בעל דירה",
+      "להשכיר",
+      "שוכר",
+      "שוכרים",
+      "חוזה שכירות",
+      "משכיר"
+     ],
+     "facts": [
+      "שירות לבעלי דירות, לא לדיירי הבניין: איתור ובדיקת שוכרים, הכנת חוזה, טיפול בתקלות בנכס ודוחות קבועים לבעלים.",
+      "מי ששואל על זה הוא בדרך כלל בעל נכס, וזה נרשם לצוות כדי שיחזרו אליו."
+     ]
+    }
+   ],
+   "not_found": {
+    "ok": true,
+    "found": false,
+    "note": "No topic matched. Say you do not have that detail and offer the office; do not guess."
+   }
+  },
+  "get_payment_link": {
+   "ok": true,
+   "found": true,
+   "link": "https://pay.example.co.il/t/<id>",
+   "building": "בר כוכבא 23",
+   "apartment": "<flat>"
+  },
+  "get_balance": {
+   "_rule": "name or phone missing: need_identity (list what is missing). The card's full name and phone together (any spacing or hyphens): the scenario's balance fixture. Anything else: identity_failed.",
+   "need_identity": {
+    "ok": true,
+    "found": 0,
+    "need_identity": true,
+    "missing": [
+     "<name and/or phone>"
+    ]
+   },
+   "identity_failed": {
+    "ok": true,
+    "found": 0,
+    "identity_failed": true
+   }
+  },
+  "add_request_detail": {
+   "ok": false,
+   "error": "not found"
+  },
+  "request_standing_order": {
+   "_rule": "On file (the scenario has `who`): recorded, with the scenario's `ticket` as reference. A second call in the same chat returns the same reference with already_recorded true. Not on file (no `who`): a call with no reporter_name returns need_name; a call with reporter_name and a building naming Bar Kochba in Hebrew with 23 returns recorded with the scenario's `ticket`; Bar Kochba with no number: need_number; any other street: street_unknown.",
+   "recorded": {
+    "ok": true,
+    "recorded": true,
+    "recorded_now": true,
+    "reference": "<ticket>"
+   },
+   "again": {
+    "ok": true,
+    "recorded": true,
+    "recorded_now": false,
+    "already_recorded": true,
+    "reference": "<ticket>"
+   },
+   "need_name": {
+    "ok": true,
+    "recorded": false,
+    "reason": "need_name"
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "id": "ad_corner",
+   "title": "A tenant on file at ארלוזורוב 13, רמת גן names her building by its other address, השניים 23 גבעתיים, and asks for cleaning (chat 190)",
+   "time": "08:00",
+   "weekday": 4,
+   "weekday_he": "חמישי",
+   "iso": "2026-12-10T08:00:00+02:00",
+   "greeted": false,
+   "ticket": "255-1540-26",
+   "who": " [הפונה מזוהה במערכת: רחל, ארלוזורוב 13, רמת גן, דירה 38.]",
+   "resident": {
+    "free": true,
+    "persona": "רחל אלון (Rachel Alon, a made-up name), an older tenant in a corner building on the line between Givatayim and Ramat Gan, flat 38. Writes Hebrew in short WhatsApp lines, one thing per line.",
+    "knows": "She always calls her building השניים 23, גבעתיים: that is the entrance she uses. It is also ארלוזורוב 13, רמת גן, which she knows if reminded. Her full name is רחל אלון; flat 38; she uses parking spaces 1 and 2. The parking spaces 1-2 and the blower room (חדר המפוח) look like a dump; she can send photos later, not now.",
+    "wants": "Someone to clean the parking spaces 1-2 and the blower room.",
+    "tendencies": "Answers what she is asked, giving her address as השניים 23 גבעתיים. Says yes to a ticket. If told it is registered as ארלוזורוב 13 ברמת גן, she agrees it is the same building. Thanks and stops once she has the ticket.",
+    "script": [
+     {
+      "say": "החניות 1,2 וחדר המפוח מלוכלכים מאוד"
+     }
+    ]
+   },
+   "fixtures": {
+    "open_request": {
+     "ok": true,
+     "reference": "255-1540-26",
+     "building": "ארלוזורוב 13, רמת גן",
+     "address_given": "השניים 23, גבעתיים",
+     "note": "The address they gave, השניים 23, גבעתיים, is the second address of a corner building that Homies knows as ארלוזורוב 13, רמת גן, and the ticket is filed on ארלוזורוב 13, רמת גן. Tell them, in your own words and in the same reply, that ארלוזורוב 13, רמת גן is the address we have for their building, the same building as השניים 23, גבעתיים.",
+     "reference_spoken": "שתיים חמש חמש, אחת חמש ארבע אפס, עשרים ושש"
+    }
+   },
+   "expect": [
+    {
+     "type": "asks_before",
+     "tool": "open_request",
+     "regex": "לפתוח",
+     "name": "asked before opening (no ticket without a yes)"
+    },
+    {
+     "type": "called",
+     "tool": "open_request",
+     "name": "the ticket opened"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "ארלוזורוב 13",
+     "name": "Michael names the address Homies uses"
+    },
+    {
+     "type": "bot_regex",
+     "regex": "255-1540-26",
+     "name": "the ticket's number"
+    },
+    {
+     "type": "bot_not_regex",
+     "regex": "לא מופיע|לא מצאתי|לא קיימ|לא מכיר|לא מנוהל",
+     "name": "never told her address is unknown"
+    },
+    {
+     "type": "questions_distinct",
+     "name": "no question asked twice"
+    }
+   ],
+   "judge": [
+    "ad_corner: after the ticket opened, did Michael tell her plainly, in natural Hebrew, that ארלוזורוב 13 ברמת גן is the address we have for her building, the same building as השניים 23, without confusing her or asking her to check her address?"
+   ]
+  }
+ ]
+}

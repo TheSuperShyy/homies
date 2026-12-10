@@ -70,6 +70,9 @@ import {
   TOKOMNI_WAIT_MS,
 } from "./dialer.ts";
 import { sameNameAnyScript } from "./names.ts";
+// 10 Dec: a corner building's second address is that building (Homies, chat 190). Pure:
+// scripts/check_addresses.test.ts.
+import { secondAddressIn, secondAddressNote, secondAddressText, type SecondAddress } from "./addresses.ts";
 // OXS's own debt, into our charges (feature 24, 25 Nov). Pure, so Node can test it:
 // scripts/check_oxs_debts.test.ts.
 import {
@@ -734,7 +737,7 @@ async function buildingList(): Promise<any[]> {
  */
 type Match =
   | { status: "empty" }
-  | { status: "found"; building: any }
+  | { status: "found"; building: any; second?: SecondAddress }
   | { status: "street_unknown" }
   | { status: "ambiguous"; candidates: any[] }
   | { status: "need_number" | "number_off_street"; street: any; numbers: string[] };
@@ -839,6 +842,17 @@ async function matchBuilding(saidRaw: unknown): Promise<Match> {
   if (!said) return { status: "empty" };
 
   const all = await buildingList();
+
+  // 10 Dec (Homies, chat 190): a corner building's second address is that building, as OXS has it,
+  // before the street passes below look at the sentence (addresses.ts). `second` rides on the result
+  // so open_request and verify_address can tell the agent to name the address Homies uses.
+  const second = secondAddressIn(said, norm);
+  if (second) {
+    const b = all.find((x: any) => x.street_norm === norm(second.is.street)
+      && String(x.number) === second.is.number && norm(x.city) === norm(second.is.city));
+    if (b) return { status: "found", building: b, second };
+  }
+
   // The house number is asked for as a standalone token, so `14` cannot match
   // inside another number and `6-8` matches as the single thing it is.
   const tokens = new Set(said.split(/[\s,.]+/).filter(Boolean));
@@ -3387,6 +3401,9 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
       // confirmation, which is the one place a wrong match gets caught.
       building: b.address,
       city: b.city,
+      // 10 Dec: the address they gave is this building's second address (addresses.ts).
+      ...(m.second ? { address_given: secondAddressText(m.second),
+                       note: secondAddressNote(m.second, String(b.address), false) } : {}),
     };
 
     const { data: flats } = await db.from("apartments")
@@ -4445,6 +4462,10 @@ const tools: Record<string, (args: any, ctx: CallContext) => Promise<unknown>> =
       ok: true,
       reference: data.reference,
       ...(adopted ? { photos_attached: adopted } : {}),
+      // 10 Dec: filed on the building as OXS has it, from its second address (addresses.ts).
+      ...(m.status === "found" && m.second
+        ? { building: building, address_given: secondAddressText(m.second),
+            note: secondAddressNote(m.second, building, true) } : {}),
     });
   },
 
