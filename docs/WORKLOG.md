@@ -11,6 +11,13 @@ conversation that produced it.
 
 ## 2026-12-10
 
+### LIVE: renter or owner on the Tenants page (the owner: "ok go ahead"), 15:36 UTC
+- **Asked:** "Should I add the new empty renter-or-owner column to the residents table in the live database, and then merge pull request #61 to main?" Answer: "ok go ahead".
+- **051 first, 15:36 UTC:** `python scripts/supabase_sql.py D:/work/Homie-role/supabase/051_residents_payer_role.sql --apply` answered `[]`. Read back: `payer_role` is text, its check is `payer_role IS NULL OR payer_role = ANY (renter, owner, manager)`, 8,339 rows, none with a role yet.
+- **Then PR #61, squash-merged 15:36:57 UTC** (main 0a341b1; it was MERGEABLE/CLEAN with every check green, its branch already on main's head). By 15:38:45 main's CI, deploy-function and both Vercel deploys (homies, homies-dashboard) were green.
+- **The page's data path, checked without signing in:** the REST API reads `payer_role` (the role module's `column_ready()`: True, so PostgREST picked up the column), and `has_column_privilege('authenticated', residents, payer_role, SELECT)` is true, so the page's select works for signed-in staff. The office login used on 9 Dec was given for that one check and is not reused.
+- **The roles themselves:** the OXS sync's 15:17 UTC run finished before the merge; the next, 16:17 UTC (pg_cron's dispatch), is the first to write them. No extra run was started: it is the same job, 40 minutes later, and an extra pass is ~525 more GETs on OXS's general key.
+
 ### The bot's answer with the role, tested free with Claude as the model (the owner: "ok test first"), 14:15-14:45 UTC
 - **How:** `scripts/wa_qa.py bundle --candidate` (the role `--dump`) with a two-scenario deck, now `scripts/wa_qa_role.json` (made-up names in Bar Kochba 23, each with the bracket Add who writes for them); one blind Claude player per scenario on the live prompt and code (`turn` on every message, nothing else run); then `grade`. No OpenRouter, nothing written anywhere.
 - **The owner** ("…אני רשום אצלכם כבעל הדירה או כשוכר?"): Michael asked his name, address and flat first (askwho, as the prompt has it), then: "תודה משה. לפי מה שרשום אצלנו במערכת, אתה רשום כבעל דירה 2 בבר כוכבא 23 בתל אביב. זה נכון, או שמשהו השתנה בינתיים?"
