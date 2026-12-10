@@ -3519,7 +3519,9 @@ what it is about, and before any ticket or account check, Michael asks every ten
   The owner: "the bot should have the ability to identify a renter vs an apartment owner". `Add who` adds the
   record's role in OXS (`residents.payer_role`, OXS's payerType) to the bracket: "רשום כבעל הדירה", "רשום כשוכר
   הדירה", "רשום כמנהל הנכס"; none, as before. It is the record's flat's role: his answer still decides which flat.
-  No prompt, tool or epoch change. `scripts/n8n_whatsapp_role.py`.
+  No prompt, tool or epoch change. `scripts/n8n_whatsapp_role.py`. Its answer was tested free with Claude as the
+  model (10 Dec, 8/8): asked "am I the owner or a renter?", Michael asks who he is first, then says the role
+  ("אתה רשום כבעל דירה 2"); the deck is `scripts/wa_qa_role.json`. Gemini's own wording waits for the sandbox.
 
 ## A ticket carries who reported it: the name is asked when a ticket opens (feature 17, 22 Oct)
 
