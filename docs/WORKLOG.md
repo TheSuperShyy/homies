@@ -11,7 +11,7 @@ conversation that produced it.
 
 ## 2026-12-10
 
-### Renter or owner, tested on the live database and rolled back; nothing kept (the owner: "test"), 14:04-14:15 UTC
+### Renter or owner, tested on the live database and rolled back; nothing kept (the owner: "test"), 14:04-14:13 UTC
 - **How:** the split's way, but with psycopg (`SUPABASE_DB_URL`): one transaction, `lock_timeout` 3 s, never a commit, `rollback()` in `finally`. Before it, the PR's own `fetch_all()` (`D:/work/Homie-role`, run with ROOT pointed at this checkout for the `.env`) walked OXS read only, 14:05-14:11, ahead of the 14:17 sync on the same key.
 - **The walk:** 8,065 tenants with a phone; roles: renter 3,185, owner 4,741, manager 132, none 7.
 - **Inside the transaction (14:12):** 051 as written in 0.54 s, then the import's statement word for word (cut from the PR's file) with those rows in 0.95 s. 8,339 residents before and after; by role: owner 4,741, renter 3,185, manager 132, none 281 (279 OXS rows this walk no longer lists, and 2 numbers the bot added). Bar Kochba 23: flats 1 and 2 owner, flat 3 renter, the two bot-added numbers (one the owner's +63) none. Rolled back after 1.76 s.
