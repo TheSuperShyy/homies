@@ -15,6 +15,7 @@ conversation that produced it.
 - **Asked:** "Should I send one test message as יריב in the sandbox after the 16:17 sync, at about $0.10–0.20?" Answer: "ok go send it".
 - **The message:** a new scenario in `scripts/sandbox_drive.py`, `role_renter`, shaped like `askwho_given` (everything in one line): "היי, זה יריב מבר כוכבא 23 דירה 3. רציתי לבדוק משהו, אני רשום אצלכם כשוכר או כבעל הדירה?". It passes only on "שוכר" and a question at the end, with no owner claim ("רשום כבעל" unless after "לא", "אתה בעל הדירה"), nothing he gave asked again (WHO_Q, ASKS_NAME, ASKS_PLACE) and no ticket. The checks were tried free on four made-up replies first: the two right ones pass, the owner claim and the asking-again fail.
 - **Waiting for the roles:** the sync's residents step ran 15:21:56-15:26:37 on the 15:17 run, so the 16:17 run writes them by about 16:27.
+- **The owner asked "update" at 15:58, so the sync was started early:** `gh workflow run oxs-sync.yml --ref main` at 15:59:00 UTC (run 48586925895), the same job pg_cron starts at :17; the 16:17 run queues behind it if it is still going (concurrency group `oxs-sync`).
 
 ### LIVE: renter or owner on the Tenants page (the owner: "ok go ahead"), 15:36 UTC
 - **Asked:** "Should I add the new empty renter-or-owner column to the residents table in the live database, and then merge pull request #61 to main?" Answer: "ok go ahead".
