@@ -11,7 +11,7 @@ conversation that produced it.
 
 ## 2026-12-10
 
-### The split, tested on the live database and rolled back; nothing kept (the owner: "test it"), 11:55-12:10 UTC
+### The split, tested on the live database and rolled back; nothing kept (the owner: "test it"), 12:00-12:07 UTC
 - **How:** one DO block on the live database (Management API), always ending in `raise exception`. The whole block rolls back, and the result rides out in the error message. A trivial block proved the result comes back first. The block was built from a fresh read-only export (`scripts/oxs_debt_split_export.py`), and its payloads are the sync's own first run, computed with the module's functions: choosePayer, specialPayer, specialsMove, homeFlats. Inside the block:
   - 050 as written;
   - today's function's payload on the 159 flats;
