@@ -13,10 +13,12 @@ What it does, in order:
   2. GET /buildings/:id/tenants for each — active tenants with a phone become
      `residents` rows. Name arrives as "שם משפחה - דירה 3"; the suffix is
      stripped. Phones normalise to E.164 (+972...). No phone, no row — the
-     phone is the lookup key the whole system identifies callers by.
+     phone is the lookup key the whole system identifies callers by. Each row
+     keeps the person's payerType as `payer_role` (renter, owner or manager;
+     051, 10 Dec), which the dashboard's Tenants page shows.
   3. GET /debts (finance key) — each open debt becomes a `charges` row against
      the resident with the same phone (or a new resident from the owner record
-     if the tenants list somehow missed them). period = first of the current
+     if the tenants list somehow missed them; an owner). period = first of the current
      month; amount = totalDebt (the overdue sum, excluding the current month,
      which is not yet late).
   4. With --apply: delete the fake rows first — source='seed' (the ten demo
@@ -89,6 +91,19 @@ def clean_name(name):
     return re.sub(r"\s*-\s*דירה\s*\S+\s*$", "", name or "").strip()
 
 
+# OXS's payerType on a tenant row, in the coding the spec gives for the payment link (1 tenant, 2 owner,
+# 3 manager). Checked against /debts on 10 Dec: every 1 was in a flat's renters list, every 2 in its owners.
+PAYER_ROLES = {1: "renter", 2: "owner", 3: "manager"}
+
+
+def payer_role(v):
+    """OXS's payerType -> 'renter' | 'owner' | 'manager'; None for anything else (051's check)."""
+    try:
+        return PAYER_ROLES.get(int(v))
+    except (TypeError, ValueError):
+        return None
+
+
 def fetch_all():
     kg, kf = E["OXS_KEY_GENERAL"], E["OXS_KEY_DEBTS"]
 
@@ -120,6 +135,8 @@ def fetch_all():
                 "building": addr,
                 "unit": str(t.get("number") or ""),
                 "oxs_ref": t.get("_id"),
+                # The role in this flat, the one the row shows: a phone listed twice keeps its first row.
+                "payer_role": payer_role(t.get("payerType")),
             }
         if i % 20 == 0 or i == len(buildings):
             print(f"  ...{i}/{len(buildings)} buildings, {len(residents)} residents so far")
@@ -141,6 +158,7 @@ def fetch_all():
                 "building": rec.get("address") or "",
                 "unit": str((rec.get("apartment") or {}).get("number") or ""),
                 "oxs_ref": owner.get("_id"),
+                "payer_role": "owner",      # taken from the flat's owners list
             }
         charges.append({
             "phone": phone,
@@ -157,6 +175,11 @@ def fetch_all():
 
     print(f"\nresidents with a phone: {len(residents)}   "
           f"(skipped, no phone: {skipped_nophone}; duplicate phones: {dupes})")
+    roles = {}
+    for r in residents.values():
+        roles[r["payer_role"] or "none"] = roles.get(r["payer_role"] or "none", 0) + 1
+    # Counts only, so --quiet keeps it.
+    print("roles: " + ", ".join(f"{k} {roles.get(k, 0)}" for k in ("renter", "owner", "manager", "none")))
     print(f"open debts: {len(charges)}")
     if not QUIET:
         for c in charges:
@@ -200,26 +223,31 @@ def apply(residents, charges):
             # what pushed the job past its 45-minute ceiling and got it killed
             # in the step after this one. Identical SQL and identical conflict
             # handling, arrays instead of a loop, seconds instead of minutes.
+            # payer_role needs 051 on the database first: without the column
+            # this statement fails and nothing in the transaction is kept.
             conn.execute("""
                 insert into residents
-                  (full_name, phone, building, unit, oxs_ref, source,
-                   handed_over, do_not_call)
+                  (full_name, phone, building, unit, oxs_ref, payer_role,
+                   source, handed_over, do_not_call)
                 select v.full_name, v.phone, v.building, v.unit, v.oxs_ref,
-                       'oxs', false, false
+                       v.payer_role, 'oxs', false, false
                   from unnest(%s::text[], %s::text[], %s::text[], %s::text[],
-                              %s::text[])
-                       as v(full_name, phone, building, unit, oxs_ref)
+                              %s::text[], %s::text[])
+                       as v(full_name, phone, building, unit, oxs_ref,
+                            payer_role)
                 on conflict (phone) do update set
-                  full_name = excluded.full_name,
-                  building  = excluded.building,
-                  unit      = excluded.unit,
-                  oxs_ref   = excluded.oxs_ref,
-                  source    = 'oxs'
+                  full_name  = excluded.full_name,
+                  building   = excluded.building,
+                  unit       = excluded.unit,
+                  oxs_ref    = excluded.oxs_ref,
+                  payer_role = excluded.payer_role,
+                  source     = 'oxs'
             """, ([r["full_name"] for r in residents],
                   [r["phone"] for r in residents],
                   [r["building"] for r in residents],
                   [r["unit"] for r in residents],
-                  [r["oxs_ref"] for r in residents]))
+                  [r["oxs_ref"] for r in residents],
+                  [r["payer_role"] for r in residents]))
 
             n_charges = 0
             for c in charges:

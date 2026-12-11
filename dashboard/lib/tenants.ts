@@ -10,7 +10,21 @@ export const CHATWOOT_APP = 'https://chat.srv1879140.hstgr.cloud/app/accounts/2/
 
 export type Tenant = {
   id: string; full_name: string | null; phone: string | null; building: string | null; unit: string | null;
+  payer_role?: string | null;
 };
+
+/**
+ * The label of a tenant's role in OXS (051's residents.payer_role, OXS's payerType, copied every hour):
+ * renter, owner or manager. The owner, 10 Dec: "ok show renter or owner on the tenants page of course".
+ * Null for a row OXS gave no role, which the page shows as a dash.
+ */
+export function roleKey(role: string | null | undefined):
+  'tenants.role.renter' | 'tenants.role.owner' | 'tenants.role.manager' | null {
+  if (role === 'renter') return 'tenants.role.renter';
+  if (role === 'owner') return 'tenants.role.owner';
+  if (role === 'manager') return 'tenants.role.manager';
+  return null;
+}
 
 /**
  * The words of a search, safe inside PostgREST's `or=(…)`. A comma or a bracket there does not fail, it
