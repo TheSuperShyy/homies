@@ -91,6 +91,39 @@ export function choosePayer(payers: Payer[], stored?: string | null, legacy?: st
   return payers[0] ?? null;
 }
 
+/**
+ * Who a flat's special payments are called on (10 Dec 2026; Yonatan, via the owner: "ok go build the
+ * split in the sandbox"). A special payment (a renovation, a reserve fund) is the owner's to pay, and
+ * the monthly payment is whoever lives there; until now the whole flat was on one phone, the renter's
+ * first, so a renter was called about the owner's renovation.
+ *
+ * `monthly` is the payer the monthly payment is on (choosePayer). When that is an owner, the specials
+ * stay with them. Otherwise the phone that already holds the specials (`stored`), if OXS still lists
+ * it, so staff keep calling the number they know; else the first owner in payersOf's order, a mobile
+ * first; else, when OXS lists no owner's phone, the monthly payer, as before.
+ */
+export function specialPayer(payers: Payer[], monthly: Payer | null, stored?: string | null): Payer | null {
+  if (!monthly) return null;
+  if (monthly.role === "owner") return monthly;
+  const kept = stored && stored !== monthly.phone ? payers.find((p) => p.phone === stored) : undefined;
+  return kept ?? payers.find((p) => p.role === "owner") ?? monthly;
+}
+
+/**
+ * Whether a flat's special payments should be moved now, without waiting for its totals to change:
+ * it owes some (`special`, from GET /debts), it was written before (`was.phone`), and they are on
+ * another phone than `to` (specialPayer's). `was.special` is where they are when it is not `was.phone`.
+ * The sync's first runs after the split goes live move every flat whose specials sit on a renter.
+ */
+export function specialsMove(
+  f: { special: number; with_month: number },
+  was: { phone: string | null; special: string | null } | undefined,
+  to: string | null | undefined,
+): boolean {
+  if (!(f.special > 0) || !(f.with_month > 0) || !was?.phone || !to) return false;
+  return to !== (was.special ?? was.phone);
+}
+
 const num = (v: unknown): number => {
   const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
   return Number.isFinite(n) ? n : 0;
@@ -195,8 +228,19 @@ export type Flat = {
   payers: Payer[];
   overdue: number;
   with_month: number;
+  /** What the flat's open special payments come to (10 Dec: they go to an owner, specialPayer). */
+  special: number;
   fp: string;
 };
+
+/** What a GET /debts row's open special payments come to: its total, else the payments added up. */
+function specialsOf(row: any): number {
+  if (row?.specialPaymentsDebt !== undefined && row?.specialPaymentsDebt !== null) {
+    return round2(num(row.specialPaymentsDebt));
+  }
+  const list = Array.isArray(row?.specialPayments) ? row.specialPayments : [];
+  return round2(list.reduce((s: number, x: any) => s + Math.max(0, num(x?.debt ?? x?.amount)), 0));
+}
 
 /** One GET /debts row as oxs_debt_seen takes it. `addressOf` is our buildings.address by OXS id. */
 export function flatOf(row: any, addressOf: (buildingRef: string) => string | undefined): Flat | null {
@@ -213,6 +257,7 @@ export function flatOf(row: any, addressOf: (buildingRef: string) => string | un
     payers,
     overdue: round2(num(row?.totalDebt)),
     with_month: round2(num(row?.totalDebtWithCurrentMonth)),
+    special: specialsOf(row),
     fp: fingerprint(row),
   };
 }
@@ -258,15 +303,21 @@ export function openThisMonth(
  * Each phone's own flat: the one it owes most on. Its building and number become the resident's,
  * where the payment link and the balance lookup look. `phoneOf` is the phone each flat is on.
  * Since 8 Dec a flat that owes only this month counts (`with_month`, migration 048: such flats are on
- * the Dialer now); the most overdue still wins.
+ * the Dialer now); the most overdue still wins. Since 10 Dec a flat can be on two phones, the monthly
+ * payment on one and the special payments on an owner's (specialPayer), so `phoneOf` may give both.
  */
-export function homeFlats(flats: Flat[], phoneOf: (f: Flat) => string | null): Map<string, string> {
+export function homeFlats(
+  flats: Flat[], phoneOf: (f: Flat) => string | null | Array<string | null | undefined>,
+): Map<string, string> {
   const best = new Map<string, Flat>();
   for (const f of flats) {
-    const phone = phoneOf(f);
-    if (!phone || !(f.with_month > 0)) continue;
-    const have = best.get(phone);
-    if (!have || f.overdue > have.overdue || (f.overdue === have.overdue && f.ref < have.ref)) best.set(phone, f);
+    if (!(f.with_month > 0)) continue;
+    const got = phoneOf(f);
+    for (const phone of new Set(Array.isArray(got) ? got : [got])) {
+      if (!phone) continue;
+      const have = best.get(phone);
+      if (!have || f.overdue > have.overdue || (f.overdue === have.overdue && f.ref < have.ref)) best.set(phone, f);
+    }
   }
   return new Map([...best].map(([phone, f]) => [phone, f.ref]));
 }
