@@ -42,6 +42,22 @@ export function inCallingHours(at: Date): boolean {
   return hour >= 9 && hour < 19;
 }
 
+/**
+ * 9 Dec 2026 (migration 049, Yariv: "כל שעתיים"): a next try that falls outside calling hours waits
+ * for the next window. The first moment at or after `at` that inCallingHours() allows, on a whole
+ * hour: Israel's offset is whole hours either side of the clock change, so a whole UTC hour is a
+ * whole Israel hour and the window's 09:00 is always met. Null only if none comes within 8 days.
+ */
+export function nextCallingStart(at: Date): Date | null {
+  const HOUR = 3_600_000;
+  if (inCallingHours(at)) return new Date(at.getTime());
+  let t = Math.ceil(at.getTime() / HOUR) * HOUR;
+  for (let i = 0; i < 24 * 8; i++, t += HOUR) {
+    if (inCallingHours(new Date(t))) return new Date(t);
+  }
+  return null;
+}
+
 /** "+972541234567" (residents.phone) in the local form Omni's dialer takes, "0541234567". */
 export function localOf(phone: string): string | null {
   const m = /^\+972(\d{8,9})$/.exec(String(phone ?? "").trim());

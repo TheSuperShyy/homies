@@ -66,8 +66,8 @@ import { callDirection, debtVariables, FEMININE_DICT, FIXED_DEFAULTS, isDialerCa
 // The dashboard's dialer (feature 23, 25 Nov): one tenant at a time to Omni's dialer. Pure, so
 // Node can test it: scripts/check_dialer_queue.test.ts.
 import {
-  externalIdFor, inCallingHours, LINE_208, lineOf, localOf, answerText, sendResult, TOKOMNI_INSERT,
-  TOKOMNI_WAIT_MS,
+  externalIdFor, inCallingHours, LINE_208, lineOf, localOf, answerText, nextCallingStart, sendResult,
+  TOKOMNI_INSERT, TOKOMNI_WAIT_MS,
 } from "./dialer.ts";
 import { sameNameAnyScript } from "./names.ts";
 // 10 Dec: a corner building's second address is that building (Homies, chat 190). Pure:
@@ -5622,12 +5622,20 @@ async function dialerTick(): Promise<Record<string, unknown>> {
     const expired = await db.rpc("dialer_expire", { p_line_quiet_since: quiet });
     if (expired.error) throw new Error(`expire: ${expired.error.message}`);
 
-    // Nothing waits for the morning: a person presses again tomorrow.
+    // Nothing a person pressed waits for the morning: they press again tomorrow. A next try
+    // (migration 049, 9 Dec: Yariv's "כל שעתיים" when nobody answers) is held for the next calling
+    // window first, so the cancel below never takes it; until then pg_cron does not tick for it.
     if (!inCallingHours(now)) {
+      const until = nextCallingStart(now);
+      const held = until ? await db.rpc("dialer_hold_redials", { p_until: until.toISOString() }) : null;
+      if (held?.error) throw new Error(`hold: ${held.error.message}`);
       const { data } = await db.rpc("dialer_cancel_waiting", { p_why: "hours" });
       await dialerNote(null);
-      return { ok: true, state: "closed", cancelled: data ?? 0, expired: expired.data };
+      return { ok: true, state: "closed", cancelled: data ?? 0, held: held?.data ?? 0, expired: expired.data };
     }
+    // The next tries that are due join the queue (049), behind the same lock and checks as a press.
+    const released = await db.rpc("dialer_release_due");
+    if (released.error) throw new Error(`release: ${released.error.message}`);
     const token = Deno.env.get("TOKOMNI_TOKEN")?.trim();
     const campaign = Deno.env.get("TOKOMNI_CAMPAIGN_ID")?.trim();
     if (!token || !campaign) {

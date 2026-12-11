@@ -5,8 +5,8 @@ import { shekels } from '@/lib/money';
 import { inCallingHours } from '@/lib/dialer-rules';
 import { board, callNumber, callsAround, queueCalls, resumeCalls, stopCalls, type OxsSync } from '@/lib/dialer-queue';
 import {
-  ACTIVE_STATUSES, MAX_TRIES, blockOf, dayCounts, israelDate, matches, monthRange, parseSummary, pickDay,
-  shiftDay, todayByPhone, type DialerCall, type Owing,
+  ACTIVE_STATUSES, MAX_TRIES, SCHEDULED, blockOf, dayCounts, israelDate, matches, monthRange, parseSummary,
+  pickDay, shiftDay, todayByPhone, type DialerCall, type Owing,
 } from '@/lib/dialer-board';
 import { Pager, pageFrom, pageSlice, perParam, sizeFrom } from '@/components/pager';
 import { PendingButton } from '@/components/pending-button';
@@ -20,10 +20,12 @@ import { IconAlert, IconCheck, IconInbox, IconInfo, IconOpenLink, IconPhoneOut }
 //
 // Everyone who owes is listed, one row per phone. A person ticks tenants and presses Call; they go
 // into the queue (lib/dialer-queue.ts, migration 043), and debt-tools sends them to Omni's dialer
-// one at a time: only in calling hours, only once the bot's line is quiet, at most once a day per
-// tenant and four tries per debt. The tenant who picks up gets the debt agent with their figures
-// (feature 18's router). Nothing here rings anybody directly, and nothing rings that a signed-in
-// person did not choose: the queue runs with the page closed, and Stop empties it.
+// one at a time: only in calling hours, only once the bot's line is quiet, and four tries per debt.
+// The tenant who picks up gets the debt agent with their figures (feature 18's router). Nothing
+// here rings anybody directly, and every first call is one a signed-in person chose. Since 9 Dec
+// (migration 049, Yariv: "כל שעתיים" when nobody answers) a call that reached nobody leaves a next
+// try two hours later, inside calling hours, until the debt's four tries are used: shown here as
+// "scheduled" with its time. The queue runs with the page closed, and Stop empties it, next tries too.
 //
 // The page reads top to bottom as the job does: what the line is doing, then who owes (the list
 // you call from), then today's calls. Each list row is four facts and a button, two short lines
@@ -95,7 +97,7 @@ const WHY: Record<string, Key> = {
   unknown: 'dial.why.unknown', dnc: 'dial.why.dnc', paid: 'dial.why.paid', tries: 'dial.why.tries',
   eligible: 'dial.why.eligible', shared: 'dial.why.shared', hours: 'dial.why.hours',
   not_connected: 'dial.why.notConnected', lost: 'dial.why.lost', no_report: 'dial.why.noReport',
-  stopped: 'dial.why.stopped', off: 'dial.why.off',
+  stopped: 'dial.why.stopped', off: 'dial.why.off', answered: 'dial.why.answered', redial_off: 'dial.why.redialOff',
 };
 const OUTCOME: Record<string, Key> = {
   authorized: 'outcome.authorized', promised: 'outcome.promised', disputed: 'outcome.disputed',
@@ -107,11 +109,13 @@ const STATUS: Record<string, Key> = {
   waiting: 'dial.st.waiting', sending: 'dial.st.sending', ringing: 'dial.st.ringing',
   answered: 'dial.st.answered', done: 'dial.st.done', no_answer: 'dial.st.noAnswer',
   skipped: 'dial.st.skipped', failed: 'dial.st.failed', cancelled: 'dial.st.cancelled',
+  scheduled: 'dial.st.scheduled',
 };
 // The ticket pills' colours: under way, picked up, done, a problem, nothing happened.
 const PILL: Record<string, string> = {
   waiting: '', sending: 'in_progress', ringing: 'in_progress', answered: 'open', done: 'resolved',
   no_answer: 'needs_review', failed: 'needs_review', skipped: 'cancelled', cancelled: 'cancelled',
+  scheduled: 'in_progress',
 };
 
 function whyText(t: T, why: string | null | undefined): string {
@@ -189,6 +193,16 @@ function Standing({ t, locale, row, today, block }: {
   t: T; locale: Locale; row: Owing; today?: DialerCall; block: string | null;
 }) {
   const tries = row.tries > 0 ? t('dial.triesUsed', { n: row.tries, max: MAX_TRIES }) : '';
+  if (today?.status === SCHEDULED) {
+    return (
+      <>
+        <Pill t={t} status={today.status} />
+        <span className="sub">
+          {[t('dial.nextTry', { at: when(today.not_before ?? today.pressed_at, locale) }), tries].filter(Boolean).join(' · ')}
+        </span>
+      </>
+    );
+  }
   if (today) {
     const res = resultOf(t, today);
     return (
@@ -281,6 +295,7 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
   const active = calls.filter((c) => (ACTIVE_STATUSES as readonly string[]).includes(c.status));
   const onLine = active.find((c) => c.status !== 'waiting') ?? null;
   const waiting = active.filter((c) => c.status === 'waiting').length;
+  const scheduled = calls.filter((c) => c.status === SCHEDULED).length;
   // Today's list keeps a call still on the line from an earlier day; an earlier day's is its own.
   const dayCalls = isToday
     ? calls.filter((c) => israelDate(c.pressed_at) === day || active.includes(c))
@@ -379,9 +394,12 @@ export default async function Dialer({ searchParams }: { searchParams?: Q }) {
         <IconPhoneOut />
         <span>
           <b>{nowLine}</b>
-          <span className="sub">{waiting ? t('dial.waitingLine', { n: waiting }) : t('dial.noneWaiting')}</span>
+          <span className="sub">
+            {[waiting ? t('dial.waitingLine', { n: waiting }) : t('dial.noneWaiting'),
+              scheduled ? t('dial.scheduledLine', { n: scheduled }) : ''].filter(Boolean).join(' · ')}
+          </span>
         </span>
-        {waiting > 0 && (
+        {(waiting > 0 || scheduled > 0) && (
           <form action={stop}>
             <input type="hidden" name="back" value={back} />
             <PendingButton className="btn-sm dialstop" busy={t('dial.working')} title={t('dial.stopNote')}>
